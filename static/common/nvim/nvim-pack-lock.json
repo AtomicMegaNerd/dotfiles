@@ -28,10 +28,6 @@
       "rev": "e20f228837f8c18e5df54305f801d85f18142b73",
       "src": "https://github.com/nvim-mini/mini.nvim"
     },
-    "no-neck-pain.nvim": {
-      "rev": "02a835c850a4059cc3c3b7b23ab78f286d56cef8",
-      "src": "https://github.com/shortcuts/no-neck-pain.nvim"
-    },
     "nvim-lint": {
       "rev": "6bf29b9dbdad60b38b489b23309c22ba6d4c915a",
       "src": "https://github.com/mfussenegger/nvim-lint"
