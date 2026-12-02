@@ -5,23 +5,33 @@
 local amn = require("amn_rex_lib")
 
 amn.open_floating_tui_app({
-	app = "lazygit",
-	key = "alt+g",
+  app = "lazygit",
+  key = "alt+g",
 })
 
 amn.open_right_split_tui_app({
-	app = "lazygit",
-	key = "shift+alt+g",
+  app = "lazygit",
+  key = "shift+alt+g",
 })
 
 amn.open_floating_tui_app({
-	app = "btop",
-	key = "alt+b",
+  app = "btop",
+  key = "alt+b",
 })
 
 amn.open_floating_tui_app({
-	app = "fish",
-	key = "alt+shift+f",
+  app = "fish",
+  key = "alt+shift+f",
 })
 
-amn.new_rex_workspace({ "Neovim", "Fish", "OpenCode" }, "alt+n")
+amn.new_rex_workspace({
+  tab_names = { "Neovim", "Fish", "OpenCode" },
+  key = "alt+n",
+})
+
+amn.new_remote_workspace({
+  agent_socket = os.getenv("HOME")
+    .. "/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock",
+  tab_names = { "Neovim", "Fish", "OpenCode" },
+  key = "alt+shift+n",
+})

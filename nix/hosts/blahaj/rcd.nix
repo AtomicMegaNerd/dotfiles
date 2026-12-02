@@ -13,4 +13,5 @@
 
   services.rex.enable = true;
   programs.ssh.enable = true;
+  programs.ssh.enableDefaultConfig = false;
 }
