@@ -7,8 +7,42 @@ local REX_BIN = (os.getenv("HOME") or "")
   .. "/Library/Application Support/com.superlogical.rex/RexServer"
   .. "/Versions/Current/Rex Server.app/Contents/MacOS/rex"
 
---- Return the invoking terminal's cwd, preferring the foreground process.
----@param ctx table Rex action context.
+---@class RexCtx
+---@field session_id? string
+---@field block_id? string
+---@field client_id? string
+---@field origin? string How the action was run: "key", "palette", "cli", "api", or "script".
+
+---@class SessionTab
+---@field name string
+---@field cmd? string Typed into the shell once it starts, not run as its program.
+
+---@class RexBlock
+---@field block_id string
+---@field label string
+---@field placement string "placed" or "detached".
+---@field window_id? string
+
+---@class InitialWindow
+---@field window_label string
+---@field layout table
+
+---@class ToggleTuiAppOpts
+---@field app string
+---@field key string
+
+---@class NewWorkspaceOpts
+---@field session_tabs SessionTab[]
+---@field key string
+
+---@class NewRemoteWorkspaceOpts
+---@field agent_socket? string Agent socket to forward; SSH_AUTH_SOCK when unset.
+---@field paths string[] Absolute, on the remote host.
+---@field session_tabs SessionTab[]
+---@field key string
+
+--- The invoking terminal's cwd, preferring the foreground process (nvim, say) over the shell.
+---@param ctx RexCtx
 ---@return string cwd
 local function get_cwd(ctx)
   local process =
@@ -21,7 +55,7 @@ local function get_cwd(ctx)
   return cwd
 end
 
---- Expand a leading ~ to the home directory, leaving other paths alone.
+--- Expand a leading ~ against HOME rather than hope the server does it.
 ---@param path string
 ---@return string path
 local function expand_home(path)
@@ -31,9 +65,9 @@ local function expand_home(path)
   return path
 end
 
---- Find the block named by label in this session, or nil when there is none.
+--- One flat scan of session.list_blocks, which covers every pane, floating or split.
 ---@param label string
----@return table|nil block
+---@return RexBlock|nil block
 local function find_labeled_block(label)
   local listed = assert(rex.session.list_blocks({}))
   for _, block in ipairs(listed.blocks or {}) do
@@ -43,7 +77,7 @@ local function find_labeled_block(label)
   end
 end
 
---- Bind a key to an action, erroring when the key is already in use.
+--- Fail the reload rather than shadow an existing binding on the same key.
 ---@param keybinding string
 ---@param action_name string
 local function bind_if_available(keybinding, action_name)
@@ -54,12 +88,10 @@ local function bind_if_available(keybinding, action_name)
   rex.bind(keybinding, action_name)
 end
 
---- Build one shell window per tab spec, at cwd when it is given. A tab's
---- cmd is typed into its shell on start, so the tab stays a shell and
---- keeps working when the program is restarted.
----@param session_tabs { name: string, cmd?: string }[]
+--- cmd is typed as initial_input, never the pane's program: quitting the program leaves a live shell in the tab.
+---@param session_tabs SessionTab[]
 ---@param cwd? string
----@return table initial_windows
+---@return InitialWindow[] initial_windows
 local function build_shell_windows(session_tabs, cwd)
   local initial_windows = {}
 
@@ -86,12 +118,11 @@ local function build_shell_windows(session_tabs, cwd)
 end
 
 ---@class TuiCfg
----@field kind string Names the action and block label, e.g. "floating".
+---@field kind string
 ---@field description string Palette text; "%s" is replaced with the app name.
----@field open fun(ctx: table, layout: table)
+---@field open fun(ctx: RexCtx, layout: table)
 
--- Per-kind pieces of a TUI app action. The public functions choose which
--- one to pass to bind_tui_app.
+---@type TuiCfg
 local FLOATING_CFG = {
   kind = "floating",
   description = "Toggle %s at the working directory in a floating pane.",
@@ -104,6 +135,7 @@ local FLOATING_CFG = {
   end,
 }
 
+---@type TuiCfg
 local RSPLIT_CFG = {
   kind = "rsplit",
   description = "Toggle %s at the working directory to the right of this pane.",
@@ -118,9 +150,7 @@ local RSPLIT_CFG = {
   end,
 }
 
---- Define a keybinding and action that toggles the app at the working
---- directory, placed per the cfg's kind: the key opens it, or closes the
---- pane the same label names.
+--- The label is the toggle state: absent means open, present means close.
 ---@param cfg TuiCfg
 ---@param app string
 ---@param key string
@@ -133,6 +163,7 @@ local function bind_tui_app(cfg, app, key)
     title = app,
     description = cfg.description:format(app),
 
+    ---@param ctx RexCtx
     run = function(ctx)
       local block = find_labeled_block(label)
       if block ~= nil then
@@ -160,21 +191,20 @@ local function bind_tui_app(cfg, app, key)
   bind_if_available(key, action_name)
 end
 
---- Toggles the app in a floating pane.
----@param opts { app: string, key: string }
+--- The floating flavor of the toggle: an overlay pane above the session.
+---@param opts ToggleTuiAppOpts
 function M.toggle_floating_tui_app(opts)
   bind_tui_app(FLOATING_CFG, opts.app, opts.key)
 end
 
---- Toggles the app in a new pane to the right of the invoking pane.
----@param opts { app: string, key: string }
+--- The split flavor: a new pane to the right of the invoking one.
+---@param opts ToggleTuiAppOpts
 function M.toggle_right_split_tui_app(opts)
   bind_tui_app(RSPLIT_CFG, opts.app, opts.key)
 end
 
---- Define a keybinding to create a Rex workspace, asking for its directory.
---- The prompt starts at ~, and an empty answer means the home directory.
----@param opts { session_tabs: { name: string, cmd?: string }[], key: string }
+--- Prompts for a directory (starting at ~) and opens one shell tab per spec there.
+---@param opts NewWorkspaceOpts
 function M.new_rex_workspace(opts)
   local action_name = "new_rex_workspace"
 
@@ -208,12 +238,8 @@ function M.new_rex_workspace(opts)
   bind_if_available(opts.key, action_name)
 end
 
---- Define a keybinding to create a new workspace on a remote Rex host and
---- forward this Mac's SSH agent to it. The action asks for the host, then
---- asks which of opts.paths, absolute directories on the host, to open
---- every tab at. The agent forwarded is opts.agent_socket, or this
---- machine's SSH_AUTH_SOCK when unset.
----@param opts { agent_socket?: string, paths: string[], session_tabs: { name: string, cmd?: string }[], key: string }
+--- Picks a host, then one of opts.paths, and lends this Mac's SSH agent to the new session.
+---@param opts NewRemoteWorkspaceOpts
 function M.new_remote_workspace(opts)
   local action_name = "new_remote_workspace"
 
