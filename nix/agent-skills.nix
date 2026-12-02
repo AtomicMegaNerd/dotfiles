@@ -20,6 +20,7 @@ let
     "vercel-labs/skills/skills/find-skills"
     "apple/container/skills/container"
     "github/awesome-copilot/skills/multi-stage-dockerfile"
+    "khaneliman/khanelinix/modules/common/ai-tools/skills/lua-toolkit"
   ];
 
   skillName = skill: lib.last (lib.splitString "/" skill);

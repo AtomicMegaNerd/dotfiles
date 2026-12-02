@@ -133,6 +133,7 @@
               gcc
               tree-sitter
               nodejs-slim
+              luajit
               toolchain
             ];
           };

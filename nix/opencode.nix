@@ -10,6 +10,7 @@
     agents = {
       rcd-go = ./../static/agents/rcd-go.md;
       rcd-nix = ./../static/agents/rcd-nix.md;
+      rcd-lua = ./../static/agents/rcd-lua.md;
       python-coder = ./../static/agents/python-coder.md;
       react-coder = ./../static/agents/react-coder.md;
     };
