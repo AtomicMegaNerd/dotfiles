@@ -4,6 +4,17 @@ local M = {}
 local FLOATING = "floating"
 local RSPLIT = "rsplit"
 
+local TERMINAL = "com.superlogical.terminal"
+local SHELL_FLAVOR = TERMINAL .. ".shell"
+
+local DEFAULT_TABS = { "Neovim", "Fish", "OpenCode" }
+
+-- The server process has neither the bundled CLI on PATH nor REX_BIN_DIR,
+-- so actions that need the CLI run it by this absolute path.
+local REX_BIN = (os.getenv("HOME") or "")
+  .. "/Library/Application Support/com.superlogical.rex/RexServer"
+  .. "/Versions/Current/Rex Server.app/Contents/MacOS/rex"
+
 ---@class TuiBlockConfig
 ---@field app_name string
 ---@field keybinding string
@@ -63,8 +74,7 @@ end
 ---@param ctx table Rex action context.
 ---@return string cwd
 local function get_cwd(ctx)
-  local process =
-    assert(rex.block.call("com.superlogical.terminal", "process", { block_id = ctx.block_id }))
+  local process = assert(rex.block.call(TERMINAL, "process", { block_id = ctx.block_id }))
   local cwd = (process.foreground and process.foreground.cwd)
     or (process.child and process.child.cwd)
   if not cwd then
@@ -81,6 +91,27 @@ local function bind_if_available(keybinding, action_name)
   rex.bind(keybinding, action_name)
 end
 
+--- Build one shell window per tab name, at cwd when it is given.
+---@param tab_names string[]
+---@param cwd? string
+---@return table initial_windows
+local function build_shell_windows(tab_names, cwd)
+  local initial_windows = {}
+
+  for _, tab_name in ipairs(tab_names) do
+    initial_windows[#initial_windows + 1] = {
+      window_label = tab_name,
+      layout = rex.layout.block({
+        flavor = SHELL_FLAVOR,
+        label = tab_name,
+        options = cwd and { cwd = cwd },
+      }),
+    }
+  end
+
+  return initial_windows
+end
+
 --- Make the API calls to actually create our new split/floating block, etc.
 ---@param block_cfg TuiBlockConfig
 local function create_rex_tui_block(block_cfg)
@@ -93,7 +124,7 @@ local function create_rex_tui_block(block_cfg)
       local cwd = get_cwd(ctx)
 
       local layout = rex.layout.block({
-        flavor = "com.superlogical.terminal.shell",
+        flavor = SHELL_FLAVOR,
         label = block_cfg.label,
         options = {
           command = { block_cfg.app_name },
@@ -122,32 +153,20 @@ function M.open_right_split_tui_app(opts)
 end
 
 --- Define a keybinding to create a Rex workspace at the working directory.
----@param opts { tab_names: string[], key: string }
+---@param opts { tab_names?: string[], key: string }
 function M.new_rex_workspace(opts)
   local action_name = "new_rex_workspace"
 
   rex.action({
     name = action_name,
     title = "New Rex Workspace",
-    description = "Create a Rex workspace at the working directory with a shell tab for each requested name.",
+    description = "Create a Rex workspace at the working directory with a shell tab per name.",
     run = function(ctx)
       local cwd = get_cwd(ctx)
-      local initial_windows = {}
-
-      for _, tab_name in ipairs(opts.tab_names) do
-        initial_windows[#initial_windows + 1] = {
-          window_label = tab_name,
-          layout = rex.layout.block({
-            flavor = "com.superlogical.terminal.shell",
-            label = tab_name,
-            options = { cwd = cwd },
-          }),
-        }
-      end
 
       return assert(rex.call("session.create", {
         label = cwd,
-        initial_windows = initial_windows,
+        initial_windows = build_shell_windows(opts.tab_names or DEFAULT_TABS, cwd),
       }))
     end,
   })
@@ -157,8 +176,9 @@ end
 
 --- Define a keybinding to create a new workspace on a remote Rex host and
 --- lend it this machine's SSH agent. The action asks for the host; a script
---- can answer it with `rex do new_remote_workspace host=blahaj`.
----@param opts { agent_socket: string, tab_names: string[], key: string }
+--- can answer it with `rex do new_remote_workspace host=blahaj`. The agent
+--- lent is opts.agent_socket, or this machine's SSH_AUTH_SOCK when unset.
+---@param opts { agent_socket?: string, tab_names?: string[], key: string }
 function M.new_remote_workspace(opts)
   local action_name = "new_remote_workspace"
 
@@ -179,35 +199,21 @@ function M.new_remote_workspace(opts)
 
       local remote = rex.server(host)
 
-      local initial_windows = {}
-      for _, tab_name in ipairs(opts.tab_names) do
-        initial_windows[#initial_windows + 1] = {
-          window_label = tab_name,
-          layout = rex.layout.block({
-            flavor = "com.superlogical.terminal.shell",
-            label = tab_name,
-          }),
-        }
-      end
-
       local created = assert(remote.call("session.create", {
         label = host,
-        initial_windows = initial_windows,
+        initial_windows = build_shell_windows(opts.tab_names or DEFAULT_TABS),
       }))
 
-      -- The server process has neither the bundled CLI on PATH nor
-      -- REX_BIN_DIR, so run the CLI by its absolute path.
-      local rex_bin = (os.getenv("HOME") or "")
-        .. "/Library/Application Support/com.superlogical.rex/RexServer/Versions/Current/Rex Server.app/Contents/MacOS/rex"
+      local agent_socket = opts.agent_socket or os.getenv("SSH_AUTH_SOCK")
 
       assert(rex.exec.start({
-        rex_bin,
+        REX_BIN,
         "-S",
         host,
         "forward",
         "ssh-agent",
         "--agent",
-        opts.agent_socket,
+        agent_socket,
         "--session",
         created.session_id,
       }, { detach = true, stdout = false, stderr = false }))
