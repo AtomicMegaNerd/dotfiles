@@ -25,11 +25,13 @@ amn.open_floating_tui_app({
 })
 
 amn.new_rex_workspace({
+  tab_names = { "Neovim", "Fish", "OpenCode" },
   key = "alt+n",
 })
 
 -- The work key is in the macOS ssh-agent, unlocked from the keychain, so no
 -- agent_socket is set: the action lends this machine's SSH_AUTH_SOCK.
 amn.new_remote_workspace({
+  tab_names = { "Neovim", "Fish" },
   key = "alt+shift+n",
 })

@@ -28,10 +28,12 @@ amn.open_floating_tui_app({
 })
 
 amn.new_rex_workspace({
+  tab_names = { "Neovim", "Fish", "OpenCode" },
   key = "alt+n",
 })
 
 amn.new_remote_workspace({
   agent_socket = onepassword_agent,
+  tab_names = { "Neovim", "Fish" },
   key = "alt+shift+n",
 })

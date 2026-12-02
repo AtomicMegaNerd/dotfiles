@@ -1,80 +1,18 @@
 -- AtomicMegaNerd's Rex Library.
 local M = {}
 
-local FLOATING = "floating"
-local RSPLIT = "rsplit"
-
-local TERMINAL = "com.superlogical.terminal"
-local SHELL_FLAVOR = TERMINAL .. ".shell"
-
-local DEFAULT_TABS = { "Neovim", "Fish", "OpenCode" }
-
 -- The server process has neither the bundled CLI on PATH nor REX_BIN_DIR,
 -- so actions that need the CLI run it by this absolute path.
 local REX_BIN = (os.getenv("HOME") or "")
   .. "/Library/Application Support/com.superlogical.rex/RexServer"
   .. "/Versions/Current/Rex Server.app/Contents/MacOS/rex"
 
----@class TuiBlockConfig
----@field app_name string
----@field keybinding string
----@field focus boolean
----@field label string
----@field action_name string
----@field description string
----@field bounds? { x: number, y: number, w: number, h: number }
----@field create_block fun(ctx: table, layout: table): any
-
---- Build the config for the Rex block for the specified app.
----@param kind "floating"|"rsplit"
----@param app_name string
----@param keybinding string
----@return TuiBlockConfig
-local function build_block_cfg_object(kind, app_name, keybinding)
-  local label = kind .. "_" .. app_name
-  local block_cfg = {
-    app_name = app_name,
-    keybinding = keybinding,
-    focus = true,
-    label = label,
-    action_name = "open_" .. label,
-  }
-
-  if kind == FLOATING then
-    block_cfg.description = "Open " .. app_name .. " at the working directory in a floating pane."
-    block_cfg.bounds = { x = 0.1, y = 0.1, w = 0.8, h = 0.8 }
-    block_cfg.create_block = function(_, layout)
-      return rex.session.new_layer({
-        bounds = block_cfg.bounds,
-        layout = layout,
-        focus = block_cfg.focus,
-      })
-    end
-  elseif kind == RSPLIT then
-    block_cfg.description = "Open "
-      .. app_name
-      .. " at the working directory to the right of this pane."
-    block_cfg.create_block = function(ctx, layout)
-      return rex.session.new_split({
-        anchor_id = ctx.block_id,
-        direction = "horizontal",
-        side = "after",
-        layout = layout,
-        focus = block_cfg.focus,
-      })
-    end
-  else
-    error("Unknown TUI app kind: " .. tostring(kind))
-  end
-
-  return block_cfg
-end
-
 --- Return the invoking terminal's cwd, preferring the foreground process.
 ---@param ctx table Rex action context.
 ---@return string cwd
 local function get_cwd(ctx)
-  local process = assert(rex.block.call(TERMINAL, "process", { block_id = ctx.block_id }))
+  local process =
+    assert(rex.block.call("com.superlogical.terminal", "process", { block_id = ctx.block_id }))
   local cwd = (process.foreground and process.foreground.cwd)
     or (process.child and process.child.cwd)
   if not cwd then
@@ -105,7 +43,7 @@ local function build_shell_windows(tab_names, cwd)
     initial_windows[#initial_windows + 1] = {
       window_label = tab_name,
       layout = rex.layout.block({
-        flavor = SHELL_FLAVOR,
+        flavor = "com.superlogical.terminal.shell",
         label = tab_name,
         options = cwd and { cwd = cwd },
       }),
@@ -115,48 +53,87 @@ local function build_shell_windows(tab_names, cwd)
   return initial_windows
 end
 
---- Make the API calls to actually create our new split/floating block, etc.
----@param block_cfg TuiBlockConfig
-local function create_rex_tui_block(block_cfg)
+---@class TuiCfg
+---@field kind string Names the action and block label, e.g. "floating".
+---@field description string Palette text; "%s" is replaced with the app name.
+---@field open fun(ctx: table, layout: table)
+
+-- Per-kind pieces of a TUI app action. The public functions choose which
+-- one to pass to bind_tui_app.
+local FLOATING_CFG = {
+  kind = "floating",
+  description = "Open %s at the working directory in a floating pane.",
+  open = function(_, layout)
+    return rex.session.new_layer({
+      bounds = { x = 0.1, y = 0.1, w = 0.8, h = 0.8 },
+      layout = layout,
+      focus = true,
+    })
+  end,
+}
+
+local RSPLIT_CFG = {
+  kind = "rsplit",
+  description = "Open %s at the working directory to the right of this pane.",
+  open = function(ctx, layout)
+    return rex.session.new_split({
+      anchor_id = ctx.block_id,
+      direction = "horizontal",
+      side = "after",
+      layout = layout,
+      focus = true,
+    })
+  end,
+}
+
+--- Define a keybinding and action that opens the app at the working
+--- directory, placed per the cfg's kind.
+---@param cfg TuiCfg
+---@param app string
+---@param key string
+local function bind_tui_app(cfg, app, key)
+  local label = cfg.kind .. "_" .. app
+  local action_name = "open_" .. label
+
   rex.action({
-    name = block_cfg.action_name,
-    title = block_cfg.app_name,
-    description = block_cfg.description,
+    name = action_name,
+    title = app,
+    description = cfg.description:format(app),
 
     run = function(ctx)
       local cwd = get_cwd(ctx)
 
       local layout = rex.layout.block({
-        flavor = SHELL_FLAVOR,
-        label = block_cfg.label,
+        flavor = "com.superlogical.terminal.shell",
+        label = label,
         options = {
-          command = { block_cfg.app_name },
+          command = { app },
           cwd = cwd,
           interactive = true,
         },
       })
 
-      return assert(block_cfg.create_block(ctx, layout))
+      return assert(cfg.open(ctx, layout))
     end,
   })
 
-  bind_if_available(block_cfg.keybinding, block_cfg.action_name)
+  bind_if_available(key, action_name)
 end
 
 --- Opens the app in a floating pane.
 ---@param opts { app: string, key: string }
 function M.open_floating_tui_app(opts)
-  create_rex_tui_block(build_block_cfg_object(FLOATING, opts.app, opts.key))
+  bind_tui_app(FLOATING_CFG, opts.app, opts.key)
 end
 
 --- Opens the app in a new pane to the right of the invoking pane.
 ---@param opts { app: string, key: string }
 function M.open_right_split_tui_app(opts)
-  create_rex_tui_block(build_block_cfg_object(RSPLIT, opts.app, opts.key))
+  bind_tui_app(RSPLIT_CFG, opts.app, opts.key)
 end
 
 --- Define a keybinding to create a Rex workspace at the working directory.
----@param opts { tab_names?: string[], key: string }
+---@param opts { tab_names: string[], key: string }
 function M.new_rex_workspace(opts)
   local action_name = "new_rex_workspace"
 
@@ -169,7 +146,7 @@ function M.new_rex_workspace(opts)
 
       return assert(rex.call("session.create", {
         label = cwd,
-        initial_windows = build_shell_windows(opts.tab_names or DEFAULT_TABS, cwd),
+        initial_windows = build_shell_windows(opts.tab_names, cwd),
       }))
     end,
   })
@@ -181,7 +158,7 @@ end
 --- forward this Mac's SSH agent to it. The action asks for the host. The
 --- agent forwarded is opts.agent_socket, or this machine's SSH_AUTH_SOCK
 --- when unset.
----@param opts { agent_socket?: string, tab_names?: string[], key: string }
+---@param opts { agent_socket?: string, tab_names: string[], key: string }
 function M.new_remote_workspace(opts)
   local action_name = "new_remote_workspace"
 
@@ -190,6 +167,11 @@ function M.new_remote_workspace(opts)
     title = "New Remote Workspace…",
     description = "Create a workspace on a remote host and forward the Mac's SSH agent.",
     run = function()
+      local agent_socket = opts.agent_socket or os.getenv("SSH_AUTH_SOCK")
+      if not agent_socket then
+        error("No SSH agent socket to forward; set agent_socket or the server's SSH_AUTH_SOCK", 0)
+      end
+
       local host = rex.ui.pick({
         title = "New remote workspace on",
         items = rex.servers(),
@@ -202,10 +184,8 @@ function M.new_remote_workspace(opts)
 
       local created = assert(remote.call("session.create", {
         label = host,
-        initial_windows = build_shell_windows(opts.tab_names or DEFAULT_TABS),
+        initial_windows = build_shell_windows(opts.tab_names),
       }))
-
-      local agent_socket = opts.agent_socket or os.getenv("SSH_AUTH_SOCK")
 
       assert(rex.exec.start({
         REX_BIN,
