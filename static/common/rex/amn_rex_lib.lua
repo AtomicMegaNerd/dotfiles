@@ -165,7 +165,7 @@ function M.new_remote_workspace(opts)
   rex.action({
     name = action_name,
     title = "New Remote Workspace…",
-    description = "Create a workspace on a remote host, lend it this machine's SSH agent, and show it.",
+    description = "Create a workspace on a remote host and lend it this machine's SSH agent.",
     args = { host = "string?" },
     run = function(_, args)
       local host = args and args.host
@@ -195,8 +195,13 @@ function M.new_remote_workspace(opts)
         initial_windows = initial_windows,
       }))
 
+      -- The server process has neither the bundled CLI on PATH nor
+      -- REX_BIN_DIR, so run the CLI by its absolute path.
+      local rex_bin = (os.getenv("HOME") or "")
+        .. "/Library/Application Support/com.superlogical.rex/RexServer/Versions/Current/Rex Server.app/Contents/MacOS/rex"
+
       assert(rex.exec.start({
-        "rex",
+        rex_bin,
         "-S",
         host,
         "forward",
@@ -206,8 +211,6 @@ function M.new_remote_workspace(opts)
         "--session",
         created.session_id,
       }, { detach = true, stdout = false, stderr = false }))
-
-      rex.client.queue("session.select", { session_id = created.session_id })
 
       return { host = host, session_id = created.session_id }
     end,
