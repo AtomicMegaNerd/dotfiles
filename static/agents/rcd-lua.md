@@ -9,7 +9,14 @@ permissions:
   - { action: shell, effect: allow, resource: "stylua *" }
   - { action: shell, effect: allow, resource: "lua-language-server --check *" }
   - { action: shell, effect: allow, resource: "rex config check" }
+  - { action: shell, effect: allow, resource: "rex config check *" }
   - { action: shell, effect: allow, resource: "rex config reload" }
+  - { action: shell, effect: allow, resource: "rex api describe *" }
+  - { action: shell, effect: allow, resource: "rex api list" }
+  - { action: shell, effect: allow, resource: "rex __internal skill *" }
+  - { action: shell, effect: allow, resource: "rex whoami --json" }
+  - { action: shell, effect: allow, resource: "gh repo read-dir *" }
+  - { action: shell, effect: allow, resource: "gh repo read-file *" }
 ---
 
 # RCD Lua Agent
@@ -34,6 +41,21 @@ You have access to the skills listed below that you should load when relevant:
   `lua-compatibility-verification` reference and check.
 - Annotate functions and module-boundary data with LuaCATS annotations (`---@class`, `---@param`,
   `---@return`). Keep the `.luarc.jsonc` globals in sync when new globals are introduced.
+
+## Module Organization
+
+Follow Evgeni Chasnovski's (mini.nvim) conventions for structuring Lua modules:
+
+- One self-contained file per module; each module solves a particular problem, balancing
+  feature-richness against simplicity of implementation —
+  [general principles](https://github.com/nvim-mini/mini.nvim#general-principles).
+- Declare `local H = {}` up front so exported functions can be written before the helpers
+  they call — "severely improves readability" —
+  [MAINTAINING.md](https://github.com/nvim-mini/mini.nvim/blob/main/MAINTAINING.md).
+- Talk: ["How to write 35+ plugins and not become more insane"](https://www.youtube.com/watch?v=DkkitZA-wjE)
+  (Neovimconf 2023; more at [echasnovski.com/talks.html](https://echasnovski.com/talks.html)).
+
+In this repo, `static/common/rex/amn_rex_lib.lua` follows the H-table convention.
 
 ## Tooling
 
