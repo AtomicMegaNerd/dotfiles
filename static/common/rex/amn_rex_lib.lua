@@ -83,6 +83,9 @@ local function get_cwd(ctx)
   return cwd
 end
 
+--- Bind a key to an action, erroring when the key is already in use.
+---@param keybinding string
+---@param action_name string
 local function bind_if_available(keybinding, action_name)
   if #rex.bindings({ key = keybinding }) > 0 then
     error(("Rex keybinding %q is already in use"):format(keybinding), 0)
@@ -175,9 +178,9 @@ function M.new_rex_workspace(opts)
 end
 
 --- Define a keybinding to create a new workspace on a remote Rex host and
---- lend it this machine's SSH agent. The action asks for the host; a script
---- can answer it with `rex do new_remote_workspace host=blahaj`. The agent
---- lent is opts.agent_socket, or this machine's SSH_AUTH_SOCK when unset.
+--- forward this Mac's SSH agent to it. The action asks for the host. The
+--- agent forwarded is opts.agent_socket, or this machine's SSH_AUTH_SOCK
+--- when unset.
 ---@param opts { agent_socket?: string, tab_names?: string[], key: string }
 function M.new_remote_workspace(opts)
   local action_name = "new_remote_workspace"
@@ -185,14 +188,12 @@ function M.new_remote_workspace(opts)
   rex.action({
     name = action_name,
     title = "New Remote Workspace…",
-    description = "Create a workspace on a remote host and lend it this machine's SSH agent.",
-    args = { host = "string?" },
-    run = function(_, args)
-      local host = args and args.host
-        or rex.ui.pick({
-          title = "New remote workspace on",
-          items = rex.servers(),
-        })
+    description = "Create a workspace on a remote host and forward the Mac's SSH agent.",
+    run = function()
+      local host = rex.ui.pick({
+        title = "New remote workspace on",
+        items = rex.servers(),
+      })
       if not host then
         return
       end
