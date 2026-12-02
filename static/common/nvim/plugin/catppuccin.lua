@@ -11,25 +11,12 @@ catppuccin.setup({
     fzf = true,
   },
   -- Make comments stand out a lot more
+  -- The `all` key applies to every flavour; catppuccin deep-merges it under
+  -- per-flavour overrides, so specific flavours can still win later.
   highlight_overrides = {
-    latte = function(latte)
+    all = function(c)
       return {
-        Comment = { fg = latte.teal },
-      }
-    end,
-    frappe = function(frappe)
-      return {
-        Comment = { fg = frappe.teal },
-      }
-    end,
-    macchiato = function(macchiato)
-      return {
-        Comment = { fg = macchiato.teal },
-      }
-    end,
-    mocha = function(mocha)
-      return {
-        Comment = { fg = mocha.teal },
+        Comment = { fg = c.teal },
       }
     end,
   },

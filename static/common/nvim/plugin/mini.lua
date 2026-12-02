@@ -1,7 +1,5 @@
 -- The plugin and their config functions live here...
 local mini_plugins = {
-  -- Please keep these plugins in alphabetic order
-
   -- extended text objects: af/if (function), ac/ic (class) via treesitter
   ["mini.ai"] = function(m)
     m.setup({
@@ -48,12 +46,10 @@ local mini_plugins = {
       triggers = {
         { mode = { "n", "x" }, keys = "<Leader>" },
         { mode = { "n", "x" }, keys = "g" },
-        { mode = { "n", "x" }, keys = "'" },
         { mode = { "n", "x" }, keys = '"' },
         { mode = { "i", "c" }, keys = "<C-r>" },
         { mode = { "n", "x" }, keys = "z" },
         { mode = "n", keys = "<C-w>" },
-        { mode = "n", keys = "t" },
       },
       clues = {
         m.gen_clues.g(),
@@ -182,6 +178,7 @@ local mini_plugins = {
   ["mini.trailspace"] = function(m)
     m.setup()
     vim.api.nvim_create_autocmd("BufWritePre", {
+      group = vim.api.nvim_create_augroup("MiniTrailspace", { clear = true }),
       callback = function()
         m.trim()
       end,

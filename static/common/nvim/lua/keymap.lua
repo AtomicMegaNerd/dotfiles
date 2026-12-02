@@ -30,12 +30,12 @@ map("n", "x", '"_x')
 map("n", "<leader>pu", vim.pack.update, { desc = "Vim [P]ack [U]pdate" })
 
 -- Health Checks
-map("n", "<leader>kl", "<cmd>:checkhealth vim.lsp<cr>", { desc = "Chec[K] Health [L]sp" })
-map("n", "<leader>kp", "<cmd>:checkhealth vim.pack<cr>", { desc = "Chec[K] Health [P]ack" })
+map("n", "<leader>kl", "<cmd>checkhealth vim.lsp<cr>", { desc = "Chec[K] Health [L]sp" })
+map("n", "<leader>kp", "<cmd>checkhealth vim.pack<cr>", { desc = "Chec[K] Health [P]ack" })
 map(
   "n",
   "<leader>kt",
-  "<cmd>:checkhealth nvim-treesitter<cr>",
+  "<cmd>checkhealth nvim-treesitter<cr>",
   { desc = "Chec[K] Health [T]ree-sitter" }
 )
 
@@ -43,7 +43,7 @@ map(
 map(
   "n",
   "<leader>dc",
-  "<cmd>:lcd %:p:h<cr>",
+  "<cmd>lcd %:p:h<cr>",
   { desc = "[D]irectory change to [C]urrent file directory" }
 )
 map("n", "<leader>dr", function()
