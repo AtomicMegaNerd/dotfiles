@@ -9,6 +9,7 @@ local langs = {
   json = "json",
   lua = "lua",
   markdown = "markdown",
+  markdown_inline = "markdown_inline",
   python = "python",
   sql = "sql",
   vim = "vim",
