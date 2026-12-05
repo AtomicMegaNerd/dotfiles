@@ -38,7 +38,6 @@ in
   services.resolved.enable = false;
 
   virtualisation.oci-containers.containers.blocky = {
-    autoStart = true;
     image = "docker.io/spx01/blocky:${blockyVersion}";
     ports = map (protocol: "53:53/${protocol}") [
       "tcp"

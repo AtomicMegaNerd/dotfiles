@@ -3,7 +3,6 @@ let
 in
 {
   virtualisation.oci-containers.containers.freshrss = {
-    autoStart = true;
     image = "freshrss/freshrss:${freshRssVersion}";
     volumes = [
       "/etc/freshrss/data:/var/www/FreshRSS/data"

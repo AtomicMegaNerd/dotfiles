@@ -30,6 +30,7 @@ in
     kernelPackages = pkgs.linuxPackages_latest;
     kernelModules = [ "vhost_net" ];
     loader.systemd-boot.enable = true;
+    loader.systemd-boot.bootCounting.enable = true;
     loader.efi.canTouchEfiVariables = true;
   };
 
@@ -141,6 +142,10 @@ in
         path = "/etc/ssh/ssh_host_ed25519_key";
         type = "ed25519";
       }
+      {
+        path = "/etc/ssh/ssh_host_mldsa44_ed25519_key";
+        type = "mldsa44-ed25519";
+      }
     ];
     settings = {
       PasswordAuthentication = false;
@@ -156,7 +161,15 @@ in
   # Nix Config
   nix = {
     package = pkgs.nixVersions.stable;
+    buildLogRetention = "30d";
   };
+
+  services.btrfs.autoScrub = {
+    enable = true; # defaults to all btrfs mounts: / and /data
+    interval = "monthly";
+  };
+
+  services.userborn.enable = true;
 
   programs.nh = {
     enable = true;

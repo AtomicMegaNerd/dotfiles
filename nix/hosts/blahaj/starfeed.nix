@@ -21,7 +21,6 @@ in
   };
 
   virtualisation.oci-containers.containers.starfeed = {
-    autoStart = true;
     image = "atomicmeganerd/starfeed:${starFeedVersion}";
     environment = {
       STARFEED_CONFIG_PATH = starfeedConf;

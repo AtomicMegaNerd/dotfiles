@@ -15,7 +15,6 @@ in
   };
 
   virtualisation.oci-containers.containers.actualbudget = {
-    autoStart = true;
     image = "actualbudget/actual-server:${actualBudgetVersion}";
     volumes = [ "/var/lib/actualbudget:/data" ];
     environment = {

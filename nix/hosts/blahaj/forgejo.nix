@@ -16,7 +16,6 @@ in
   networking.firewall.allowedTCPPorts = [ 2222 ];
 
   virtualisation.oci-containers.containers.forgejo = {
-    autoStart = true;
     image = "codeberg.org/forgejo/forgejo:${forgejoVersion}-rootless";
     user = "${toString forgejoUid}:${toString forgejoGid}";
     ports = [ "2222:2222/tcp" ];

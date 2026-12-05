@@ -57,7 +57,6 @@ in
   };
 
   virtualisation.oci-containers.containers.caddy = {
-    autoStart = true;
     image = "caddy:${caddyVersion}";
     ports = [
       "443:443/tcp"
