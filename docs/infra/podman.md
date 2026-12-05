@@ -1,12 +1,6 @@
 # Podman
 
-> [!NOTE]
-> Some aspects of this guide mention Podman 6 which I have not deployed yet, but which will be coming soon in NixOS 26.11
-
 This guide explains the core concepts behind deploying and operating Podman v6 on NixOS. It was me arguing with LLM's so I could understand these core concepts.
-
-> [!WARNING]
-> Before upgrading to Podman 6, run `nh os boot` and reboot instead of switching live.
 
 ## Podman Core Components
 
@@ -130,7 +124,7 @@ sudo podman inspect caddy
 
 Podman's Aardvark DNS service resolves container names and aliases. It forwards other DNS queries to configured upstream resolvers. In this setup, the host uses Quad9; Aardvark does not route external DNS queries through Blocky.
 
-Blocky publishes port 53, so Aardvark listens on port 5353 instead (`aardvarkPort` in [configuration.nix](../../nix/hosts/blahaj/configuration.nix), set with `network.dns_bind_port`). The NixOS podman module only opens UDP 53 on `podman0`, so the host firewall opens the Aardvark port for TCP and UDP on that interface.
+Blocky publishes port 53, so Aardvark listens on port 5353 instead (`aardvarkPort` in [configuration.nix](../../nix/hosts/blahaj/configuration.nix), set with `network.dns_bind_port`). The NixOS podman module opens TCP and UDP 53 on all `podman`-prefixed interfaces; the host firewall additionally opens the Aardvark port, TCP and UDP, on `podman0`.
 
 ```text
 DNS query for "freshrss" ──> Aardvark ──> FreshRSS container address
