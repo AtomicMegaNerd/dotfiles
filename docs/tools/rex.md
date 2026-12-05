@@ -68,6 +68,10 @@ Asks for a remote host, creates a session with specified tabs and ssh agent forw
 | [`static/hosts/Schooner/rex/init.lua`](../../static/hosts/Schooner/rex/init.lua) | Schooner | 1Password, passed as `agent_socket` |
 | [`static/hosts/workmbp/rex/init.lua`](../../static/hosts/workmbp/rex/init.lua)   | workmbp  | macOS ssh-agent via `SSH_AUTH_SOCK` |
 
+## iOS App
+
+The iOS app only supports the plain `hmac-sha2-256` SSH MAC, so blahaj's sshd offers it via `services.openssh.settings.Macs` in [configuration.nix](../../nix/hosts/blahaj/configuration.nix). Remove that entry once the app supports EtM.
+
 ## Links
 
 - [Rex docs](https://www.superlogical.com/rex/docs)
