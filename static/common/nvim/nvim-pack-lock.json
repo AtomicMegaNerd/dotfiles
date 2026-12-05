@@ -25,7 +25,7 @@
       "src": "https://github.com/MagicDuck/grug-far.nvim"
     },
     "mini.nvim": {
-      "rev": "41f859362ec0a777e7510cb9e9540c1baa3b171a",
+      "rev": "0c217d265e70fa769ddd4f86d2d147134ed315a4",
       "src": "https://github.com/nvim-mini/mini.nvim"
     },
     "nvim-lint": {
