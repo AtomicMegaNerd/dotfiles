@@ -46,10 +46,10 @@ nix-direnv) is hooked into fish so `cd` auto-loads the project's `.envrc`. The a
 environment comes from this flake: the kit's lifecycle hook builds
 `homeConfigurations."agent@sandbox"` from `github:AtomicMegaNerd/dotfiles` and activates it at
 sandbox creation, so env changes ship with a `git push` and a sandbox recreate (the sandbox sees
-GitHub main, not your working tree). Caveats: nix build sandboxing is disabled inside the
-sandbox (the microVM is the isolation boundary; substitutes cover our devShells), and each
-sandbox's `/nix` state is its own, so each create re-fetches the flake's inputs — a few minutes,
-one-time per sandbox.
+GitHub main, not your working tree). Caveats: nix builds use the unprivileged user-namespace
+sandbox inside the sandbox (the microVM is the outer isolation boundary; substitutes cover our
+devShells), and each sandbox's `/nix` state is its own, so each create re-fetches the flake's
+inputs — a few minutes, one-time per sandbox.
 
 ## First run
 
@@ -84,9 +84,10 @@ Optional: opt out of CLI telemetry with `sbx settings set telemetry.disabled tru
 
 [`tests/test-sbx-kit.sh`](../../tests/test-sbx-kit.sh) verifies the whole stack in layers:
 
-- **Layer 0** (default, seconds): static checks — kit file set, permission variant, `context.md`
-  verbatim copy, descriptor and Dockerfile pins, flake wiring, module imports and static paths,
-  and regression guards that the files Home Manager now owns stay out of the kit.
+- **Layer 0** (default, seconds): static checks — kit file set, permission variant, the inline
+  `AGENTS.md` copy in the descriptor, descriptor and Dockerfile pins, flake wiring, module imports
+  and static paths, and regression guards that the files Home Manager now owns stay out of the
+  kit.
 - **Layer 1** (`--nix`, minutes): builds `homeConfigurations."agent@sandbox".activationPackage`
   for real, cross-building aarch64-linux via the host's linux-builder.
 - **Layer 2** (automatic when `sbx` is on PATH): `sbx env plan` against a generated throwaway

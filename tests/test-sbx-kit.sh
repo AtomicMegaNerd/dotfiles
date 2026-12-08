@@ -3,7 +3,7 @@
 #
 # Layers:
 #   0 (default)  static checks: kit file set, JSON/YAML validity, dockerfile
-#               COPY targets and installer pin, context.md verbatim copy,
+#               COPY targets and installer pin, the inline AGENTS.md copy,
 #               flake wiring, sandbox-agent.nix imports and static paths
 #   1 (--nix)   nix build of homeConfigurations."agent@sandbox".activationPackage
 #               (cross-builds aarch64-linux via the host's linux-builder;
@@ -53,13 +53,14 @@ section() { printf '\n== %s\n' "$1"; }
 # ---------------------------------------------------------------------------
 layer0() {
   section "layer 0: kit file set"
-  for f in README.md context.md opencode.json opencode-config.yaml opencode-config.dockerfile; do
+  for f in README.md opencode.json opencode-config.yaml opencode-config.dockerfile; do
     t "kit contains $f" test -f "$KIT/$f"
   done
-  # Regression guards: these were removed when Home Manager took over; if
-  # they reappear, the image and the flake will fight over the same paths.
-  for gone in agents fish sbx-flake cli.json; do
-    tn "kit no longer carries '$gone' (owned by the flake now)" test -e "$KIT/$gone"
+  # Regression guards: these moved out of the kit (to the flake, or
+  # inlined into the descriptor); if they reappear, the image and the
+  # flake will fight over the same paths.
+  for gone in agents fish sbx-flake cli.json context.md; do
+    tn "kit no longer carries '$gone'" test -e "$KIT/$gone"
   done
 
   section "layer 0: opencode.json (sandbox permission variant)"
@@ -79,12 +80,13 @@ layer0() {
   tn "sandbox variant does not copy the host ask-list shell rules" \
     jq -e '.permissions[] | select(.action == "shell" and .effect == "ask")' "$KIT/opencode.json"
 
-  section "layer 0: context.md is a verbatim copy plus kit notes"
+  section "layer 0: agent-context content is a verbatim copy plus kit notes"
   t "source AGENTS.md exists" test -f "$AGENTS_SRC"
-  t "verbatim prefix matches the source AGENTS.md" \
-    diff <(awk '/^---$/ { exit } { print }' "$KIT/context.md") <(cat "$AGENTS_SRC"; echo)
-  t "kit-added sandbox notes present" grep -q '^## Sandbox notes' "$KIT/context.md"
-  t "sandbox notes mention nix develop -c" grep -q 'nix develop -c' "$KIT/context.md"
+  t "agent-context content embeds the source AGENTS.md verbatim" \
+    ruby -ryaml -e 'd = YAML.load_file(ARGV[0]); c = d["capabilities"].find { |x| x["type"].end_with?("agent-context@1") }; abort("no content") unless c.dig("config", "content").start_with?(File.read(ARGV[1]))' \
+    "$KIT/opencode-config.yaml" "$AGENTS_SRC"
+  t "kit-added sandbox notes present" grep -q '## Sandbox notes' "$KIT/opencode-config.yaml"
+  t "sandbox notes mention nix develop -c" grep -q 'nix develop -c' "$KIT/opencode-config.yaml"
 
   section "layer 0: kit descriptor and dockerfile"
   if command -v ruby >/dev/null 2>&1; then
@@ -101,10 +103,15 @@ layer0() {
   t "lifecycle hook selects the arch-matching homeConfiguration" \
     grep -q 'homeConfigurations."agent@sandbox"' "$KIT/opencode-config.yaml"
   t "lifecycle hook runs activate" grep -q '/activate' "$KIT/opencode-config.yaml"
+  t "lifecycle hook exports USER for the HM activation check" \
+    grep -q 'export USER' "$KIT/opencode-config.yaml"
+  t "lifecycle hook runs as the agent user" grep -q 'user: agent' "$KIT/opencode-config.yaml"
+  t "lifecycle hands the root-owned home directory to the agent" \
+    grep -q 'chown agent:agent /home/agent' "$KIT/opencode-config.yaml"
   for domain in channels.nixos.org releases.nixos.org cache.nixos.org tarballs.nixos.org pkgs.superlogical.com proxy.golang.org; do
     t "egress allows $domain" grep -q "$domain" "$KIT/opencode-config.yaml"
   done
-  t "agent-context uses context.md" grep -q 'contentFile: ./context.md' "$KIT/opencode-config.yaml"
+  t "agent-context inlines the guidance content" grep -q 'content: |' "$KIT/opencode-config.yaml"
 
   local df="$KIT/opencode-config.dockerfile"
   t "dockerfile declares BuildKit syntax" grep -q '^# syntax=docker/dockerfile:1' "$df"
@@ -113,7 +120,8 @@ layer0() {
   t "installer runs with --init none" grep -q -- '--init none' "$df"
   t "store handed to the agent uid" grep -q 'chown -R 1000:1000 /nix' "$df"
   t "build asserts the default profile layout" grep -q 'test -x /nix/var/nix/profiles/default/bin/nix' "$df"
-  t "nix.conf disables build users and sandbox" grep -q "'build-users-group ='" "$df"
+  t "nix.conf empties build users" grep -q "'build-users-group ='" "$df"
+  t "nix.conf enables the user-namespace build sandbox" grep -q "'sandbox = true'" "$df"
   t "nix.conf enables flakes" grep -q 'experimental-features = nix-command flakes' "$df"
   t "ENV PATH covers the nix default profile" \
     grep -q 'PATH="/home/agent/.nix-profile/bin:/nix/var/nix/profiles/default/bin' "$df"
@@ -290,15 +298,20 @@ layer3() {
   local envfile="$tmp/sbxenv.yaml"
 
   echo "  ..   creating throwaway sandbox (kit build + Home Manager activation; minutes)"
-  if ! sbx env create --force "$envfile" >/dev/null 2>&1; then
-    bad "sbx env create failed; run with output visible to debug:"
-    echo "       sbx env create $envfile"
-    rm -rf "$tmp"; return
+  local create_log
+  create_log="$(mktemp)"
+  if ! sbx env create --force "$envfile" >"$create_log" 2>&1; then
+    bad "sbx env create failed (last 30 lines below; full log: $create_log)"
+    tail -30 "$create_log" | sed 's/^/       /'
+    warn "throwaway env kept for debugging: $envfile"
+    warn "clean up after fixing: sbx env rm --force $envfile && rm -rf $tmp"
+    return
   fi
+  rm -f "$create_log"
   ok "sandbox created (kit image built, lifecycle hooks ran)"
 
   t "HM tools on PATH" sbx_exec "$envfile" bash -lc \
-    'for c in fish gh nushell just jq ripgrep fd fzf bat eza nil lua-language-server home-manager nixfmt-tree nix; do command -v "$c" >/dev/null || exit 1; done'
+    'for c in fish gh nu just jq rg fd fzf bat eza nil lua-language-server home-manager nixfmt nix; do command -v "$c" >/dev/null || exit 1; done'
   t "baked opencode.json present" sbx_exec "$envfile" bash -lc \
     'test -f ~/.config/opencode/opencode.json'
   t "opencode shell is fish" sbx_exec "$envfile" bash -lc \
@@ -307,12 +320,12 @@ layer3() {
     'jq -e ".mcp[\"mcp-gateway\"]" ~/.config/opencode/opencode.json >/dev/null'
   t "five agent definitions from the flake" sbx_exec "$envfile" bash -lc \
     'test "$(ls ~/.config/opencode/agents/ | wc -l)" = 5'
-  t "AGENTS.md composed by agent-context" sbx_exec "$envfile" bash -lc \
-    'grep -q "Global OpenCode Guidance" ~/.config/opencode/AGENTS.md'
+  t "kit guidance staged for the agent" sbx_exec "$envfile" bash -lc \
+    'grep -q "Global OpenCode Guidance" ~/.config/opencode/kits-agent-context/opencode-config.md'
   t "git authenticates through gh" sbx_exec "$envfile" bash -lc \
-    'test "$(git config --global credential.https://github.com.helper)" = "!gh auth git-credential"'
+    'test "$(git config --get credential.https://github.com.helper)" = "!gh auth git-credential"'
   t "project devShell via nix develop" sbx_exec "$envfile" bash -lc \
-    'cd "$HOME/workspace" 2>/dev/null || cd /workspace 2>/dev/null || cd .; nix develop --command bash -c "command -v hello"'
+    'nix develop --command bash -c "command -v hello"'
 
   echo "  ..   removing throwaway sandbox"
   if sbx env rm --force "$envfile" >/dev/null 2>&1; then

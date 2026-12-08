@@ -15,7 +15,8 @@ FROM ubuntu:26.04 AS nix
 # The pin is the version authority: bumping the installer is editing this.
 ARG NIX_INSTALLER_VERSION=2.35.4
 ARG TARGETARCH
-RUN apt-get update \
+RUN set -o pipefail \
+ && apt-get update \
  && apt-get install -y --no-install-recommends ca-certificates curl xz-utils \
  && rm -rf /var/lib/apt/lists/* \
  && case "$TARGETARCH" in \
@@ -32,13 +33,14 @@ RUN apt-get update \
  && rm -f "/tmp/nix-installer-$triple" /tmp/SHA256SUMS
 
 # Convert the root-owned daemonless layout into an agent-owned single-user
-# store: no build users (none exist at runtime), no build sandbox (the
-# microVM is the isolation boundary, and our devShells realize almost
-# entirely from cache.nixos.org substitutes anyway). This /etc/nix/nix.conf
-# is the single source of truth the overlay carries.
+# store: no build users (none exist at runtime), with nix's unprivileged
+# user-namespace build sandbox enabled. sandbox = false is not viable here:
+# unsandboxed builds abort on the first tool that creates the hardcoded
+# /homeless-shelter HOME, which the fish-completion derivations do. This
+# /etc/nix/nix.conf is the single source of truth the overlay carries.
 RUN printf '%s\n' \
       'build-users-group =' \
-      'sandbox = false' \
+      'sandbox = true' \
       'experimental-features = nix-command flakes' \
       > /etc/nix/nix.conf \
  && chown -R 1000:1000 /nix \
