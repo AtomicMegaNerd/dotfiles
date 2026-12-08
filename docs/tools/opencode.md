@@ -27,8 +27,7 @@ The sandbox setup lives in [`static/hosts/Schooner/sbx`](../../static/hosts/Scho
 
 ## Sandbox permissions
 
-The kit's `opencode.json` is deliberately looser than the strict host config that workmbp
-symlinks to ([`static/common/opencode/opencode.json`](../../static/common/opencode/opencode.json)):
+The kit's `opencode.json` is the repo's only OpenCode permissions config:
 
 - `shell` is allowed outright: the microVM is the safety boundary. The workspace is the only
   writable host surface, egress is policy-gated, and credentials are proxy-managed.
@@ -106,24 +105,3 @@ and temp files on the way out.
 sbx run opencode --kit ~/Code/Configs/dotfiles/static/hosts/Schooner/sbx/opencode-config
 ```
 
-## workmbp
-
-workmbp keeps its existing manual setup and is unchanged by this migration. OpenCode discovers
-the agents from `~/.config/opencode/agents/`; the shared JSON does not define their inventory.
-To use the shared settings, back up the existing global `opencode.json`, `opencode.jsonc`, and
-`cli.json` if present, then create links to the dotfiles checkout. Do not leave the old
-`opencode.jsonc` alongside the shared `opencode.json`: it can override the shared configuration.
-If `~/.config/opencode` is itself a symlink, these operations affect its target.
-
-```sh
-DOTFILES="$HOME/path/to/dotfiles" # replace with the checkout's absolute path
-ln -s "$DOTFILES/static/common/opencode/opencode.json" "$HOME/.config/opencode/opencode.json"
-ln -s "$DOTFILES/static/common/opencode/cli.json" "$HOME/.config/opencode/cli.json"
-```
-
-If `XDG_CONFIG_HOME` is set, use `$XDG_CONFIG_HOME/opencode` instead of `~/.config/opencode`.
-The shared configuration selects `fish`, which must be available on the machine. The TUI settings
-dialog cannot write through these links; edit the shared `cli.json` in the checkout instead.
-The experimental work container still copies the old work configuration files. If the global
-config directory points into `workdotfiles/config/opencode`, changing those files to links
-outside its build context can break the container build; the container has not been migrated.

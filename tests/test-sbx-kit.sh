@@ -75,9 +75,9 @@ layer0() {
     jq -e '.permissions[] | select(.action == "edit" and .effect == "ask")' "$KIT/opencode.json"
   t "external_directory asks except /tmp" \
     jq -e '.permissions[] | select(.action == "external_directory" and .effect == "allow" and .resource == "/tmp/*")' "$KIT/opencode.json"
-  # The strict host config must still exist for workmbp and stay stricter.
-  t "strict host config still exists" test -f "$ROOT/static/common/opencode/opencode.json"
-  tn "sandbox variant does not copy the host ask-list shell rules" \
+  # The workmbp host variant is gone; the kit's opencode.json is the only one.
+  tn "workmbp strict host config removed" test -f "$ROOT/static/common/opencode/opencode.json"
+  tn "sandbox variant has no ask-gated shell rules" \
     jq -e '.permissions[] | select(.action == "shell" and .effect == "ask")' "$KIT/opencode.json"
 
   section "layer 0: agent-context content is a verbatim copy plus kit notes"

@@ -15,10 +15,8 @@ from any project directory. See [docs/tools/opencode.md](../../../../docs/tools/
   is the safety boundary: the workspace is the only writable host surface, egress is
   policy-gated, credentials are proxy-managed sentinels that never enter the VM), secret-file
   read denies kept, and `edit` stays `ask` because edits land in the real mounted working tree.
-  Deliberately different from the strict host config at `static/common/opencode/opencode.json`
-  (which workmbp symlinks to). This file is baked root-owned; the sandbox MCP gateway boot merge
-  rewrites it through the agent-owned directory at every start. It is not a copy — this file is
-  its own source of truth.
+  This file is baked root-owned and is the repo's only OpenCode permissions config; the sandbox
+  MCP gateway boot merge rewrites it through the agent-owned directory at every start.
 - **Single-user nix, baked at build, writable at runtime.** Installed by the
   [NixOS nix-installer](https://github.com/NixOS/nix-installer) (the NG installer forked from
   Determinate Systems), pinned to release `2.35.4` and verified against the release `SHA256SUMS`.

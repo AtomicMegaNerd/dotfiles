@@ -49,6 +49,7 @@ nh search options $OPTION
 - `nix/` - Shared nix configs
 - `static/` - Static files like keys and static configs
 - `secrets/` - agenix files
+- `tests/` - test files
 
 ## Notes
 
@@ -61,17 +62,17 @@ Services run as Podman containers on blahaj on Podman's default dual-stack netwo
 
 ### OpenCode
 
-[OpenCode docs](https://opencode.ai/docs/). Config lives in `static/hosts/Schooner/opencode/` as vanilla configs: `opencode.json`, `cli.json`, and `AGENTS.md`. `nix/opencode.nix` imports them and Home Manager manages `~/.config/opencode/opencode.json` and `cli.json` directly. There is no mutable layer: change `static/hosts/Schooner/opencode/` and rebuild (`nh home switch .`); do not edit the live files, and note the TUI settings dialog cannot write through the managed symlinks.
+On Schooner, OpenCode runs inside [Docker Sandboxes for Coding Agents](https://www.docker.com/products/docker-sandboxes/).
 
-See [opencode.nix](./nix/opencode.nix).
+- Installs `sbx` cli tool via Homebrew in [darwin.nix](./nix/hosts/Schooner/darwin.nix).
+- The sandbox kit lives in [`static/hosts/Schooner/sbx/opencode-config/`](./static/hosts/Schooner/sbx/opencode-config/opencode-config.dockerfile)
+- The agent has its own Home [Home Manager configuration](./nix/sandbox-agent.nix).
+- See [docs/tools/opencode.md](./docs/tools/opencode.md) and [docs/sbx.md](./docs/sbx.md).
+- [OpenCode docs](https://opencode.ai/docs/).
 
 ### Rift
 
 [Rift docs](https://acsandmann.github.io/rift-docs/). A tiling window manager for macOS. See [rift.nix](./nix/rift.nix).
-
-### Herdr
-
-[Herdr docs](https://herdr.dev/docs/). Terminal multiplexer for coding agents, configured with `programs.herdr`. See [herdr](./docs/tools/herdr.md) and [herdr.nix](./nix/herdr.nix).
 
 ### Catppuccin Theming
 
@@ -87,7 +88,11 @@ See [opencode.nix](./nix/opencode.nix).
 
 ### Agent Skills
 
-Skills are listed in `nix/agent-skills.nix` and installed to `~/.agents/skills/` by the [skills](https://skills.sh/docs) CLI during Home Manager activation.
+Skills are listed in `nix/agent-skills.nix` and installed to `~/.agents/skills/` by the [skills](https://skills.sh/docs) CLI during Home Manager activation. `sbx skills import` copies them into the shared store that sandboxed agents read.
+
+### Rex
+
+[Rex docs](https://www.superlogical.com/rex/docs/). A terminal multiplexer for coding agents with a Lua API; installed from the `rex` flake input. [rex.nix](./nix/rex.nix) deploys Schooner's `init.lua` and the shared [`amn_rex_lib.lua`](./static/common/rex/amn_rex_lib.lua) library; blahaj runs it as a service (`services.rex.enable`). See [docs/tools/rex.md](./docs/tools/rex.md).
 
 ### Beszel
 
