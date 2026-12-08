@@ -80,7 +80,18 @@
     # `context` is deliberately not set here.
     opencode = {
       enable = true;
-      cli = builtins.fromJSON (builtins.readFile ../static/common/opencode/cli.json);
+      # TUI preferences, formerly static/common/opencode/cli.json. The
+      # module adds the $schema key itself.
+      cli = {
+        theme = {
+          name = "catppuccin-frappe";
+          mode = "system";
+        };
+        tabs.mode = "off";
+        session.sidebar = "hide";
+        animations = true;
+        attention.notifications = true;
+      };
       agents = {
         rcd-go = ../static/agents/rcd-go.md;
         rcd-nix = ../static/agents/rcd-nix.md;

@@ -77,6 +77,7 @@ layer0() {
     jq -e '.permissions[] | select(.action == "external_directory" and .effect == "allow" and .resource == "/tmp/*")' "$KIT/opencode.json"
   # The workmbp host variant is gone; the kit's opencode.json is the only one.
   tn "workmbp strict host config removed" test -f "$ROOT/static/common/opencode/opencode.json"
+  tn "shared opencode config dir removed" test -d "$ROOT/static/common/opencode"
   tn "sandbox variant has no ask-gated shell rules" \
     jq -e '.permissions[] | select(.action == "shell" and .effect == "ask")' "$KIT/opencode.json"
 
@@ -168,7 +169,8 @@ layer0() {
     "$(grep -A1 'username =' "$MODULE" | grep -oE '"[a-z]+"' | tr -d '"')"
   t "home is /home/agent" grep -q 'homeDirectory = "/home/agent"' "$MODULE"
   t "home-manager available in-sandbox" grep -q 'home-manager.enable = true' "$MODULE"
-  t "opencode cli settings wired" grep -q 'cli = builtins.fromJSON' "$MODULE"
+  t "opencode cli settings wired" grep -q 'cli = {' "$MODULE"
+  t "cli theme is catppuccin-frappe" grep -q 'catppuccin-frappe' "$MODULE"
   te "agent definitions count" "5" "$(grep -c 'static/agents/' "$MODULE")"
   # The volatile opencode.json is baked by the kit; the module must not
   # manage it (hasSettings would make HM write opencode.json).
