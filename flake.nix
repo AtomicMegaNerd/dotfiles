@@ -103,6 +103,17 @@
           ];
         };
 
+      # Home Manager configuration for the `agent` user inside a Docker
+      # Sandbox (static/hosts/Schooner/sbx). The sandbox kit's lifecycle
+      # hook builds and activates this from github:AtomicMegaNerd/dotfiles
+      # when each sandbox is created.
+      buildSandboxAgent =
+        system:
+        home-manager.lib.homeManagerConfiguration {
+          pkgs = unstablePkgs system;
+          modules = [ ./nix/sandbox-agent.nix ];
+        };
+
       # This is for building nix-darwin configurations, which are used to manage macOS systems
       buildDarwinConf =
         hostname:
@@ -151,6 +162,10 @@
       homeConfigurations = {
         "rcd@blahaj" = buildHomeMgr "x86_64-linux" "blahaj";
         "rcd@Schooner" = buildHomeMgr "aarch64-darwin" "Schooner";
+        # Docker Sandbox agent: aarch64 on Schooner (Apple Silicon VMs),
+        # x86_64 for Intel hosts.
+        "agent@sandbox" = buildSandboxAgent "aarch64-linux";
+        "agent@sandbox-x86_64" = buildSandboxAgent "x86_64-linux";
       };
 
       checks = forAllSystems (

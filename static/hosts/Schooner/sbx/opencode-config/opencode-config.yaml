@@ -1,0 +1,82 @@
+# syntax=docker/sandbox-kit:3
+# AMN's OpenCode layer for Docker Sandboxes: the volatile opencode.json
+# baked at /home/agent/.config/opencode, single-user nix with a
+# runtime-writable store, and the agent's Home Manager configuration
+# built and activated from github:AtomicMegaNerd/dotfiles
+# (homeConfigurations."agent@sandbox") when each sandbox is created.
+# Layer it on the built-in opencode workload; the workload keeps the
+# agent, its launch command, its provider credentials, the skills mount,
+# and the MCP gateway seed.
+schemaVersion: "3"
+displayName: AMN OpenCode config
+description: >-
+  OpenCode permissions baked into the sandbox, plus a single-user nix
+  install whose agent Home Manager configuration is built and activated
+  from the dotfiles flake on GitHub, so the sandbox agent environment is
+  managed by the same modules as the hosts.
+sourceUrl: https://github.com/atomicmeganerd/dotfiles
+
+kind: mixin
+
+provides: ["opencode-config@3"]
+
+dockerfile: ./opencode-config.dockerfile
+
+capabilities:
+  # Egress for real runtime nix: the channel and release tarballs the
+  # flake locks reference, the binary cache that realizes Home Manager
+  # and devShells, the Go module proxy for Go projects, and
+  # pkgs.superlogical.com for the rex tarball input the dotfiles flake
+  # lock records. Model providers, gh, GitHub, npm, and the sandbox MCP
+  # gateway are already granted by the built-in opencode workload's own
+  # policy.
+  - type: com.docker.sandbox/network-policy@1
+    config:
+      runtime:
+        allow:
+          - channels.nixos.org:443
+          - releases.nixos.org:443
+          - cache.nixos.org:443
+          - tarballs.nixos.org:443
+          - pkgs.superlogical.com:443
+          - proxy.golang.org:443
+          - sum.golang.org:443
+          - storage.googleapis.com:443
+
+  # Build and activate the agent's Home Manager configuration from the
+  # dotfiles flake at sandbox creation, before the agent starts. The
+  # flake ref floats with main; the flake's own lock pins nixpkgs and
+  # every other input, so the build is reproducible modulo the dotfiles
+  # ref. Agent env changes ship with a git push and a sandbox recreate --
+  # no kit rebuild. Runs as the agent user; failures fail sandbox
+  # creation loudly rather than leaving the agent half-configured.
+  - type: com.docker.sandbox/lifecycle@1
+    config:
+      install:
+        - command: |
+            set -e
+            case "$(uname -m)" in
+              aarch64) cfg='homeConfigurations."agent@sandbox"' ;;
+              x86_64) cfg='homeConfigurations."agent@sandbox-x86_64"' ;;
+              *) echo "unsupported sandbox arch: $(uname -m)" >&2; exit 1 ;;
+            esac
+            out="$HOME/.cache/sbx-home-manager"
+            mkdir -p "$(dirname "$out")"
+            nix build --out-link "$out" "github:AtomicMegaNerd/dotfiles#$cfg.activationPackage"
+            "$out/activate"
+          description: Build and activate the agent Home Manager config from the dotfiles flake
+
+  # The user's global OpenCode guidance, composed with the workload's own
+  # AGENTS.md stub at runtime. Accept one context version through runtime
+  # policy, or skip both. Accepting both conflicts; optionality does not
+  # express alternatives.
+  - type: com.docker.sandbox/agent-context@1
+    optional: true
+    config: &agent-context
+      filename: AGENTS.md
+      directory: /home/agent/.config/opencode
+      contentFile: ./context.md
+
+  - type: com.docker.sandbox/agent-context@2
+    optional: true
+    config: *agent-context

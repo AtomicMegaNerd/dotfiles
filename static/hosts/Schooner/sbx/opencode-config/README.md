@@ -1,0 +1,74 @@
+# opencode-config kit
+
+A v3 sandbox kit (mixin) for Docker Sandboxes, layered on Docker's built-in `opencode` workload:
+
+```fish
+sbx run opencode --kit ~/Code/Configs/dotfiles/static/hosts/Schooner/sbx/opencode-config
+```
+
+The `~/.sbxenv.yaml` deployed by Home Manager selects this kit automatically for `sbx env run`
+from any project directory. See [docs/tools/opencode.md](../../../../docs/tools/opencode.md).
+
+## What it adds
+
+- `opencode.json` — the sandbox variant of our permissions: `shell` allowed outright (the microVM
+  is the safety boundary: the workspace is the only writable host surface, egress is
+  policy-gated, credentials are proxy-managed sentinels that never enter the VM), secret-file
+  read denies kept, and `edit` stays `ask` because edits land in the real mounted working tree.
+  Deliberately different from the strict host config at `static/common/opencode/opencode.json`
+  (which workmbp symlinks to). This file is baked root-owned; the sandbox MCP gateway boot merge
+  rewrites it through the agent-owned directory at every start. It is not a copy — this file is
+  its own source of truth.
+- **Single-user nix, baked at build, writable at runtime.** Installed by the
+  [NixOS nix-installer](https://github.com/NixOS/nix-installer) (the NG installer forked from
+  Determinate Systems), pinned to release `2.35.4` and verified against the release `SHA256SUMS`.
+  The installer has no unprivileged Linux mode (`--init none` is root-only), so it runs as root in
+  the build stage and the finished store is handed wholesale to UID 1000 (`agent`) with
+  `build-users-group` emptied. Nix's own build sandboxing is off (`sandbox = false`; no daemon,
+  no build users) — the microVM is the isolation boundary, and our devShells realize almost
+  entirely from `cache.nixos.org` substitutes anyway. Bumping the installer is editing
+  `NIX_INSTALLER_VERSION` in the Dockerfile.
+- **The agent's Home Manager configuration, built from the main flake.** A lifecycle hook builds
+  `homeConfigurations."agent@sandbox"` (or `agent@sandbox-x86_64`, by `uname -m`) from
+  `github:AtomicMegaNerd/dotfiles` and activates it at sandbox creation: fish, direnv, fzf,
+  starship, zoxide, eza, bat, git/delta, the tool packages, the hm_base LSP servers, and the
+  OpenCode `cli.json` + agents land in the agent's home via
+  [nix/sandbox-agent.nix](../../../../../nix/sandbox-agent.nix) and the same modules the hosts
+  use. The flake ref floats with main; the flake's own lock pins every input. Agent env changes
+  ship with a `git push` and a sandbox recreate — no kit rebuild.
+- `context.md` — the composed `AGENTS.md` content, delivered via the kit's agent-context
+  capability (workload stub + this copy).
+
+The built-in workload supplies the agent itself, the provider credentials (the `github` secret
+covers both OpenCode's Copilot provider and `gh` via the `GITHUB_TOKEN` sentinel), the shared
+skills mount, and the MCP gateway seed that gets merged into the baked `opencode.json` at boot.
+
+## Ownership boundaries
+
+| Path in the sandbox | Owner |
+| --- | --- |
+| `~/.config/opencode/opencode.json` | this kit (baked; volatile — the gateway boot merge rewrites it) |
+| `~/.config/opencode/AGENTS.md` | composed at runtime by the workload's agent-context from `context.md` |
+| `~/.config/opencode/cli.json`, `~/.config/opencode/agents/` | Home Manager (`programs.opencode` in `nix/sandbox-agent.nix`) |
+| fish, starship, tools, LSP servers, `~/.nix-profile` | Home Manager (`nix/sandbox-agent.nix`) |
+| `/nix` | baked single-user store (NixOS nix-installer) |
+
+## Project devShells
+
+The sandbox consumes project flakes directly (starfeed et al.): the agent enters them explicitly
+with `nix develop -c <cmd>`. Egress for the nix channel/release/cache tarballs,
+`pkgs.superlogical.com` (the rex flake input), and the Go module proxy is declared in
+`opencode-config.yaml`. Each sandbox's `/nix` state is its own (only the base install is shared
+via the image), so each create re-fetches the flake inputs and re-realizes Home Manager from
+binary-cache substitutes — a few minutes, one-time per sandbox.
+
+## Copies and sync rules
+
+The v3 spec pins the build context to this directory, so `context.md` is a **copy** of
+`static/hosts/Schooner/opencode/AGENTS.md` with a kit-added "Sandbox notes" section after the
+verbatim part. When the source changes, copy it over, review the notes section, and recreate
+sandboxes (`sbx env rm && sbx env run`, or a new `--name`): restarting an existing sandbox keeps
+the kits it was created with.
+
+Everything else (cli.json, agents, fish, packages) is managed by the flake directly and needs no
+copying — edit `nix/sandbox-agent.nix` or the `static/` sources it reads.

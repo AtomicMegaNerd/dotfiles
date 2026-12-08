@@ -1,0 +1,343 @@
+#!/usr/bin/env bash
+# Automated tests for the sbx opencode-config kit (Docker Sandboxes migration).
+#
+# Layers:
+#   0 (default)  static checks: kit file set, JSON/YAML validity, dockerfile
+#               COPY targets and installer pin, context.md verbatim copy,
+#               flake wiring, sandbox-agent.nix imports and static paths
+#   1 (--nix)   nix build of homeConfigurations."agent@sandbox".activationPackage
+#               (cross-builds aarch64-linux via the host's linux-builder;
+#               large download on the first run)
+#   2 (auto)    `sbx env plan` smoke test against a generated temp project
+#               (skipped unless `sbx` is on PATH)
+#   3 (--e2e)   create a throwaway sandbox and assert inside it: HM tools,
+#               the baked opencode.json plus gateway boot merge, agents,
+#               git-via-gh credentials, and nix develop on a mini flake
+#
+# Usage: tests/test-sbx-kit.sh [--nix] [--e2e]
+
+set -uo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+KIT="$ROOT/static/hosts/Schooner/sbx/opencode-config"
+SBXENV="$ROOT/static/hosts/Schooner/sbx/sbxenv.yaml"
+MODULE="$ROOT/nix/sandbox-agent.nix"
+AGENTS_SRC="$ROOT/static/hosts/Schooner/opencode/AGENTS.md"
+
+PASS=0; FAIL=0; SKIP=0; WARN=0
+ok()   { PASS=$((PASS + 1)); printf '  ok    %s\n' "$1"; }
+bad()  { FAIL=$((FAIL + 1)); printf '  FAIL  %s\n' "$1"; }
+skip() { SKIP=$((SKIP + 1)); printf '  skip  %s\n' "$1"; }
+warn() { WARN=$((WARN + 1)); printf '  warn  %s\n' "$1"; }
+
+# t <desc> <cmd...>: pass if the command succeeds.
+t() {
+  local desc="$1"; shift
+  if "$@" >/dev/null 2>&1; then ok "$desc"; else bad "$desc"; fi
+}
+# tn <desc> <cmd...>: pass if the command FAILS (negated).
+tn() {
+  local desc="$1"; shift
+  if "$@" >/dev/null 2>&1; then bad "$desc"; else ok "$desc"; fi
+}
+# te <desc> <expected> <actual>: pass if the strings are equal.
+te() {
+  local desc="$1" exp="$2" act="$3"
+  if [ "$exp" = "$act" ]; then ok "$desc"; else bad "$desc (expected '$exp', got '$act')"; fi
+}
+
+section() { printf '\n== %s\n' "$1"; }
+
+# ---------------------------------------------------------------------------
+# Layer 0: static checks
+# ---------------------------------------------------------------------------
+layer0() {
+  section "layer 0: kit file set"
+  for f in README.md context.md opencode.json opencode-config.yaml opencode-config.dockerfile; do
+    t "kit contains $f" test -f "$KIT/$f"
+  done
+  # Regression guards: these were removed when Home Manager took over; if
+  # they reappear, the image and the flake will fight over the same paths.
+  for gone in agents fish sbx-flake cli.json; do
+    tn "kit no longer carries '$gone' (owned by the flake now)" test -e "$KIT/$gone"
+  done
+
+  section "layer 0: opencode.json (sandbox permission variant)"
+  command -v jq >/dev/null 2>&1 || { skip "jq not on PATH; JSON checks skipped"; return; }
+  t "valid JSON" jq -e . "$KIT/opencode.json"
+  te "shell is fish" "fish" "$(jq -r '.shell' "$KIT/opencode.json")"
+  t "shell action allowed outright" \
+    jq -e '.permissions[] | select(.action == "shell" and .effect == "allow" and .resource == "*")' "$KIT/opencode.json"
+  t "at least 11 secret read denies" \
+    test "$(jq '.permissions | map(select(.action == "read" and .effect == "deny")) | length' "$KIT/opencode.json")" -ge 11
+  t "edit stays ask" \
+    jq -e '.permissions[] | select(.action == "edit" and .effect == "ask")' "$KIT/opencode.json"
+  t "external_directory asks except /tmp" \
+    jq -e '.permissions[] | select(.action == "external_directory" and .effect == "allow" and .resource == "/tmp/*")' "$KIT/opencode.json"
+  # The strict host config must still exist for workmbp and stay stricter.
+  t "strict host config still exists" test -f "$ROOT/static/common/opencode/opencode.json"
+  tn "sandbox variant does not copy the host ask-list shell rules" \
+    jq -e '.permissions[] | select(.action == "shell" and .effect == "ask")' "$KIT/opencode.json"
+
+  section "layer 0: context.md is a verbatim copy plus kit notes"
+  t "source AGENTS.md exists" test -f "$AGENTS_SRC"
+  t "verbatim prefix matches the source AGENTS.md" \
+    diff <(awk '/^---$/ { exit } { print }' "$KIT/context.md") <(cat "$AGENTS_SRC"; echo)
+  t "kit-added sandbox notes present" grep -q '^## Sandbox notes' "$KIT/context.md"
+  t "sandbox notes mention nix develop -c" grep -q 'nix develop -c' "$KIT/context.md"
+
+  section "layer 0: kit descriptor and dockerfile"
+  if command -v ruby >/dev/null 2>&1; then
+    t "descriptor is valid YAML" ruby -ryaml -e 'YAML.load_file(ARGV[0])' "$KIT/opencode-config.yaml"
+    t "sbxenv is valid YAML" ruby -ryaml -e 'YAML.load_file(ARGV[0])' "$SBXENV"
+  else
+    skip "ruby not on PATH; YAML checks skipped"
+  fi
+  t "descriptor declares v3 syntax line" grep -q '^# syntax=docker/sandbox-kit:3' "$KIT/opencode-config.yaml"
+  t "descriptor is a mixin" grep -q '^kind: mixin' "$KIT/opencode-config.yaml"
+  t "descriptor names its dockerfile" grep -q 'dockerfile: ./opencode-config.dockerfile' "$KIT/opencode-config.yaml"
+  t "lifecycle hook builds the activationPackage" \
+    grep -q 'activationPackage' "$KIT/opencode-config.yaml"
+  t "lifecycle hook selects the arch-matching homeConfiguration" \
+    grep -q 'homeConfigurations."agent@sandbox"' "$KIT/opencode-config.yaml"
+  t "lifecycle hook runs activate" grep -q '/activate' "$KIT/opencode-config.yaml"
+  for domain in channels.nixos.org releases.nixos.org cache.nixos.org tarballs.nixos.org pkgs.superlogical.com proxy.golang.org; do
+    t "egress allows $domain" grep -q "$domain" "$KIT/opencode-config.yaml"
+  done
+  t "agent-context uses context.md" grep -q 'contentFile: ./context.md' "$KIT/opencode-config.yaml"
+
+  local df="$KIT/opencode-config.dockerfile"
+  t "dockerfile declares BuildKit syntax" grep -q '^# syntax=docker/dockerfile:1' "$df"
+  t "installer version pinned" grep -q '^ARG NIX_INSTALLER_VERSION=2.35.4' "$df"
+  t "installer checksum verified against SHA256SUMS" grep -q 'sha256sum -c' "$df"
+  t "installer runs with --init none" grep -q -- '--init none' "$df"
+  t "store handed to the agent uid" grep -q 'chown -R 1000:1000 /nix' "$df"
+  t "build asserts the default profile layout" grep -q 'test -x /nix/var/nix/profiles/default/bin/nix' "$df"
+  t "nix.conf disables build users and sandbox" grep -q "'build-users-group ='" "$df"
+  t "nix.conf enables flakes" grep -q 'experimental-features = nix-command flakes' "$df"
+  t "ENV PATH covers the nix default profile" \
+    grep -q 'PATH="/home/agent/.nix-profile/bin:/nix/var/nix/profiles/default/bin' "$df"
+  # Every plain COPY source must exist in the kit dir (the build context).
+  while IFS= read -r src; do
+    t "COPY source exists in context: $src" test -e "$KIT/$src"
+  done < <(grep -E '^COPY [^-]' "$df" | awk '{print $2}' | sort -u)
+  t "overlay copies the nix store" grep -q 'COPY --from=nix /nix /nix' "$df"
+  t "overlay copies /etc/nix/nix.conf only" grep -q 'COPY --from=nix /etc/nix/nix.conf /etc/nix/nix.conf' "$df"
+
+  section "layer 0: sbxenv.yaml"
+  te "user defaults select the opencode agent" "opencode" \
+    "$(grep -E '^agent:' "$SBXENV" | awk '{print $2}')"
+  te "user defaults point at the repo kit" "$KIT" \
+    "$(grep -E '^  - /Users' "$SBXENV" | awk '{print $2}')"
+  t "github secret resolved from gh" grep -q 'command: gh auth token' "$SBXENV"
+  t "superlogical MCP registered" grep -q 'superlogical' "$SBXENV"
+
+  section "layer 0: flake wiring"
+  t "buildSandboxAgent defined" grep -q 'buildSandboxAgent =' "$ROOT/flake.nix"
+  t "agent@sandbox homeConfiguration (aarch64)" \
+    grep -q '"agent@sandbox" = buildSandboxAgent "aarch64-linux"' "$ROOT/flake.nix"
+  t "agent@sandbox-x86_64 homeConfiguration" \
+    grep -q '"agent@sandbox-x86_64" = buildSandboxAgent "x86_64-linux"' "$ROOT/flake.nix"
+  t "builder uses nix/sandbox-agent.nix" \
+    grep -q 'modules = \[ ./nix/sandbox-agent.nix \]' "$ROOT/flake.nix"
+  # Flakes only see git-tracked files; an untracked referenced module is an
+  # instant eval failure with a confusing trace.
+  t "sandbox-agent.nix is git-tracked" \
+    git -C "$ROOT" ls-files --error-unmatch -- nix/sandbox-agent.nix
+  while IFS= read -r untracked; do
+    warn "untracked file under nix/ or static/ breaks eval if referenced: $untracked"
+  done < <(git -C "$ROOT" status --porcelain -- nix static | awk '$1 == "??" {print $2}')
+
+  section "layer 0: nix/sandbox-agent.nix"
+  t "module exists" test -f "$MODULE"
+  while IFS= read -r imp; do
+    t "import exists: $imp" test -f "$ROOT/nix/$imp"
+  done < <(grep -oE '\./[a-z-]+\.nix' "$MODULE" | sort -u)
+  while IFS= read -r p; do
+    t "static path exists: $p" test -e "$ROOT/nix/$p"
+  done < <(grep -oE '\.\./static/[A-Za-z0-9._/-]+' "$MODULE" | sort -u)
+  te "agent username" "agent" \
+    "$(grep -A1 'username =' "$MODULE" | grep -oE '"[a-z]+"' | tr -d '"')"
+  t "home is /home/agent" grep -q 'homeDirectory = "/home/agent"' "$MODULE"
+  t "home-manager available in-sandbox" grep -q 'home-manager.enable = true' "$MODULE"
+  t "opencode cli settings wired" grep -q 'cli = builtins.fromJSON' "$MODULE"
+  te "agent definitions count" "5" "$(grep -c 'static/agents/' "$MODULE")"
+  # The volatile opencode.json is baked by the kit; the module must not
+  # manage it (hasSettings would make HM write opencode.json).
+  tn "module does not set programs.opencode.settings" grep -E '^\s*settings\s*=' "$MODULE"
+  # AGENTS.md is composed by the kit's agent-context capability.
+  tn "module does not set opencode context" grep -E '^\s*context\s*=' "$MODULE"
+  t "git credentials go through gh" grep -q '"!gh auth git-credential"' "$MODULE"
+  t "git credential manager disabled in-sandbox" grep -q 'helper = lib.mkForce ""' "$MODULE"
+  t "LSP servers included" grep -q 'lua-language-server' "$MODULE"
+  t "fish package present" grep -qE '^\s+fish$' "$MODULE"
+
+  section "layer 0: removed host plumbing"
+  tn "nix/opencode.nix is gone" test -e "$ROOT/nix/opencode.nix"
+  tn "nix/dev-agents.nix is gone" test -e "$ROOT/nix/dev-agents.nix"
+  tn "Schooner rcd.nix no longer imports opencode.nix" \
+    grep -q 'opencode.nix' "$ROOT/nix/hosts/Schooner/rcd.nix"
+  t "Schooner rcd.nix installs docker-sbx" \
+    grep -q 'docker-sbx' "$ROOT/nix/hosts/Schooner/rcd.nix"
+  t "Schooner rcd.nix deploys .sbxenv.yaml" \
+    grep -q 'file."\.sbxenv\.yaml"' "$ROOT/nix/hosts/Schooner/rcd.nix"
+  if grep -q 'nix/opencode.nix' "$ROOT/AGENTS.md" 2>/dev/null; then
+    warn "root AGENTS.md still references the deleted nix/opencode.nix (your edit to make)"
+  fi
+}
+
+# ---------------------------------------------------------------------------
+# Layer 1: real flake build
+# ---------------------------------------------------------------------------
+layer1() {
+  section "layer 1: build homeConfigurations.\"agent@sandbox\".activationPackage"
+  if ! command -v nix >/dev/null 2>&1; then
+    skip "nix: nix not on PATH"; return
+  fi
+  local start elapsed out log
+  log="$(mktemp -t sbx-nix-build)"
+  start=$(date +%s)
+  if out=$(nix build --no-link --print-out-paths \
+      '.#homeConfigurations."agent@sandbox".activationPackage' 2>&1); then
+    elapsed=$(( $(date +%s) - start ))
+    ok "activationPackage built in ${elapsed}s: $(echo "$out" | tail -1)"
+  else
+    bad "activationPackage build failed (last 40 lines below; full log: $log)"
+    echo "$out" | tail -40 | sed 's/^/       /'
+    echo "$out" > "$log"
+  fi
+}
+
+# ---------------------------------------------------------------------------
+# Layer 2: sbx env plan smoke test
+# ---------------------------------------------------------------------------
+mk_temp_env() {
+  # $1 = env dir; writes a project flake + sbxenv.yaml pointing at the repo kit
+  local dir="$1"
+  mkdir -p "$dir/project"
+  cat > "$dir/project/flake.nix" <<'EOF'
+{
+  description = "throwaway project for sbx kit tests";
+  inputs.nixpkgs.url = "https://channels.nixos.org/nixpkgs-unstable/nixexprs.tar.zst";
+  outputs = { self, nixpkgs }:
+    let systems = [ "x86_64-linux" "aarch64-linux" ];
+        forAll = nixpkgs.lib.genAttrs systems;
+    in {
+      devShells = forAll (system:
+        let pkgs = nixpkgs.legacyPackages.${system};
+        in { default = pkgs.mkShell { buildInputs = [ pkgs.hello ]; }; });
+    };
+}
+EOF
+  cat > "$dir/sbxenv.yaml" <<EOF
+schemaVersion: "1"
+name: sbx-kit-test
+agent: opencode
+workspace: ./project
+
+kits:
+  - $KIT
+
+secrets:
+  github:
+    command: gh auth token
+EOF
+}
+
+layer2() {
+  section "layer 2: sbx env plan smoke test"
+  if ! command -v sbx >/dev/null 2>&1; then
+    skip "sbx not on PATH (run: nh home switch . then sbx login)"; return
+  fi
+  local tmp; tmp="$(mktemp -d)"
+  mk_temp_env "$tmp"
+  local out
+  if out=$(cd "$tmp" && sbx env plan 2>&1); then
+    ok "sbx env plan succeeds"
+    if echo "$out" | grep -q 'opencode-config'; then
+      ok "plan resolves the opencode-config kit"
+    else
+      warn "plan output does not mention opencode-config (inspect manually)"
+    fi
+  else
+    bad "sbx env plan failed (first lines below)"
+    echo "$out" | head -15 | sed 's/^/       /'
+    warn "if this is an auth error: sbx login, then re-run"
+  fi
+  rm -rf "$tmp"
+}
+
+# ---------------------------------------------------------------------------
+# Layer 3: end-to-end sandbox
+# ---------------------------------------------------------------------------
+sbx_exec() {
+  # $1 = env file, rest = command; prints stdout, returns sbx's exit code
+  local envfile="$1"; shift
+  sbx env exec "$envfile" -- "$@"
+}
+
+layer3() {
+  section "layer 3: end-to-end sandbox"
+  if ! command -v sbx >/dev/null 2>&1; then
+    skip "e2e: sbx not on PATH (run: nh home switch . then sbx login)"; return
+  fi
+  local tmp; tmp="$(mktemp -d)"
+  mk_temp_env "$tmp"
+  local envfile="$tmp/sbxenv.yaml"
+
+  echo "  ..   creating throwaway sandbox (kit build + Home Manager activation; minutes)"
+  if ! sbx env create --force "$envfile" >/dev/null 2>&1; then
+    bad "sbx env create failed; run with output visible to debug:"
+    echo "       sbx env create $envfile"
+    rm -rf "$tmp"; return
+  fi
+  ok "sandbox created (kit image built, lifecycle hooks ran)"
+
+  t "HM tools on PATH" sbx_exec "$envfile" bash -lc \
+    'for c in fish gh nushell just jq ripgrep fd fzf bat eza nil lua-language-server home-manager nixfmt-tree nix; do command -v "$c" >/dev/null || exit 1; done'
+  t "baked opencode.json present" sbx_exec "$envfile" bash -lc \
+    'test -f ~/.config/opencode/opencode.json'
+  t "opencode shell is fish" sbx_exec "$envfile" bash -lc \
+    'test "$(jq -r .shell ~/.config/opencode/opencode.json)" = fish'
+  t "gateway boot merge rewrote opencode.json" sbx_exec "$envfile" bash -lc \
+    'jq -e ".mcp[\"mcp-gateway\"]" ~/.config/opencode/opencode.json >/dev/null'
+  t "five agent definitions from the flake" sbx_exec "$envfile" bash -lc \
+    'test "$(ls ~/.config/opencode/agents/ | wc -l)" = 5'
+  t "AGENTS.md composed by agent-context" sbx_exec "$envfile" bash -lc \
+    'grep -q "Global OpenCode Guidance" ~/.config/opencode/AGENTS.md'
+  t "git authenticates through gh" sbx_exec "$envfile" bash -lc \
+    'test "$(git config --global credential.https://github.com.helper)" = "!gh auth git-credential"'
+  t "project devShell via nix develop" sbx_exec "$envfile" bash -lc \
+    'cd "$HOME/workspace" 2>/dev/null || cd /workspace 2>/dev/null || cd .; nix develop --command bash -c "command -v hello"'
+
+  echo "  ..   removing throwaway sandbox"
+  if sbx env rm --force "$envfile" >/dev/null 2>&1; then
+    ok "sandbox removed"
+  else
+    warn "sbx env rm failed; remove manually: sbx env rm --force $envfile"
+  fi
+  rm -rf "$tmp"
+}
+
+# ---------------------------------------------------------------------------
+main() {
+  RUN_NIX=0; RUN_E2E=0
+  for arg in "$@"; do
+    case "$arg" in
+      --nix) RUN_NIX=1 ;;
+      --e2e) RUN_E2E=1 ;;
+      *) echo "unknown flag: $arg" >&2; exit 2 ;;
+    esac
+  done
+
+  layer0
+  [ "$RUN_NIX" = 1 ] && layer1
+  layer2
+  [ "$RUN_E2E" = 1 ] && layer3
+
+  printf '\n== summary: %d passed, %d failed, %d skipped, %d warnings\n' \
+    "$PASS" "$FAIL" "$SKIP" "$WARN"
+  [ "$FAIL" -gt 0 ] && exit 1
+  exit 0
+}
+main "$@"
