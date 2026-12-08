@@ -207,16 +207,16 @@ layer1() {
     skip "nix: nix not on PATH"; return
   fi
   local start elapsed out log
-  log="$(mktemp)"
   start=$(date +%s)
   if out=$(nix build --no-link --print-out-paths \
       '.#homeConfigurations."agent@sandbox".activationPackage' 2>&1); then
     elapsed=$(( $(date +%s) - start ))
     ok "activationPackage built in ${elapsed}s: $(echo "$out" | tail -1)"
   else
+    log="$(mktemp)"
+    echo "$out" > "$log"
     bad "activationPackage build failed (last 40 lines below; full log: $log)"
     echo "$out" | tail -40 | sed 's/^/       /'
-    echo "$out" > "$log"
   fi
 }
 
