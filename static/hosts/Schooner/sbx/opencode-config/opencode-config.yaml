@@ -43,6 +43,22 @@ capabilities:
           - sum.golang.org:443
           - storage.googleapis.com:443
 
+  # Forward the user's SSH agent (1Password on Schooner) so the agent can
+  # sign commits and reach GitHub over SSH while the private keys stay on
+  # the host. A v3 sandbox only gets an agent when a kit asks for it here;
+  # the host still chooses which agent to forward (ssh.agentSocketPath) and
+  # outbound SSH is still subject to network policy. Bounded: git's
+  # namespaced commit/tag signatures and logins to GitHub as `git` are all
+  # the relay passes on. Optional, so a sandbox still starts when the host
+  # has no agent to forward.
+  - type: com.docker.sandbox/ssh-agent@1
+    optional: true
+    config:
+      phase: [runtime]
+      unrestricted: false
+      sign: [git]
+      authenticate: [git@github.com]
+
   # Build and activate the agent's Home Manager configuration from the
   # dotfiles flake at sandbox creation, before the agent starts. The
   # flake ref floats with main; the flake's own lock pins nixpkgs and

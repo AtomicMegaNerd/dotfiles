@@ -48,9 +48,13 @@
       ...
     }:
     let
+      # x86_64-linux for blahaj and aarch64-darwin for Schooner. aarch64-linux
+      # is for the Docker Sandbox agent on Apple Silicon: `nix develop -c <cmd>`
+      # only works on this flake inside a sandbox when its arch has a devShell.
       systems = [
         "x86_64-linux"
         "aarch64-darwin"
+        "aarch64-linux"
       ];
       forAllSystems = nixpkgs.lib.genAttrs systems;
 

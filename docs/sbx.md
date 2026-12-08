@@ -13,6 +13,8 @@
 - `sbx login`
 - `sbx policy init balanced`
 - `sbx skills import` — copies `~/.agents/skills` into the shared sandbox skills store
+- `printf '%s' "$OPENCODE_API_KEY" | sbx secret set-custom --host opencode.ai --env OPENCODE_API_KEY --value-stdin` — the OpenCode Go API key from the console; proxy-managed, egress to `opencode.ai` is already allowed
+- `sbx settings set ssh.agentSocketPath "$HOME/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock" && sbx daemon restart` — forwards the 1Password SSH agent into sandboxes for commit signing and Git over SSH; the kit asks for it (bounded), and the default `SSH_AUTH_SOCK` on macOS is Apple's agent, not 1Password
 - `sudo launchctl kickstart -k system/org.nixos.linux-builder` — only when the aarch64-linux builder VM is down
 - `sbx settings set telemetry.disabled true && sbx daemon restart` — optional
 
@@ -45,3 +47,7 @@
 - `sbx env create --force` reports `global network policy has not been initialized` — run `sbx policy init balanced`
 - aarch64-linux builds report `platform mismatch` or `failed to start SSH connection to 'linux-builder'` — run `sudo launchctl kickstart -k system/org.nixos.linux-builder`
 - nixpkgs `docker-sbx` fails to build on macOS (`chflags: Operation not permitted`) — use the Homebrew cask instead
+- the sandbox agent has no skills — check `sbx skills ls`; if it is empty run `sbx skills import`, then restart the sandbox and start a new agent session (a read-only sandbox links new store entries when it starts, and agents may only scan for skills at startup)
+- `SSH_AUTH_SOCK` is unset in the sandbox — the kit's `ssh-agent@1` entry is optional, so the host forwarded no agent: check `sbx settings get ssh.agentSocketPath` and `sbx settings get ssh.agentForwardingEnabled`, fix with the setup command above, then `sbx daemon restart`
+- `ssh -T git@github.com` is closed immediately — SSH is non-HTTP traffic and needs its own rule even for an allowed domain: `sbx policy allow network --sandbox <name> github.com:22`
+# 

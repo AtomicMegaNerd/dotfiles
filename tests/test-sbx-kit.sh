@@ -3,16 +3,20 @@
 #
 # Layers:
 #   0 (default)  static checks: kit file set, JSON/YAML validity, dockerfile
-#               COPY targets and installer pin, the inline AGENTS.md copy,
-#               flake wiring, sandbox-agent.nix imports and static paths
+#                COPY targets and installer pin, the inline AGENTS.md copy,
+#                the bounded ssh-agent capability, flake wiring (incl. the
+#                sandbox arch in `systems`), sandbox-agent.nix imports and
+#                static paths
 #   1 (--nix)   nix build of homeConfigurations."agent@sandbox".activationPackage
 #               (cross-builds aarch64-linux via the host's linux-builder;
 #               large download on the first run)
 #   2 (auto)    `sbx env plan` smoke test against a generated temp project
 #               (skipped unless `sbx` is on PATH)
 #   3 (--e2e)   create a throwaway sandbox and assert inside it: HM tools,
-#               the baked opencode.json plus gateway boot merge, agents,
-#               git-via-gh credentials, and nix develop on a mini flake
+#                the baked opencode.json plus gateway boot merge, agents,
+#                git-via-gh credentials, nix develop on a mini flake and on
+#                the repo flake (needs main), the shared skills store, and a
+#                forwarded SSH agent when the host supplies one
 #
 # Usage: tests/test-sbx-kit.sh [--nix] [--e2e]
 
@@ -84,15 +88,25 @@ layer0() {
   section "layer 0: agent-context content is a verbatim copy plus kit notes"
   t "source AGENTS.md exists" test -f "$AGENTS_SRC"
   t "agent-context content embeds the source AGENTS.md verbatim" \
-    ruby -ryaml -e 'd = YAML.load_file(ARGV[0]); c = d["capabilities"].find { |x| x["type"].end_with?("agent-context@1") }; abort("no content") unless c.dig("config", "content").start_with?(File.read(ARGV[1]))' \
+    ruby -ryaml -e 'd = YAML.safe_load(File.read(ARGV[0]), aliases: true); c = d["capabilities"].find { |x| x["type"].end_with?("agent-context@1") }; abort("no content") unless c.dig("config", "content").start_with?(File.read(ARGV[1]))' \
     "$KIT/opencode-config.yaml" "$AGENTS_SRC"
   t "kit-added sandbox notes present" grep -q '## Sandbox notes' "$KIT/opencode-config.yaml"
   t "sandbox notes mention nix develop -c" grep -q 'nix develop -c' "$KIT/opencode-config.yaml"
 
   section "layer 0: kit descriptor and dockerfile"
   if command -v ruby >/dev/null 2>&1; then
-    t "descriptor is valid YAML" ruby -ryaml -e 'YAML.load_file(ARGV[0])' "$KIT/opencode-config.yaml"
-    t "sbxenv is valid YAML" ruby -ryaml -e 'YAML.load_file(ARGV[0])' "$SBXENV"
+    # The descriptor reuses its agent-context block through a YAML anchor and
+    # alias. Ruby 3.1+ (Psych 4+) refuses aliases unless asked, and
+    # safe_load(..., aliases: true) is the one form that the Psych 3.1 bundled
+    # with macOS's Ruby 2.6 also accepts (its load_file takes no keywords).
+    t "descriptor is valid YAML" ruby -ryaml -e 'YAML.safe_load(File.read(ARGV[0]), aliases: true)' "$KIT/opencode-config.yaml"
+    # A v3 sandbox only gets an SSH agent when a kit asks for it. Keep the
+    # request optional (sandboxes start without a host agent) and bounded to
+    # git commit signing and GitHub logins; widening it is a permission change.
+    t "descriptor requests the SSH agent (optional, bounded)" \
+      ruby -ryaml -e 'd = YAML.safe_load(File.read(ARGV[0]), aliases: true); c = d["capabilities"].find { |x| x["type"] == "com.docker.sandbox/ssh-agent@1" }; abort("no ssh-agent@1 entry") unless c; abort("not optional") unless c["optional"] == true; k = c["config"] || {}; abort("not runtime") unless k["phase"] == ["runtime"]; abort("not bounded") unless k["unrestricted"] == false; abort("sign") unless k["sign"] == ["git"]; abort("authenticate") unless k["authenticate"] == ["git@github.com"]' \
+      "$KIT/opencode-config.yaml"
+    t "sbxenv is valid YAML" ruby -ryaml -e 'YAML.safe_load(File.read(ARGV[0]), aliases: true)' "$SBXENV"
   else
     skip "ruby not on PATH; YAML checks skipped"
   fi
@@ -149,6 +163,12 @@ layer0() {
     grep -q '"agent@sandbox-x86_64" = buildSandboxAgent "x86_64-linux"' "$ROOT/flake.nix"
   t "builder uses nix/sandbox-agent.nix" \
     grep -q 'modules = \[ ./nix/sandbox-agent.nix \]' "$ROOT/flake.nix"
+  # devShells (and formatter) are generated with `forAllSystems systems`. The
+  # sandbox is aarch64-linux on Apple Silicon, so `nix develop` on this flake
+  # only works there when that system is listed; layer 3 proves the result.
+  t "systems includes the sandbox arch (devShells for aarch64-linux)" \
+    awk '/^ *systems = \[/{f = 1} f && /"aarch64-linux"/{found = 1} f && /\]/{exit} END{exit !found}' \
+    "$ROOT/flake.nix"
   # Flakes only see git-tracked files; an untracked referenced module is an
   # instant eval failure with a confusing trace.
   t "sandbox-agent.nix is git-tracked" \
@@ -328,6 +348,36 @@ layer3() {
     'test "$(git config --get credential.https://github.com.helper)" = "!gh auth git-credential"'
   t "project devShell via nix develop" sbx_exec "$envfile" bash -lc \
     'nix develop --command bash -c "command -v hello"'
+
+  # The repo's own devShell: layer 0 only checks that `systems` names the
+  # sandbox arch; this proves the flake on main really provides it. It pulls
+  # the whole toolchain, so the first run is slow.
+  t "repo flake devShell on the sandbox arch (needs this fix on main)" sbx_exec "$envfile" bash -lc \
+    'nix develop github:AtomicMegaNerd/dotfiles --command bash -c "command -v gcc >/dev/null"'
+
+  # Shared skills: the host store is linked read-only into the agent's skills
+  # directory, so every skill `sbx skills ls` reports must be visible there.
+  local host_skills sandbox_skills s missing=""
+  host_skills="$(sbx skills ls -q 2>/dev/null | grep -E '^[A-Za-z0-9._-]+$')"
+  sandbox_skills="$(sbx_exec "$envfile" bash -lc 'ls ~/.config/opencode/skills' 2>/dev/null)"
+  if [ -z "$host_skills" ]; then
+    warn "shared skills store is empty (run: sbx skills import, then restart the sandbox)"
+  else
+    for s in $host_skills; do
+      echo "$sandbox_skills" | grep -qx -- "$s" || missing="$missing $s"
+    done
+    te "shared skills mounted in the sandbox" "" "$missing"
+  fi
+
+  # The kit's ssh-agent@1 entry is optional: the host decides whether an
+  # agent is forwarded (ssh.agentSocketPath, or the client's SSH_AUTH_SOCK).
+  # When one is, it must answer; when none is, say how to turn it on.
+  if sbx_exec "$envfile" bash -lc 'test -n "${SSH_AUTH_SOCK:-}"' >/dev/null 2>&1; then
+    t "forwarded SSH agent lists identities" sbx_exec "$envfile" bash -lc \
+      'ssh-add -L 2>/dev/null | grep -q "^ssh-"'
+  else
+    warn "no SSH agent forwarded (host: sbx settings set ssh.agentSocketPath ...; sbx daemon restart)"
+  fi
 
   echo "  ..   removing throwaway sandbox"
   if sbx env rm --force "$envfile" >/dev/null 2>&1; then

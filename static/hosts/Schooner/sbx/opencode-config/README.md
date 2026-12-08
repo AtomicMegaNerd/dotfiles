@@ -39,6 +39,11 @@ from any project directory. See [docs/tools/opencode.md](../../../../docs/tools/
 - The composed `AGENTS.md` content, inlined in the descriptor's `agent-context` capability:
   the workload's stub plus a verbatim copy of `static/hosts/Schooner/opencode/AGENTS.md` with a
   kit-added "Sandbox notes" section. Inline because `agent-context@2` has no `contentFile` field.
+- **The user's SSH agent, bounded.** An optional `ssh-agent@1` capability asks for the host agent
+  (1Password on Schooner) so the agent can sign commits and reach GitHub over SSH; private keys stay
+  on the host. It admits only git's commit/tag signatures and `git` logins to GitHub, and only
+  forwards when the host points `ssh.agentSocketPath` at the agent. See
+  [docs/sbx.md](../../../../../docs/sbx.md).
 
 The built-in workload supplies the agent itself, the provider credentials (the `github` secret
 covers both OpenCode's Copilot provider and `gh` via the `GITHUB_TOKEN` sentinel), the shared
@@ -57,7 +62,8 @@ skills mount, and the MCP gateway seed that gets merged into the baked `opencode
 ## Project devShells
 
 The sandbox consumes project flakes directly (starfeed et al.): the agent enters them explicitly
-with `nix develop -c <cmd>`. Egress for the nix channel/release/cache tarballs,
+with `nix develop -c <cmd>`. The dotfiles flake lists `aarch64-linux` in `systems`, so its own
+devShell (the nvim plugin build tools) works in a sandbox too. Egress for the nix channel/release/cache tarballs,
 `pkgs.superlogical.com` (the rex flake input), and the Go module proxy is declared in
 `opencode-config.yaml`. Each sandbox's `/nix` state is its own (only the base install is shared
 via the image), so each create re-fetches the flake inputs and re-realizes Home Manager from
