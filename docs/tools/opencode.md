@@ -1,8 +1,10 @@
 # OpenCode configuration
 
 On Schooner, OpenCode runs inside [Docker Sandboxes](https://docs.docker.com/ai/sandboxes/) —
-isolated microVMs managed by the `sbx` CLI (`pkgs.docker-sbx` from nixpkgs-unstable) — instead of
-on the host. Each sandbox has its own filesystem, Docker daemon, and network, and mounts the
+isolated microVMs managed by the `sbx` CLI (Homebrew `docker/tap/sbx`, declared in
+[nix-darwin](../../nix/hosts/Schooner/darwin.nix); the nixpkgs `docker-sbx` derivation fails to
+build on macOS) — instead of on the host. Each sandbox has its own filesystem, Docker daemon, and
+network, and mounts the
 project directory read-write at the same absolute path, so agent edits appear in the real working
 tree and get reviewed as an ordinary Git diff. Credentials are proxy-managed sentinels that never
 enter the VM. The host-side Home Manager `programs.opencode` module and the `amn-agent` container
@@ -52,10 +54,11 @@ one-time per sandbox.
 ## First run
 
 ```fish
+nh darwin switch .         # installs the sbx CLI from Homebrew (docker/tap)
+nh home switch .           # deploys ~/.sbxenv.yaml
 sbx login                  # Docker OAuth, required
 sbx policy init balanced   # egress preset: common dev services allowed, the rest ask
 sbx skills import          # copy ~/.agents/skills into the shared sandbox skills store
-nh home switch .           # installs docker-sbx and ~/.sbxenv.yaml
 ```
 
 Then from any project directory:

@@ -10,7 +10,6 @@
   home = {
     packages = with pkgs; [
       docker-compose
-      docker-sbx
       gh
       mkcert
       nss.tools

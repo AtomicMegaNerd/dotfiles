@@ -177,7 +177,11 @@ layer0() {
   tn "nix/dev-agents.nix is gone" test -e "$ROOT/nix/dev-agents.nix"
   tn "Schooner rcd.nix no longer imports opencode.nix" \
     grep -q 'opencode.nix' "$ROOT/nix/hosts/Schooner/rcd.nix"
-  t "Schooner rcd.nix installs docker-sbx" \
+  t "darwin.nix taps docker/tap" \
+    grep -q 'name = "docker/tap"' "$ROOT/nix/hosts/Schooner/darwin.nix"
+  t "darwin.nix casks the tap-qualified sbx cask" \
+    grep -q '"docker/tap/sbx"' "$ROOT/nix/hosts/Schooner/darwin.nix"
+  tn "rcd.nix no longer packages docker-sbx (brew installs it)" \
     grep -q 'docker-sbx' "$ROOT/nix/hosts/Schooner/rcd.nix"
   t "Schooner rcd.nix deploys .sbxenv.yaml" \
     grep -q 'file."\.sbxenv\.yaml"' "$ROOT/nix/hosts/Schooner/rcd.nix"
@@ -195,7 +199,7 @@ layer1() {
     skip "nix: nix not on PATH"; return
   fi
   local start elapsed out log
-  log="$(mktemp -t sbx-nix-build)"
+  log="$(mktemp)"
   start=$(date +%s)
   if out=$(nix build --no-link --print-out-paths \
       '.#homeConfigurations."agent@sandbox".activationPackage' 2>&1); then
