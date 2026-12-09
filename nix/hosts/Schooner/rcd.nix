@@ -22,6 +22,5 @@
     stateVersion = "24.11";
     file.".ssh/config".source = ../../../static/hosts/Schooner/ssh_config;
     file.".ssh/allowed_signers".source = ../../../static/certs/rcd_pub_key;
-    file.".sbxenv.yaml".source = ../../../static/hosts/Schooner/sbx/sbxenv.yaml;
   };
 }

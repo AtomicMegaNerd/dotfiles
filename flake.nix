@@ -108,7 +108,7 @@
         };
 
       # Home Manager configuration for the `agent` user inside a Docker
-      # Sandbox (static/hosts/Schooner/sbx). The sandbox kit's lifecycle
+      # Sandbox (static/common/sbx/kits/opencode-config). The sandbox kit's lifecycle
       # hook builds and activates this from github:AtomicMegaNerd/dotfiles
       # when each sandbox is created.
       buildSandboxAgent =

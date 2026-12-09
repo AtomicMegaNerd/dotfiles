@@ -1,6 +1,11 @@
 ---
 schemaVersion: "1"
 agent: opencode
+
+args:
+  workspace:
+    required: true
+
 workspace: ${{ env.args.workspace }}
 
 kits:
