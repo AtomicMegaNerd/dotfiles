@@ -49,6 +49,8 @@
     tombi
     oxfmt
     markdownlint-cli2
+    hadolint
+    shellcheck
   ];
 
   programs = {

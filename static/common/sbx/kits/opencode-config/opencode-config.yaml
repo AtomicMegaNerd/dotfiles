@@ -1,56 +1,21 @@
 # syntax=docker/sandbox-kit:3
-# AMN's OpenCode layer for Docker Sandboxes: the volatile opencode.json
-# baked at /home/agent/.config/opencode, single-user nix with a
-# runtime-writable store, and the agent's Home Manager configuration
-# built and activated from github:AtomicMegaNerd/dotfiles
-# (homeConfigurations."agent@sandbox") when each sandbox is created.
-# Layer it on the built-in opencode workload; the workload keeps the
-# agent, its launch command, its provider credentials, the skills mount,
-# and the MCP gateway seed.
 schemaVersion: "3"
 displayName: AMN OpenCode config
 description: >-
-  OpenCode permissions baked into the sandbox, plus a single-user nix
-  install whose agent Home Manager configuration is built and activated
-  from the dotfiles flake on GitHub, so the sandbox agent environment is
-  managed by the same modules as the hosts.
+  OpenCode permissions, guidance, and agent definitions baked into the
+  sandbox, plus the agent's Home Manager configuration built and activated
+  from the dotfiles flake, so the sandbox agent environment is managed by
+  the same modules as the hosts.
 sourceUrl: https://github.com/atomicmeganerd/dotfiles
 
 kind: mixin
 
 provides: ["opencode-config@3"]
+requires: ["nix"]
 
 dockerfile: ./opencode-config.dockerfile
 
 capabilities:
-  # Egress for real runtime nix: the channel and release tarballs the
-  # flake locks reference, the binary cache that realizes Home Manager and
-  # devShells, the Go module proxy for Go projects, and
-  # pkgs.superlogical.com for the rex tarball input the dotfiles flake
-  # lock records. Model providers, gh, GitHub, npm, and the sandbox MCP
-  # gateway are already granted by the built-in opencode workload's own
-  # policy.
-  - type: com.docker.sandbox/network-policy@1
-    config:
-      runtime:
-        allow:
-          - channels.nixos.org:443
-          - releases.nixos.org:443
-          - cache.nixos.org:443
-          - tarballs.nixos.org:443
-          - pkgs.superlogical.com:443
-          - proxy.golang.org:443
-          - sum.golang.org:443
-          - storage.googleapis.com:443
-
-  # Forward the user's SSH agent (1Password on Schooner) so the agent can
-  # sign commits and reach GitHub over SSH while the private keys stay on
-  # the host. A v3 sandbox only gets an agent when a kit asks for it here;
-  # the host still chooses which agent to forward (ssh.agentSocketPath) and
-  # outbound SSH is still subject to network policy. Bounded: git's
-  # namespaced commit/tag signatures and logins to GitHub as `git` are all
-  # the relay passes on. Optional, so a sandbox still starts when the host
-  # has no agent to forward.
   - type: com.docker.sandbox/ssh-agent@1
     optional: true
     config:
@@ -59,140 +24,24 @@ capabilities:
       sign: [git]
       authenticate: [git@github.com]
 
-  # Build and activate the agent's Home Manager configuration from the
-  # dotfiles flake at sandbox creation, before the agent starts. The
-  # flake ref floats with main; the flake's own lock pins nixpkgs and
-  # every other input, so the build is reproducible modulo the dotfiles
-  # ref. Agent env changes ship with a git push and a sandbox recreate --
-  # no kit rebuild. Install hooks default to the root user, so these two
-  # are explicit: the template ships /home/agent root-owned and Home
-  # Manager must create ~/.nix-profile and friends, so a root entry hands
-  # the directory over first; the build and activation then run as the
-  # agent, whose store and home they build into. Failures fail sandbox
-  # creation loudly rather than leaving the agent half-configured.
   - type: com.docker.sandbox/lifecycle@1
     config:
       install:
-        - command: chown agent:agent /home/agent
-          description: Make the agent home directory writable for Home Manager activation
+        - command: [chown, agent:agent, /home/agent]
           user: "0"
-        - command: |
-            set -e
-            export USER="$(id -un)"
-            case "$(uname -m)" in
-              aarch64) cfg='homeConfigurations."agent@sandbox"' ;;
-              x86_64) cfg='homeConfigurations."agent@sandbox-x86_64"' ;;
-              *) echo "unsupported sandbox arch: $(uname -m)" >&2; exit 1 ;;
-            esac
-            out="$HOME/.cache/sbx-home-manager"
-            mkdir -p "$(dirname "$out")"
-            nix build --out-link "$out" "github:AtomicMegaNerd/dotfiles#$cfg.activationPackage"
-            "$out/activate"
-          description: Build and activate the agent Home Manager config from the dotfiles flake
+        - command:
+            - nix
+            - build
+            - --out-link
+            - /home/agent/sbx-home-manager
+            - github:AtomicMegaNerd/dotfiles#sandbox-home
+          user: agent
+        - command: [/home/agent/sbx-home-manager/activate]
           user: agent
 
-  # The user's global OpenCode guidance, composed with the workload's own
-  # AGENTS.md stub at runtime. The content is a verbatim copy of
-  # static/hosts/Schooner/opencode/AGENTS.md plus the kit-added "Sandbox
-  # notes" section after it. agent-context@2 has no contentFile field, so
-  # the body is inline for both capability versions. Accept one context
-  # version through runtime policy, or skip both. Accepting both
-  # conflicts; optionality does not express alternatives.
   - type: com.docker.sandbox/agent-context@1
     optional: true
-    config: &agent-context
+    config:
       filename: AGENTS.md
       directory: /home/agent/.config/opencode
-      content: |
-        # Global OpenCode Guidance
-
-        ## You are Primarily a Mentor and Code Reviewer
-
-        This setup is for hobby coding and for learning new technology and techniques. I want you to focus
-        on answering questions accurately and also to check my work. Don't do the hard thinking for me. Feel
-        free to use leading questions to help me reason instead of always giving the answer right away
-        unless I explicitly ask.
-
-        You will write test cases and other boring repetitive bits of code. I may also ask you to automate a
-        refactor where I understand what is happening.
-
-        You can also edit nix configs, neovim configs, and other plumbing as those are infrastructure and
-        not areas of focused learning.
-
-        If you are coding, **ALWAYS ASK** me for guidance and **NEVER** make important decisions on your
-        own. You are never allowed to edit `AGENTS.md` files or templates that generate them.
-
-        ## Finding information
-
-        - Always try context7 first if you are looking up information on open-source libraries.
-
-        - If you don't know where to find something ask me instead of wasting tokens spinning your wheels
-          searching the web. **ALWAYS ASK** if you are uncertain.
-
-        ## GitHub
-
-        Always use `gh` to query code that is in GitHub.
-
-        ```bash
-        # Read a file from a given repo
-        gh repo read-file README.md --repo cli/cli
-
-        # Read from a specific branch, tag, or commit
-        gh repo read-file go.mod --ref v2.94.0 --repo cli/cli
-
-        # Write a file to disk (use --clobber to overwrite)
-        gh repo read-file README.md --output /tmp/README.md --repo cli/cli
-
-        # List the entries in a directory
-        gh repo read-dir / --repo atomicmeganerd/rcd-nvim
-        ```
-
-        Use other commands as needed:
-
-        - gh issue
-        - gh pr
-        - gh search
-
-        ## Codeberg
-
-        Never query Codeberg. They don't like LLM's and will block you anyway. Querying Codeberg is a waste of time.
-
-        ## Tools
-
-        - **Always** use the Edit tool in the harness to edit code.
-        - **Never** ever ever use `sed` or `python` or any other CLI tool to edit code.
-        - **Always** use the Read or Grep tools in the agent harness whenever possible.
-        - **Never** use cat, bat, head, tail, grep, rg, or fzf for reading/searching.
-        - While it is okay to write test programs in `/tmp` in the language we are developing in, never
-          write scripts to edit code or do things the built in harness tools can do.
-
-        ### /tmp is your playground
-
-        You are allowed to download anything you want or write any files you want to `/tmp`. Use that to
-        make your work more efficient. Use the write tool for `/tmp` instead of bash tools like touch or
-        echo. You have full read and edit permissions on `/tmp`.
-
-        ## Behaviour
-
-        - **NEVER** suggest filing a bug, feature request, or an issue as a solution.
-
-        ---
-
-        ## Sandbox notes
-
-        *(Added by the opencode-config kit; not part of the source AGENTS.md.)*
-
-        - Nix is installed single-user in this sandbox and the store is writable. The kit's tool profile
-          (fish, gh, nushell, just, direnv, jq, ripgrep, fd, fzf, bat, eza, nixfmt-tree) is already on
-          `PATH`.
-        - For project work, enter the project's devShell explicitly per command, e.g.
-          `nix develop -c go test ./...`. This is the reliable route in non-interactive shells. `direnv`
-          is hooked into interactive fish, so `cd` auto-loads `.envrc` when working interactively.
-        - Nix builds run in nix's unprivileged user-namespace sandbox inside this sandbox; the
-          microVM remains the outer isolation boundary. Prefer substitutes, which are the default.
-        - Darwin builds are impossible from the Linux guest; anything targeting the Mac stays on the
-          host.
-
-  - type: com.docker.sandbox/agent-context@2
-    optional: true
-    config: *agent-context
+      contentFile: ./AGENTS.md

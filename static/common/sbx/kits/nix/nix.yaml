@@ -1,0 +1,14 @@
+# syntax=docker/sandbox-kit:3
+schemaVersion: "3"
+displayName: nix
+description: >-
+  Single-user nix with a runtime-writable store, installed by the NixOS
+  nix-installer and owned by the sandbox agent user.
+sourceUrl: https://github.com/NixOS/nix-installer
+
+kind: mixin
+
+version: "1.0.0"
+provides: ["nix"]
+
+dockerfile: ./nix.dockerfile

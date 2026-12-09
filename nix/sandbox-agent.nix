@@ -74,10 +74,8 @@
     fd.enable = true;
     ripgrep.enable = true;
 
-    # Everything except the volatile opencode.json, which the sbx kit bakes
-    # into the image (the sandbox MCP gateway boot merge rewrites it).
-    # AGENTS.md is composed by the kit's agent-context capability, so
-    # `context` is deliberately not set here.
+    # The kit bakes opencode.json and agents/ and supplies the AGENTS.md
+    # content; only the cli preferences are managed here.
     opencode = {
       enable = true;
       # TUI preferences, formerly static/common/opencode/cli.json. The
@@ -91,13 +89,6 @@
         session.sidebar = "hide";
         animations = true;
         attention.notifications = true;
-      };
-      agents = {
-        rcd-go = ../static/agents/rcd-go.md;
-        rcd-nix = ../static/agents/rcd-nix.md;
-        rcd-lua = ../static/agents/rcd-lua.md;
-        python-coder = ../static/agents/python-coder.md;
-        react-coder = ../static/agents/react-coder.md;
       };
     };
 

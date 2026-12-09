@@ -132,6 +132,12 @@
     {
       formatter = forAllSystems (system: (unstablePkgs system).nixfmt-tree);
 
+      packages = nixpkgs.lib.genAttrs [ "x86_64-linux" "aarch64-linux" ] (
+        system: {
+          sandbox-home = (buildSandboxAgent system).activationPackage;
+        }
+      );
+
       # nvim plugin build tools (treesitter parsers, blink.cmp native fuzzy)
       devShells = forAllSystems (
         system:
