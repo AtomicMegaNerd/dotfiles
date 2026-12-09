@@ -1,0 +1,19 @@
+---
+schemaVersion: "1"
+agent: opencode
+workspace: ${{ env.args.workspace }}
+
+kits:
+  - ../kits/opencode-config
+
+sandboxOptions:
+  skills: readonly
+
+secrets:
+  github:
+    command: gh auth token
+
+mcp:
+  servers:
+    - name: superlogical
+      url: https://www.superlogical.com/rex/community-mcp
