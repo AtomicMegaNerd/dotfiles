@@ -2,8 +2,6 @@
 
 ## Requirements
 
-- Schooner — Apple silicon, macOS Sonoma or later
-- this flake checked out, committed, and pushed to GitHub — sandbox creation fetches `github:AtomicMegaNerd/dotfiles#main`
 - `gh` authenticated on the host
 
 ## One-time host setup
@@ -41,6 +39,14 @@
 - the `agent-context` content in `opencode-config.yaml` is a copy of `static/hosts/Schooner/opencode/AGENTS.md` — re-copy it when the source changes
 - nix installer bump: `NIX_INSTALLER_VERSION` in `opencode-config.dockerfile`
 
+## Models
+
+The baked `opencode.json` defaults the agent to `opencode-go/glm-5.3` and denies every provider
+except `opencode-go` (`provider.use` policies), so `/models` lists only OpenCode Go models;
+Copilot and the `opencode` Console provider stay hidden even though their credentials exist.
+Changing the model or the policy is a kit change: edit the kit, commit, then
+`sbx env rm && sbx env run`.
+
 ## Troubleshooting
 
 - flake evaluation fails on an untracked file — `git add -N <file>` or commit; flakes only see tracked files
@@ -50,4 +56,3 @@
 - the sandbox agent has no skills — check `sbx skills ls`; if it is empty run `sbx skills import`, then restart the sandbox and start a new agent session (a read-only sandbox links new store entries when it starts, and agents may only scan for skills at startup)
 - `SSH_AUTH_SOCK` is unset in the sandbox — the kit's `ssh-agent@1` entry is optional, so the host forwarded no agent: check `sbx settings get ssh.agentSocketPath` and `sbx settings get ssh.agentForwardingEnabled`, fix with the setup command above, then `sbx daemon restart`
 - `ssh -T git@github.com` is closed immediately — SSH is non-HTTP traffic and needs its own rule even for an allowed domain: `sbx policy allow network --sandbox <name> github.com:22`
-# 

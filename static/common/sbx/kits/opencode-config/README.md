@@ -17,6 +17,12 @@ from any project directory. See [docs/tools/opencode.md](../../../../docs/tools/
   read denies kept, and `edit` stays `ask` because edits land in the real mounted working tree.
   This file is baked root-owned and is the repo's only OpenCode permissions config; the sandbox
   MCP gateway boot merge rewrites it through the agent-owned directory at every start.
+- **OpenCode Go as the only model source.** The baked config also pins the default model to
+  `opencode-go/glm-5.3` and denies every provider except `opencode-go` via `provider.use`
+  policies, so `/models` lists only OpenCode Go models. Copilot and the separate `opencode`
+  Console provider stay hidden even though their credentials are present (`gh` uses
+  `GITHUB_TOKEN` directly and is unaffected). The baked file is the sandbox's global config and
+  global policies outrank project-level ones, so a checkout cannot re-enable a denied provider.
 - **Single-user nix, baked at build, writable at runtime.** Installed by the
   [NixOS nix-installer](https://github.com/NixOS/nix-installer) (the NG installer forked from
   Determinate Systems), pinned to release `2.35.4` and verified against the release `SHA256SUMS`.

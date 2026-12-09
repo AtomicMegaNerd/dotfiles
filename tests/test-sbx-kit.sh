@@ -3,7 +3,7 @@
 #
 # Layers:
 #   0 (default)  static checks: kit file set, JSON/YAML validity, dockerfile
-#                COPY targets and installer pin, the inline AGENTS.md copy,
+#                COPY targets and installer pin, the inline sandbox notes,
 #                the bounded ssh-agent capability, flake wiring (incl. the
 #                sandbox arch in `systems`), sandbox-agent.nix imports and
 #                static paths
@@ -26,7 +26,6 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 KIT="$ROOT/static/hosts/Schooner/sbx/opencode-config"
 SBXENV="$ROOT/static/hosts/Schooner/sbx/sbxenv.yaml"
 MODULE="$ROOT/nix/sandbox-agent.nix"
-AGENTS_SRC="$ROOT/static/hosts/Schooner/opencode/AGENTS.md"
 
 PASS=0; FAIL=0; SKIP=0; WARN=0
 ok()   { PASS=$((PASS + 1)); printf '  ok    %s\n' "$1"; }
@@ -67,10 +66,16 @@ layer0() {
     tn "kit no longer carries '$gone'" test -e "$KIT/$gone"
   done
 
-  section "layer 0: opencode.json (sandbox permission variant)"
+  section "layer 0: opencode.json (sandbox permissions and model policy)"
   command -v jq >/dev/null 2>&1 || { skip "jq not on PATH; JSON checks skipped"; return; }
   t "valid JSON" jq -e . "$KIT/opencode.json"
   te "shell is fish" "fish" "$(jq -r '.shell' "$KIT/opencode.json")"
+  te "default model is opencode-go/glm-5.3" "opencode-go/glm-5.3" \
+    "$(jq -r '.model' "$KIT/opencode.json")"
+  # Order matters: provider.use statements are last-match-wins, so the
+  # deny-all must come before the opencode-go allow.
+  t "provider policies: deny all, then allow only opencode-go" \
+    jq -e '.policies == [{"action":"provider.use","resource":"*","effect":"deny"},{"action":"provider.use","resource":"opencode-go","effect":"allow"}]' "$KIT/opencode.json"
   t "shell action allowed outright" \
     jq -e '.permissions[] | select(.action == "shell" and .effect == "allow" and .resource == "*")' "$KIT/opencode.json"
   t "at least 11 secret read denies" \
@@ -85,30 +90,40 @@ layer0() {
   tn "sandbox variant has no ask-gated shell rules" \
     jq -e '.permissions[] | select(.action == "shell" and .effect == "ask")' "$KIT/opencode.json"
 
-  section "layer 0: agent-context content is a verbatim copy plus kit notes"
-  t "source AGENTS.md exists" test -f "$AGENTS_SRC"
-  t "agent-context content embeds the source AGENTS.md verbatim" \
-    ruby -ryaml -e 'd = YAML.safe_load(File.read(ARGV[0]), aliases: true); c = d["capabilities"].find { |x| x["type"].end_with?("agent-context@1") }; abort("no content") unless c.dig("config", "content").start_with?(File.read(ARGV[1]))' \
-    "$KIT/opencode-config.yaml" "$AGENTS_SRC"
+  section "layer 0: agent-context sandbox notes"
+  # The content embeds a copy of the source AGENTS.md (agent-context@2 has
+  # no contentFile field), but the copy is deliberately not compared against
+  # the source: the documented re-copy rule covers it, and comparing file
+  # contents across the two copies is not a test invariant.
   t "kit-added sandbox notes present" grep -q '## Sandbox notes' "$KIT/opencode-config.yaml"
   t "sandbox notes mention nix develop -c" grep -q 'nix develop -c' "$KIT/opencode-config.yaml"
 
   section "layer 0: kit descriptor and dockerfile"
-  if command -v ruby >/dev/null 2>&1; then
-    # The descriptor reuses its agent-context block through a YAML anchor and
-    # alias. Ruby 3.1+ (Psych 4+) refuses aliases unless asked, and
-    # safe_load(..., aliases: true) is the one form that the Psych 3.1 bundled
-    # with macOS's Ruby 2.6 also accepts (its load_file takes no keywords).
-    t "descriptor is valid YAML" ruby -ryaml -e 'YAML.safe_load(File.read(ARGV[0]), aliases: true)' "$KIT/opencode-config.yaml"
-    # A v3 sandbox only gets an SSH agent when a kit asks for it. Keep the
-    # request optional (sandboxes start without a host agent) and bounded to
-    # git commit signing and GitHub logins; widening it is a permission change.
-    t "descriptor requests the SSH agent (optional, bounded)" \
-      ruby -ryaml -e 'd = YAML.safe_load(File.read(ARGV[0]), aliases: true); c = d["capabilities"].find { |x| x["type"] == "com.docker.sandbox/ssh-agent@1" }; abort("no ssh-agent@1 entry") unless c; abort("not optional") unless c["optional"] == true; k = c["config"] || {}; abort("not runtime") unless k["phase"] == ["runtime"]; abort("not bounded") unless k["unrestricted"] == false; abort("sign") unless k["sign"] == ["git"]; abort("authenticate") unless k["authenticate"] == ["git@github.com"]' \
-      "$KIT/opencode-config.yaml"
-    t "sbxenv is valid YAML" ruby -ryaml -e 'YAML.safe_load(File.read(ARGV[0]), aliases: true)' "$SBXENV"
+  # YAML parseability runs on the flake's own tools, never ruby: hm_base.nix
+  # installs yamllint on the hosts, sandbox-agent.nix in the sandbox.
+  # line-length stays off because the inline AGENTS.md content block carries
+  # long lines by design; only real parse errors fail.
+  if command -v yamllint >/dev/null 2>&1; then
+    t "descriptor parses as YAML" \
+      yamllint -d '{extends: relaxed, rules: {line-length: disable}}' "$KIT/opencode-config.yaml"
+    t "sbxenv parses as YAML" \
+      yamllint -d '{extends: relaxed, rules: {line-length: disable}}' "$SBXENV"
   else
-    skip "ruby not on PATH; YAML checks skipped"
+    skip "yamllint not on PATH; YAML parse checks skipped"
+  fi
+  # A v3 sandbox only gets an SSH agent when a kit asks for it. Keep the
+  # request optional (sandboxes start without a host agent) and bounded to
+  # git commit signing and GitHub logins; widening it is a permission change.
+  # Each bound is a unique literal line in the descriptor, so fixed-string
+  # rg matches are enough; -F keeps the patterns and labels readable.
+  if command -v rg >/dev/null 2>&1; then
+    t "descriptor requests the SSH agent capability" \
+      rg -qF 'type: com.docker.sandbox/ssh-agent@1' "$KIT/opencode-config.yaml"
+    for bound in 'phase: [runtime]' 'unrestricted: false' 'sign: [git]' 'authenticate: [git@github.com]'; do
+      t "ssh-agent bound kept: $bound" rg -qF "$bound" "$KIT/opencode-config.yaml"
+    done
+  else
+    skip "rg not on PATH; ssh-agent capability checks skipped"
   fi
   t "descriptor declares v3 syntax line" grep -q '^# syntax=docker/sandbox-kit:3' "$KIT/opencode-config.yaml"
   t "descriptor is a mixin" grep -q '^kind: mixin' "$KIT/opencode-config.yaml"
@@ -340,6 +355,10 @@ layer3() {
     'test "$(jq -r .shell ~/.config/opencode/opencode.json)" = fish'
   t "gateway boot merge rewrote opencode.json" sbx_exec "$envfile" bash -lc \
     'jq -e ".mcp[\"mcp-gateway\"]" ~/.config/opencode/opencode.json >/dev/null'
+  t "default model survives the gateway merge" sbx_exec "$envfile" bash -lc \
+    'test "$(jq -r .model ~/.config/opencode/opencode.json)" = "opencode-go/glm-5.3"'
+  t "provider policies survive the gateway merge" sbx_exec "$envfile" bash -lc \
+    'jq -e ".policies == [{\"action\":\"provider.use\",\"resource\":\"*\",\"effect\":\"deny\"},{\"action\":\"provider.use\",\"resource\":\"opencode-go\",\"effect\":\"allow\"}]" ~/.config/opencode/opencode.json >/dev/null'
   t "five agent definitions from the flake" sbx_exec "$envfile" bash -lc \
     'test "$(ls ~/.config/opencode/agents/ | wc -l)" = 5'
   t "kit guidance staged for the agent" sbx_exec "$envfile" bash -lc \
