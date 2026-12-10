@@ -1,3 +1,205 @@
 # Docker Sandboxes (sbx)
 
-## Human Will Re-Write From Scratch THIS WAS 90% NONSENSE
+Docker Sandboxes are a new technology from Docker that allows agentic harnesses to run in Linux microVMs. It has a command-line tool that is called `sbx`. Docker Sandboxes support local and cloud workflows. This document will focus on the local workflow.
+
+## Gettings Started
+
+### Installation
+
+```sh
+# Homewbrew install
+brew trust docker/tap
+brew install docker/tap/sbx
+
+# Disable Telemetry
+sbx settings set telemetry.disabled true
+sbx daemon restart
+
+# Authentication is a requirement
+sbx login # You need a free Docker account
+```
+
+### Authenticating to OpenCode
+
+TBD
+
+### Importing Skills into Docker Sandboxes
+
+The skill installer will insert all skills from `~/.agents/skills/` into each sandbox you create.
+
+```sh
+# If you are using rex run this first!
+rex skill setup
+
+# This installs the skills from this repo
+cd install_skills
+uv run install-skills
+cd ..
+
+# THen we can import the skills
+sbx skills import
+sbx skills ls
+```
+
+### Set Network Policy Globally
+
+```sh
+sbx policy init balanced
+```
+
+#### Adding Domains to Network Policy
+
+```sh
+sbx policy allow network superlogical.com
+```
+
+### Creating a Sandbox
+
+Replace PROJECT_NAME with the name of the project you are working with.
+
+```fish
+sbx env create --name PROJECT_NAME-opencode \
+  --env-arg "workspace=$(pwd)" ~/Code/Configs/work-agent-configs/sbx/envs/opencode.sbxenv.yaml
+```
+
+To run it:
+
+```fish
+sbx run --name PROJECT_NAME-opencode
+```
+
+## Architecture
+
+Docker Sandboxes run an agentic harness inside an isolated Linux microVM. Each sandbox has its own filesystem, network path, and Docker Engine. See [architecture](https://docs.docker.com/ai/sandboxes/architecture/) and [isolation layers](https://docs.docker.com/ai/sandboxes/security/isolation/).
+
+### Workspace options
+
+- **Direct mount**: The sandbox works on the actual host directory. Changes appear immediately on the host. This is convenient, but the agent can modify or delete files there.
+- **Clone mode**: The host repository is mounted read-only, and the agent works in a private clone inside the sandbox. Its commits can be fetched back to the host.
+- **Mountless**: No host workspace is mounted. Files stay inside the sandbox.
+
+## Kits
+
+Kits are what allow a user to customize their sandboxes. A kit can define an entire sandbox environment (**Workload**) or add something to an existing one (**Mixin**).
+
+> [!NOTE]
+> A kit packages software and configuration for a sandbox.
+
+Kits can:
+
+- Publish a custom agent.
+- Include the tools needed for that agent
+- Share linter rules, editor settings, helper scripts, etc.
+- Connect the agent to services via creds and package repositories.
+- Initialize the sandbox and run supporting services as needed.
+
+### Workload
+
+- `workload` is an environment that is passed to `sbx create` or `sbx run` and is the environment and command to execute (agent or shell)
+- A `mixin` is an additional set of tools that is added via the `--kit` switch.
+
+### Kit Sets
+
+These combine kits in a set that can be published and re-used.
+
+### Resources
+
+- List of [Verified Sandbox Kits](https://hub.docker.com/search?type=sbx_kit&badges=verified_publisher)
+- Guide for [Authoring Kits](https://docs.docker.com/ai/sandboxes/customize/author/)
+
+## Sandbox environment files (Experimental)
+
+> [!WARNING]
+> This feature is currently experimental.
+
+See [Environment files](https://docs.docker.com/ai/sandboxes/configuration/environment-files/). This file defines:
+
+- The agent
+- Workspace
+- Kits to use
+- Options
+- Lifecycle commands
+
+Example:
+
+```yaml
+schemaVersion: "1"
+name: web-app
+agent: opencode
+workspace: ./web-app
+
+kits:
+  - docker.io/sbx/playwright:latest
+
+env:
+  NODE_ENV: test
+
+ports:
+  - sandbox: 3000
+    host: 3000
+```
+
+See [Environment Files Reference](https://docs.docker.com/ai/sandboxes/configuration/environment-files/#file-reference) for all available options.
+
+### Basic Usage
+
+The recommendation is to keep the env outside of the mount.
+
+```text
+web-app-env/
+├── sbxenv.yaml
+└── web-app/ # <- project is in here
+```
+
+From `web-app-env` run:
+
+```sh
+sbx env run
+```
+
+> [!NOTE]
+> To use an environment file, pass its path to sbx env. If you pass a directory, sbx looks for `sbxenv.yaml` inside it. If you don't pass a path, sbx looks in the directory you run the command from and loads your user defaults, if present.
+
+### Multiple Agents in a Project
+
+```text
+web-app-env/
+├── sbxenv-opencode.yaml
+├── sbxenv-pi.yaml
+└── web-app/ # <- project is in here
+```
+
+From `web-app-env` run:
+
+```sh
+sbx env run sbxenv-opencode.yaml
+sbx env run sbxenv-pi.yaml
+```
+
+### Commands
+
+| Command                                      | Description                                                                                   |
+| -------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `sbx env plan [PATH...]`                     | Shows what applying the environment would change, without changing or approving it.           |
+| `sbx env run [PATH...] [-- ARG...]`          | Applies the approved plan, creates the environment if needed, and attaches.                   |
+| `sbx env create [PATH...]`                   | Applies the approved plan and creates the environment without attaching.                      |
+| `sbx env exec [PATH...] -- COMMAND [ARG...]` | Runs a command in the environment; offers to create a missing sandbox when run interactively. |
+| `sbx env rm [PATH...]`                       | Shows a destroy plan, then removes the sandbox and resources named in the plan.               |
+
+#### Example Commands
+
+```sh
+sbx env create --name web-app-test
+sbx env exec --name web-app-test -- npm test
+sbx env rm --name web-app-test
+```
+
+### User Defaults
+
+```yaml
+schemaVersion: "1"
+agent: opencode
+workspace: ${{ env.projectDir }}
+```
+
+This will run sbx against the directory you mount from. The project config overwrites the user config according to these [merge rules](https://docs.docker.com/ai/sandboxes/configuration/environment-files/#combine-team-defaults-and-personal-settings).
