@@ -45,7 +45,9 @@ sbx login # You need a free Docker account
 
 ### Authenticating to OpenCode
 
-Generate an API key, replacing OPENCODE_API_KEY in the quotes with the key:
+> [!WARNING] custom secrets in `sbx` are experimental, things may change.
+
+Generate an API key on OpenCode's website then replacing OPENCODE_API_KEY in the quotes with the key you just made:
 
 ```sh
 printf '%s' "OPENCODE_API_KEY" | sbx secret set-custom \
@@ -66,15 +68,16 @@ sbx skills import
 
 This will import the skills find at `~/.agents/skills/` into a RO mount into each sandbox.
 
-### Set Network Policy Globally
+> [!NOTE]
+> Sandboxes only see these skills when restarted.
+
+### Set Network Policy
 
 ```sh
 sbx policy init balanced
-```
 
-#### Adding Domains to Network Policy
-
-```sh
+# Sadly we need separate rules for the base domain and sub-domains. Neiher rule covers the other case.
+sbx policy allow network *.superlogical.com
 sbx policy allow network superlogical.com
 ```
 
