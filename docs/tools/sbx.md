@@ -77,10 +77,9 @@ This will import the skills find at `~/.agents/skills/` into a RO mount into eac
 sbx policy init balanced
 
 # Sadly we need separate rules for the base domain and sub-domains. Neiher rule covers the other case.
-sbx policy allow network *.superlogical.com
+sbx policy allow network "*.superlogical.com"
 sbx policy allow network superlogical.com
-sbx policy allow network channels.nixos.org
-sbx policy allow network cache.nixos.org
+sbx policy allow network "*.nixos.org"
 ```
 
 ### Creating a Sandbox
