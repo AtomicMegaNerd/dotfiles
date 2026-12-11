@@ -6,11 +6,35 @@ Docker Sandboxes are a new technology from Docker that allows agentic harnesses 
 
 ### Installation
 
-```sh
-# Homewbrew install
-brew trust docker/tap
-brew install docker/tap/sbx
+We add the following to [darwin.nix](../../nix/hosts/Schooner/darwin.nix):
 
+```nix
+  homebrew = {
+    enable = true;
+    taps = [
+      # Other stuff....
+      {
+        name = "docker/tap";
+        trusted = true;
+      }
+    ];
+    # Other stuff...
+    casks = [
+      "docker/tap/sbx" # Docker Sandbox
+    ];
+    # Other stuff...
+  };
+```
+
+Then we apply it:
+
+```sh
+nh darwin switch
+```
+
+### Disable Telemetry and Login
+
+```sh
 # Disable Telemetry
 sbx settings set telemetry.disabled true
 sbx daemon restart
@@ -21,25 +45,26 @@ sbx login # You need a free Docker account
 
 ### Authenticating to OpenCode
 
-TBD
+Generate an API key, replacing OPENCODE_API_KEY in the quotes with the key:
+
+```sh
+printf '%s' "OPENCODE_API_KEY" | sbx secret set-custom \
+  --host opencode.ai \
+  --env OPENCODE_API_KEY \
+  --value-stdin
+
+# Verificatation
+sbx secret ls --host opencode.ai
+sbx secret ls --env-name OPENCODE_API_KEY
+```
 
 ### Importing Skills into Docker Sandboxes
 
-The skill installer will insert all skills from `~/.agents/skills/` into each sandbox you create.
-
 ```sh
-# If you are using rex run this first!
-rex skill setup
-
-# This installs the skills from this repo
-cd install_skills
-uv run install-skills
-cd ..
-
-# THen we can import the skills
 sbx skills import
-sbx skills ls
 ```
+
+This will import the skills find at `~/.agents/skills/` into a RO mount into each sandbox.
 
 ### Set Network Policy Globally
 
@@ -59,7 +84,7 @@ Replace PROJECT_NAME with the name of the project you are working with.
 
 ```fish
 sbx env create --name PROJECT_NAME-opencode \
-  --env-arg "workspace=$(pwd)" ~/Code/Configs/work-agent-configs/sbx/envs/opencode.sbxenv.yaml
+  --env-arg "workspace=$(pwd)" ~/Code/Configs/dotfiles/static/common/sbx/envs/opencode.sbxenv.yaml
 ```
 
 To run it:
@@ -161,6 +186,9 @@ sbx env run
 > To use an environment file, pass its path to sbx env. If you pass a directory, sbx looks for `sbxenv.yaml` inside it. If you don't pass a path, sbx looks in the directory you run the command from and loads your user defaults, if present.
 
 ### Multiple Agents in a Project
+
+> [!NOTE]
+> I am not crazy about this suggested structure, but I still made note of it here.
 
 ```text
 web-app-env/

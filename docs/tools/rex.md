@@ -20,6 +20,12 @@ ln -s "$DOTFILES/static/common/rex/amn_rex_lib.lua" "$HOME/.config/rex/amn_rex_l
 rex config reload
 ```
 
+### Exporting the Skill to `~/.agents/skills`
+
+```sh
+rex skill setup
+```
+
 ## AtomicMegaNerd Rex Lua Library - `amn_rex_lib`
 
 Each method takes a single opts table.
@@ -46,10 +52,10 @@ Opens `app` at the working directory in a pane to the right of the invoking one.
 
 Creates a session at the working directory, labeled with the cwd, with one shell tab per name.
 
-| Option      | Type     | Description                                           |
-| ----------- | -------- | ----------------------------------------------------- |
-| `tab_names` | string[] | Names for the shell tabs.                            |
-| `key`       | string   | Keybinding that triggers the action.                 |
+| Option      | Type     | Description                          |
+| ----------- | -------- | ------------------------------------ |
+| `tab_names` | string[] | Names for the shell tabs.            |
+| `key`       | string   | Keybinding that triggers the action. |
 
 ### `amn.new_remote_workspace({ agent_socket?, tab_names, key })`
 
@@ -58,8 +64,8 @@ Asks for a remote host, creates a session with specified tabs and ssh agent forw
 | Option         | Type     | Description                                                       |
 | -------------- | -------- | ----------------------------------------------------------------- |
 | `agent_socket` | string   | Unix socket of the agent to forward. Defaults to `SSH_AUTH_SOCK`. |
-| `tab_names`    | string[] | Names for the shell tabs.                                        |
-| `key`          | string   | Keybinding that triggers the action.                               |
+| `tab_names`    | string[] | Names for the shell tabs.                                         |
+| `key`          | string   | Keybinding that triggers the action.                              |
 
 ## Example `init.lua` Files
 

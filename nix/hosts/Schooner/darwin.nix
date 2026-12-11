@@ -91,12 +91,7 @@
       "zoom" # video meetings
       "netnewswire" # RSS
       "obsidian" # Note taking
-      # Docker Sandboxes CLI (Sbx.app). The nixpkgs docker-sbx derivation
-      # fails to build on darwin (chflags EPERM copying Sbx.app), so this
-      # is the official tap cask instead. Qualified name: brew resolves
-      # plain names against the core index, where no "sbx" exists; the
-      # tap entry above is marked trusted for the same reason.
-      "docker/tap/sbx"
+      "docker/tap/sbx" # Docker Sandbox
     ];
     enableFishIntegration = true;
     global = {
