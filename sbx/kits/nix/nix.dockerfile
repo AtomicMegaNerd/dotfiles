@@ -23,5 +23,7 @@ RUN case "$TARGETARCH" in \
 FROM scratch
 COPY --from=nix /nix /nix
 COPY nix.conf /etc/nix/nix.conf
+COPY flake.nix flake.lock /opt/sbx-nix/
+COPY --chown=1000:1000 static/sandbox.fish /home/agent/.config/fish/conf.d/sandbox.fish
 ENV NIX_SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt \
     PATH="/home/agent/.nix-profile/bin:/nix/var/nix/profiles/default/bin"

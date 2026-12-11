@@ -1,0 +1,31 @@
+# syntax=docker/sandbox-kit:3
+schemaVersion: "3"
+displayName: nix
+description: >-
+  Single-user nix with a runtime-writable store, installed by the NixOS
+  nix-installer and owned by the sandbox agent user. Also installs the
+  docker-sandbox profile (fd, bat, fish) from this kit's own flake, baked
+  into the image at /opt/sbx-nix, and bakes a minimal fish conf.d. Home Manager
+  is not used in the sandbox; nix's real job is consuming mounted
+  projects' devShells.
+sourceUrl: https://github.com/NixOS/nix-installer
+
+kind: mixin
+
+version: "1.2.0"
+provides: ["nix"]
+
+dockerfile: ./nix.dockerfile
+
+capabilities:
+  - type: com.docker.sandbox/lifecycle@1
+    config:
+      install:
+        - command: [chown, agent:agent, /home/agent]
+          user: "0"
+        - command:
+            - nix
+            - profile
+            - install
+            - /opt/sbx-nix#docker-sandbox
+          user: agent

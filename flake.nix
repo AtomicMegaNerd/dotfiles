@@ -132,16 +132,6 @@
     {
       formatter = forAllSystems (system: (unstablePkgs system).nixfmt-tree);
 
-      packages = forAllSystems (system: {
-        sandbox-home =
-          (buildHomeMgr {
-            system = system;
-            confPath = "Schooner/docker-sandbox.nix";
-            withAgenix = false;
-            withRex = false;
-          }).activationPackage;
-      });
-
       # nvim plugin build tools (treesitter parsers, blink.cmp native fuzzy)
       devShells = forAllSystems (
         system:
@@ -181,12 +171,6 @@
         "rcd@Schooner" = buildHomeMgr {
           system = "aarch64-darwin";
           confPath = "Schooner/rcd.nix";
-        };
-        "agent@sandbox" = buildHomeMgr {
-          system = "aarch64-linux";
-          confPath = "Schooner/docker-sandbox.nix";
-          withAgenix = false;
-          withRex = false;
         };
       };
 

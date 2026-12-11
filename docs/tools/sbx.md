@@ -88,7 +88,7 @@ Replace PROJECT_NAME with the name of the project you are working with.
 
 ```fish
 sbx env create --name PROJECT_NAME-opencode \
-  --env-arg "workspace=$(pwd)" ~/Code/Configs/dotfiles/static/common/sbx/envs/opencode.sbxenv.yaml
+  --env-arg "workspace=$(pwd)" ~/Code/Configs/dotfiles/sbx/envs/opencode.sbxenv.yaml
 ```
 
 To run it:
