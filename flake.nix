@@ -93,29 +93,29 @@
         };
 
       # This is for building Home Manager configurations which are used on all of our Nix systems
+      # agenix, catppuccin, and rex are optional modules so are booleans here.
       buildHomeMgr =
-        system: hostname:
+        {
+          system,
+          confPath,
+          withAgenix ? true,
+          withCatppuccin ? true,
+          withRex ? true,
+        }:
         home-manager.lib.homeManagerConfiguration {
           pkgs = unstablePkgs system;
           modules = [
-            ./nix/hosts/${hostname}/rcd.nix
+            ./nix/hosts/${confPath}
+          ]
+          ++ (nixpkgs.lib.optionals withCatppuccin [
             ./nix/options.nix
             catppuccin.homeModules.catppuccin
+          ])
+          ++ (nixpkgs.lib.optionals withAgenix [
             agenix.homeManagerModules.default
-            rex.homeManagerModules.default
             { home.packages = [ agenix.packages.${system}.default ]; }
-          ];
-        };
-
-      # Home Manager configuration for the `agent` user inside a Docker
-      # Sandbox (static/common/sbx/kits/opencode-config). The sandbox kit's lifecycle
-      # hook builds and activates this from github:AtomicMegaNerd/dotfiles
-      # when each sandbox is created.
-      buildSandboxAgent =
-        system:
-        home-manager.lib.homeManagerConfiguration {
-          pkgs = unstablePkgs system;
-          modules = [ ./nix/sandbox-agent.nix ];
+          ])
+          ++ (nixpkgs.lib.optionals withRex [ rex.homeManagerModules.default ]);
         };
 
       # This is for building nix-darwin configurations, which are used to manage macOS systems
@@ -132,11 +132,15 @@
     {
       formatter = forAllSystems (system: (unstablePkgs system).nixfmt-tree);
 
-      packages = nixpkgs.lib.genAttrs [ "x86_64-linux" "aarch64-linux" ] (
-        system: {
-          sandbox-home = (buildSandboxAgent system).activationPackage;
-        }
-      );
+      packages = forAllSystems (system: {
+        sandbox-home =
+          (buildHomeMgr {
+            system = system;
+            confPath = "Schooner/docker-sandbox.nix";
+            withAgenix = false;
+            withRex = false;
+          }).activationPackage;
+      });
 
       # nvim plugin build tools (treesitter parsers, blink.cmp native fuzzy)
       devShells = forAllSystems (
@@ -170,12 +174,20 @@
       };
 
       homeConfigurations = {
-        "rcd@blahaj" = buildHomeMgr "x86_64-linux" "blahaj";
-        "rcd@Schooner" = buildHomeMgr "aarch64-darwin" "Schooner";
-        # Docker Sandbox agent: aarch64 on Schooner (Apple Silicon VMs),
-        # x86_64 for Intel hosts.
-        "agent@sandbox" = buildSandboxAgent "aarch64-linux";
-        "agent@sandbox-x86_64" = buildSandboxAgent "x86_64-linux";
+        "rcd@blahaj" = buildHomeMgr {
+          system = "x86_64-linux";
+          confPath = "blahaj/rcd.nix";
+        };
+        "rcd@Schooner" = buildHomeMgr {
+          system = "aarch64-darwin";
+          confPath = "Schooner/rcd.nix";
+        };
+        "agent@sandbox" = buildHomeMgr {
+          system = "aarch64-linux";
+          confPath = "Schooner/docker-sandbox.nix";
+          withAgenix = false;
+          withRex = false;
+        };
       };
 
       checks = forAllSystems (

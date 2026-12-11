@@ -5,13 +5,14 @@
 }:
 {
   imports = [
-    ./direnv.nix
-    ./eza.nix
-    ./fish.nix
-    ./fzf.nix
-    ./git.nix
-    ./starship.nix
-    ./zoxide.nix
+    ../../catppuccin.nix
+    ../../direnv.nix
+    ../../eza.nix
+    ../../fish.nix
+    ../../fzf.nix
+    ../../git.nix
+    ../../starship.nix
+    ../../zoxide.nix
   ];
 
   home = {
@@ -74,8 +75,6 @@
     fd.enable = true;
     ripgrep.enable = true;
 
-    # The kit bakes opencode.json and agents/ and supplies the AGENTS.md
-    # content; only the cli preferences are managed here.
     opencode = {
       enable = true;
       # TUI preferences, formerly static/common/opencode/cli.json. The
@@ -103,6 +102,6 @@
   # We always want to use the XDG standards when possible.
   xdg = {
     enable = true;
-    configFile."bat".source = ../static/common/bat;
+    configFile."bat".source = ../../../static/common/bat;
   };
 }
