@@ -1,0 +1,31 @@
+# syntax=docker/sandbox-kit:3
+schemaVersion: "3"
+displayName: AMN OpenCode config
+description: >-
+  OpenCode permissions, guidance, TUI preferences, and agent definitions
+  baked into the sandbox as plain files. Deliberately unaware of nix so
+  this kit composes with any toolchain kit, today nix, tomorrow mise or
+  another image.
+sourceUrl: https://github.com/atomicmeganerd/dotfiles
+
+kind: mixin
+
+provides: ["opencode-cfg@3"]
+
+dockerfile: ./opencode-cfg.dockerfile
+
+capabilities:
+  - type: com.docker.sandbox/ssh-agent@1
+    optional: true
+    config:
+      phase: [runtime]
+      unrestricted: false
+      sign: [git]
+      authenticate: [git@github.com]
+
+  - type: com.docker.sandbox/agent-context@1
+    optional: true
+    config:
+      filename: AGENTS.md
+      directory: /home/agent/.config/opencode
+      contentFile: ./AGENTS.md

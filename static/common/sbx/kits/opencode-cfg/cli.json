@@ -1,0 +1,17 @@
+{
+  "$schema": "https://opencode.ai/v2/cli.json",
+  "animations": true,
+  "attention": {
+    "notifications": true
+  },
+  "session": {
+    "sidebar": "hide"
+  },
+  "tabs": {
+    "mode": "off"
+  },
+  "theme": {
+    "mode": "system",
+    "name": "catppuccin-frappe"
+  }
+}
