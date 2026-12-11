@@ -11,6 +11,7 @@ workspace: ${{ env.args.workspace }}
 kits:
   - ../kits/nix
   - ../kits/opencode-config
+  - ../kits/rex
 
 sandboxOptions:
   skills: readonly

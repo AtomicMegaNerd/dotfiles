@@ -1,0 +1,28 @@
+# syntax=docker/sandbox-kit:3
+schemaVersion: "3"
+displayName: rex
+description: >-
+  Rex server installed into the agent's nix profile and started as a
+  background service.
+sourceUrl: https://www.superlogical.com/rex/docs/
+
+kind: mixin
+
+version: "1.0.0"
+provides: ["rex"]
+requires: ["nix"]
+
+capabilities:
+  - type: com.docker.sandbox/lifecycle@1
+    config:
+      install:
+        - command:
+            - nix
+            - profile
+            - add
+            - https://pkgs.superlogical.com/rex/nix/preview.tar.gz
+          user: agent
+      startup:
+        - command: [rex, server, run]
+          user: agent
+          background: true
