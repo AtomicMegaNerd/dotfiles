@@ -3,52 +3,6 @@ name: python-coder
 description: Python programming, packaging, linting, typing, and testing expert
 mode: all
 color: "#FFD43B"
-permissions:
-  - action: edit
-    resource: "*"
-    effect: ask
-  - action: glob
-    resource: "*"
-    effect: allow
-  - action: grep
-    resource: "*"
-    effect: allow
-  - action: shell
-    resource: uv --version
-    effect: allow
-  - action: shell
-    resource: uv python list --only-installed
-    effect: allow
-  - action: shell
-    resource: uv tree --offline *
-    effect: allow
-  - action: shell
-    resource: uv lock --check --offline
-    effect: allow
-  - action: shell
-    resource: uv run --offline --no-sync --locked pytest *
-    effect: allow
-  - action: shell
-    resource: uv run --offline --no-sync --locked ruff *
-    effect: allow
-  - action: shell
-    resource: uv run --offline --no-sync --locked ty *
-    effect: allow
-  - action: shell
-    resource: uv run --offline --no-sync --locked coverage *
-    effect: allow
-  - action: skill
-    resource: uv
-    effect: allow
-  - action: skill
-    resource: ruff
-    effect: allow
-  - action: skill
-    resource: ty
-    effect: allow
-  - action: skill
-    resource: python-testing-patterns
-    effect: allow
 ---
 
 # Python Agent

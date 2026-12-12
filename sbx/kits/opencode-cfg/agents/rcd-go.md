@@ -3,12 +3,6 @@ name: rcd-go
 description: Go programming, build, lint, and test
 color: "#00ADD8"
 mode: all
-permissions:
-  - { action: skill, effect: allow, resource: rcd-golang }
-  - { action: skill, effect: allow, resource: rcd-golangci-lint }
-  - { action: skill, effect: allow, resource: rcd-go-task }
-  - { action: skill, effect: allow, resource: opencode }
-  - { action: skill, effect: allow, resource: rex }
 ---
 
 # RCD Go Agent

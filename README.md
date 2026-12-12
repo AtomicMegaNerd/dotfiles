@@ -128,7 +128,12 @@ the [Neovim documentation](./docs/tools/neovim.md).
 
 ## Docker Sandbox
 
-I use [Docker Sandbox](./docs/tools/sbx.md) also called `sbx` to run all of my LLM agentic harnesses safely in a sandbox. This technology is amazing.
+I use [Docker Sandbox](./docs/tools/sbx.md) also called `sbx` to run all of my LLM agentic harnesses safely in a sandbox. This technology is amazing. The two harnesses I run:
+
+| Harness  | Docs                                    |
+| -------- | --------------------------------------- |
+| OpenCode | [opencode.md](./docs/tools/opencode.md) |
+| Pi       | [pi-agent.md](./docs/tools/pi-agent.md) |
 
 ---
 
@@ -153,12 +158,11 @@ Below are some ideas I want to explore for my homelab.
 ### Near Term
 
 - [x] Replace `pihole` with `blocky`.
+- [x] NixOS 26.11 upgrade on `blahaj`.
+  - [x] Podman 6 migration on `blahaj`.
+- [x] Make ssh forwarding work on `Schooner`.
 - [ ] Extract some common variables out like the container registry to use.
-- [ ] Make ssh forwarding work on `Schooner`.
-- [ ] See if I can send a wakeup packet to `Schooner` from rootshell.
-- [ ] See if I can setup my pi 3 while I wait for the new server, just with blocky for redundancy.
-- [ ] Add second server (as soon as I have the $$$)
-- [ ] Test and document restore from backup for all services on [restic](/docs/infra/backups.md).
+- [ ] Setup second server once it arrives
 - [ ] Migrate [starfeed](https://github.com/AtomicMegaNerd/starfeed) to my [Forgejo](./docs/services/forgejo.md) instance with CI/CD while using GitHub as a mirror.
 
 ### Longer Term
@@ -169,11 +173,8 @@ Below are some ideas I want to explore for my homelab.
 - [ ] Open up some services?
   - [ ] 2FA/Oauth/both?
   - [ ] Blog?
-- [x] NixOS 26.11 upgrade on `blahaj`.
-  - [x] Podman 6 migration on `blahaj`.
 - [ ] Look at migrating to the [dendritic pattern](./docs/reference/dendritic.md).
 - [ ] Look at setting up postgresql
-- [ ] Add second server
 - [ ] Look at migrating to kubernetes (k3s?) or just using Pods in podman
 
 ## More Information

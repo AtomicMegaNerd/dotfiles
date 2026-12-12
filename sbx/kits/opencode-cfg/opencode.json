@@ -23,9 +23,6 @@
     { "action": "read", "effect": "deny", "resource": "*.git-credentials" },
     { "action": "read", "effect": "deny", "resource": "*.netrc" },
     { "action": "read", "effect": "deny", "resource": "*credentials*" },
-    { "action": "read", "effect": "deny", "resource": "*secrets/*" },
-
-    { "action": "edit", "effect": "ask", "resource": "*" },
-    { "action": "edit", "effect": "allow", "resource": "/tmp/*" }
+    { "action": "read", "effect": "deny", "resource": "*secrets/*" }
   ]
 }

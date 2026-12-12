@@ -64,7 +64,7 @@ On Schooner, OpenCode runs inside [Docker Sandboxes for Coding Agents](https://w
 
 - The sandbox configuration lives in [opencode.sbxenv.yaml](./sbx/envs/opencode.sbxenv.yaml)
 - The kits are found in [sbx/kits](./sbx/kits/)
-- See [docs/tools/sbx.md](./docs/tools/sbx.md).
+- See [docs/tools/sbx.md](./docs/tools/sbx.md) and [docs/tools/opencode.md](./docs/tools/opencode.md).
 - [OpenCode docs](https://opencode.ai/docs/).
 
 ### Pi
@@ -73,7 +73,7 @@ On Schooner, Pi runs in its own Docker Sandbox
 
 - The sandbox configuration is in [pi.sbxenv.yaml](./sbx/envs/pi.sbxenv.yaml).
 - The kits are found in [sbx/kits](./sbx/kits/)
-- See [docs/tools/sbx.md](./docs/tools/sbx.md).
+- See [docs/tools/sbx.md](./docs/tools/sbx.md) and [docs/tools/pi-agent.md](./docs/tools/pi-agent.md).
 - [Pi docs](https://pi.dev/)
 
 ### Rift

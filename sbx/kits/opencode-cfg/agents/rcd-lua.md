@@ -3,9 +3,6 @@ name: rcd-lua
 description: Lua 5.1 programming for Neovim and Rex configs, linting, stylua, and type annotations
 color: "#000080"
 mode: all
-permissions:
-  - { action: skill, effect: allow, resource: lua-toolkit }
-  - { action: skill, effect: allow, resource: rex }
 ---
 
 # RCD Lua Agent
