@@ -90,6 +90,15 @@ sbx mcp auth superlogical
 
 It will take you to a browser. Once authenticated the OAuth credential will be stored globally in sbx.
 
+### Authenticating to Context7 MCP
+
+```sh
+sbx mcp auth status context7
+sbx mcp auth context7
+```
+
+It will take you to a browser. Once authenticated the OAuth credential will be stored globally in sbx.
+
 ### Importing Skills into Docker Sandboxes
 
 ```sh
