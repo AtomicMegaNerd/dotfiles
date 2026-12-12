@@ -23,12 +23,13 @@ capabilities:
       install:
         - command: |
             set -e
+            prefix=/usr/local/share/npm-global
             pkg=@earendil-works/pi-coding-agent
-            mod=/usr/local/share/npm-global/lib/node_modules/$pkg
-            npm uninstall -g --no-fund --no-audit "$pkg"
+            mod=$prefix/lib/node_modules/$pkg
+            npm uninstall -g --prefix "$prefix" --no-fund --no-audit "$pkg"
             test ! -e "$mod"
-            npm install -g --no-fund --no-audit "$pkg@${{ kit.args.version }}"
-            pi --version | grep -q "${{ kit.args.version }}"
+            npm install -g --prefix "$prefix" --no-fund --no-audit "$pkg@${{ kit.args.version }}"
+            "$prefix/bin/pi" --version | grep -q "${{ kit.args.version }}"
           user: agent
           description: Swap bundled pi for the pinned release
 
