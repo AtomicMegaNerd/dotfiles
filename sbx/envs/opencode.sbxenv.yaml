@@ -9,8 +9,8 @@ args:
 workspace: ${{ env.args.workspace }}
 
 kits:
+  - ../kits/opencode-cfg
   - ../kits/nix
-  - ../kits/opencode-config
   - ../kits/rex
 
 sandboxOptions:

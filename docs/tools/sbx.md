@@ -82,19 +82,25 @@ sbx policy allow network superlogical.com
 sbx policy allow network "*.nixos.org"
 ```
 
-### Creating a Sandbox
+## Managing Sandbox Environments
 
-Replace PROJECT_NAME with the name of the project you are working with.
+Each project repository will have 1 sandbox per agent (opencode, pi, etc). Replace `dotfiles` with the name of the project you are working with.
 
 ```fish
-sbx env create --name PROJECT_NAME-opencode \
+cd dotfiles # you use zoxide right?
+sbx env create --name dotfiles-opencode \
   --env-arg "workspace=$(pwd)" ~/Code/Configs/dotfiles/sbx/envs/opencode.sbxenv.yaml
+
+# To run the sandbox you just created
+sbx run --name dotfiles-opencode
 ```
 
-To run it:
+To delete the sandbox if you make changes (again replace `dotfiles` with the name of the project:
 
 ```fish
-sbx run --name PROJECT_NAME-opencode
+cd dotfiles
+sbx env rm --name dotfiles-opencode \
+  --env-arg "workspace=$(pwd)" ~/Code/Configs/dotfiles/sbx/envs/opencode.sbxenv.yaml
 ```
 
 ## Architecture

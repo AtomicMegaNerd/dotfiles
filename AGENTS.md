@@ -65,9 +65,9 @@ Services run as Podman containers on blahaj on Podman's default dual-stack netwo
 On Schooner, OpenCode runs inside [Docker Sandboxes for Coding Agents](https://www.docker.com/products/docker-sandboxes/).
 
 - Installs `sbx` cli tool via Homebrew in [darwin.nix](./nix/hosts/Schooner/darwin.nix).
-- The sandbox kit lives in [`static/hosts/Schooner/sbx/opencode-config/`](./static/hosts/Schooner/sbx/opencode-config/opencode-config.dockerfile)
-- The agent has its own Home [Home Manager configuration](./nix/sandbox-agent.nix).
-- See [docs/tools/opencode.md](./docs/tools/opencode.md) and [docs/sbx.md](./docs/sbx.md).
+- The sandbox cofniguration lives in [opencode.sbxenv.yaml](./sbx/envs/opencode.sbxenv.yaml)
+- The kits are found in [sbx/kits](./sbx/kits/)
+- See [docs/sbx.md](./docs/sbx.md).
 - [OpenCode docs](https://opencode.ai/docs/).
 
 ### Rift
