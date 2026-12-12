@@ -1,0 +1,38 @@
+# syntax=docker/sandbox-kit:3
+---
+schemaVersion: "3"
+displayName: pi-pin
+description: >-
+  Keeps our pi sandbox up-to-date with npm which is often ahead!
+sourceUrl: https://github.com/atomicmeganerd/dotfiles
+
+kind: mixin
+
+args:
+  version:
+    default: "1.10.0"
+    pattern: '^[0-9]+\.[0-9]+\.[0-9]+$'
+    description: pi release to install over the workload image's bundled version
+
+provides: ["pi-pin@${{ kit.args.version }}"]
+
+capabilities:
+  - type: com.docker.sandbox/lifecycle@1
+    config:
+      install:
+        - command: |
+            set -e
+            pkg=@earendil-works/pi-coding-agent
+            mod=/usr/local/share/npm-global/lib/node_modules/$pkg
+            npm uninstall -g --no-fund --no-audit "$pkg"
+            test ! -e "$mod"
+            npm install -g --no-fund --no-audit "$pkg@${{ kit.args.version }}"
+            pi --version | grep -q "${{ kit.args.version }}"
+          user: agent
+          description: Swap bundled pi for the pinned release
+
+  - type: com.docker.sandbox/network-policy@1
+    config:
+      install:
+        allow:
+          - registry.npmjs.org
