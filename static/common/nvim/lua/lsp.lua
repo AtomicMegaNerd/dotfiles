@@ -1,4 +1,3 @@
-local fzf = require("fzf-lua")
 local map = vim.keymap.set
 
 -- LSP's to enable
@@ -115,6 +114,8 @@ vim.api.nvim_create_autocmd("LspAttach", {
     if not client then
       return
     end
+
+    local fzf = require("fzf-lua")
 
     -- General LSP keymaps
     map("n", "<leader>cr", vim.lsp.buf.rename, { buffer = args.buf, desc = "[C]ode [R]ename" })

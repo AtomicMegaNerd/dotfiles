@@ -186,8 +186,10 @@ local mini_plugins = {
   end,
 }
 
--- Iterate over each mini plugin and run setup() on it
-for plugin_str, plugin_fn in pairs(mini_plugins) do
+-- Set up each mini plugin in a deterministic order
+local plugin_names = vim.tbl_keys(mini_plugins)
+table.sort(plugin_names)
+for _, plugin_str in ipairs(plugin_names) do
   local plugin = require(plugin_str)
-  plugin_fn(plugin)
+  mini_plugins[plugin_str](plugin)
 end

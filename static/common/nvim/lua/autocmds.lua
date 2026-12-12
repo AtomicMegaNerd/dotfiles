@@ -27,20 +27,20 @@ local use_tabs = {
 }
 
 -- This autocmd controls indentation and tabs vs. spaces for
--- all our file types
+-- the file types we explicitly configure, leaving ftplugin defaults alone
 vim.api.nvim_create_autocmd("FileType", {
   callback = function(args)
     local ft = args.match
-    -- Default to spaces
-    vim.bo[args.buf].expandtab = true
-    -- Set indendtation to 2 for languages in two_space table
+    local bo = vim.bo[args.buf]
+    -- Set indentation to 2 for languages in two_space table
     if vim.tbl_contains(two_space, ft) then
-      vim.bo[args.buf].tabstop = 2
-      vim.bo[args.buf].shiftwidth = 2
+      bo.expandtab = true
+      bo.tabstop = 2
+      bo.shiftwidth = 2
     end
     -- Use tabs for languages in the use_tabs table
     if vim.tbl_contains(use_tabs, ft) then
-      vim.bo[args.buf].expandtab = false
+      bo.expandtab = false
     end
   end,
   group = amn_grp,
