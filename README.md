@@ -126,6 +126,12 @@ the [Neovim documentation](./docs/tools/neovim.md).
 
 ---
 
+## Docker Sandbox
+
+I use [Docker Sandbox](./docs/tools/sbx.md) also called `sbx` to run all of my LLM agentic harnesses safely in a sandbox. This technology is amazing.
+
+---
+
 ## Repository Structure
 
 This is the structure of this repo:
@@ -164,7 +170,7 @@ Below are some ideas I want to explore for my homelab.
   - [ ] 2FA/Oauth/both?
   - [ ] Blog?
 - [x] NixOS 26.11 upgrade on `blahaj`.
-  - [ ] Podman 6 migration on `blahaj`.
+  - [x] Podman 6 migration on `blahaj`.
 - [ ] Look at migrating to the [dendritic pattern](./docs/reference/dendritic.md).
 - [ ] Look at setting up postgresql
 - [ ] Add second server

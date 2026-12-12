@@ -26,7 +26,7 @@ If successful the runner will show as **Idle** in Forgejo and the VM shows as on
 
 ## Testing
 
-Then push the wokflow below to a test repository:
+Then push the workflow below to a test repository:
 
 ```yaml
 on: [push]

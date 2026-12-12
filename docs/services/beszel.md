@@ -15,7 +15,7 @@ Activate the Hub configuration in [beszel.nix](../../nix/hosts/blahaj/beszel.nix
 
 ## Adding an Agent
 
-In the Bleszel GUI add the agent for the correct host (see below for Docker vs Binary). Copy the `KEY` and `TOKEN`.
+In the Beszel GUI add the agent for the correct host (see below for Docker vs Binary). Copy the `KEY` and `TOKEN`.
 
 > [!IMPORTANT]
 > For agents on the same host as the Beszel Hub set **Host / IP** set to `/beszel_socket/beszel.sock`.

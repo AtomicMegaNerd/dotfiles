@@ -4,7 +4,7 @@ Some basic reference information on systemd.
 
 ## Targets
 
-These are the targets on my NixOS 26.11 machine
+These are the targets on [blahaj](./blahaj.md)
 
 ```bash
 ❯ systemctl list-units --type=target

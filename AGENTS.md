@@ -65,7 +65,7 @@ On Schooner, OpenCode runs inside [Docker Sandboxes for Coding Agents](https://w
 - Installs `sbx` cli tool via Homebrew in [darwin.nix](./nix/hosts/Schooner/darwin.nix).
 - The sandbox configuration lives in [opencode.sbxenv.yaml](./sbx/envs/opencode.sbxenv.yaml)
 - The kits are found in [sbx/kits](./sbx/kits/)
-- See [docs/sbx.md](./docs/sbx.md).
+- See [docs/tools/sbx.md](./docs/tools/sbx.md).
 - [OpenCode docs](https://opencode.ai/docs/).
 
 ### Rift
