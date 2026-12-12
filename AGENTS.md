@@ -8,6 +8,7 @@ Please do not make modifications to this file except for basic typos and format 
   `Schooner` (macOS, `aarch64-darwin`).
 - We use `nixpkgs` (stable) for NixOS but `nixpkgs-unstable` for everything else. This is
   intentional.
+- **Never** nag me about pinning versions. This is my homelab, I can live on the bleeding edge if I want to.
 
 ### Home Manager
 
@@ -62,7 +63,7 @@ Services run as Podman containers on blahaj on Podman's default dual-stack netwo
 On Schooner, OpenCode runs inside [Docker Sandboxes for Coding Agents](https://www.docker.com/products/docker-sandboxes/).
 
 - Installs `sbx` cli tool via Homebrew in [darwin.nix](./nix/hosts/Schooner/darwin.nix).
-- The sandbox cofniguration lives in [opencode.sbxenv.yaml](./sbx/envs/opencode.sbxenv.yaml)
+- The sandbox configuration lives in [opencode.sbxenv.yaml](./sbx/envs/opencode.sbxenv.yaml)
 - The kits are found in [sbx/kits](./sbx/kits/)
 - See [docs/sbx.md](./docs/sbx.md).
 - [OpenCode docs](https://opencode.ai/docs/).
@@ -95,7 +96,7 @@ Skills are listed in `nix/agent-skills.nix` and installed to `~/.agents/skills/`
 
 The Beszel Hub runs on blahaj. We have agents on blahaj and on its vm's. Caddy serves the Hub at `monitor.megaparsec.ca`. Beszel can notify about service failures while blahaj is running, but cannot notify if the host is offline.
 
-- [Beszel](./docs/services//beszel.md) - Hub, Agent, and alert setup
+- [Beszel](./docs/services/beszel.md) - Hub, Agent, and alert setup
 - [Services](./docs/services/services.md) - Caddy routes
 
 ### Forgejo

@@ -2,7 +2,7 @@
 
 Docker Sandboxes are a new technology from Docker that allows agentic harnesses to run in Linux microVMs. It has a command-line tool that is called `sbx`. Docker Sandboxes support local and cloud workflows. This document will focus on the local workflow.
 
-## Gettings Started
+## Getting Started
 
 ### Installation
 
@@ -66,7 +66,7 @@ sbx secret ls --env-name OPENCODE_API_KEY
 sbx skills import
 ```
 
-This will import the skills find at `~/.agents/skills/` into a RO mount into each sandbox.
+This will import the skills found at `~/.agents/skills/` into a RO mount into each sandbox.
 
 > [!NOTE]
 > Sandboxes only see these skills when restarted.
@@ -79,7 +79,7 @@ This will import the skills find at `~/.agents/skills/` into a RO mount into eac
 ```sh
 sbx policy init balanced
 
-# Sadly we need separate rules for the base domain and sub-domains. Neiher rule covers the other case.
+# Sadly we need separate rules for the base domain and sub-domains. Neither rule covers the other case.
 sbx policy allow network "*.superlogical.com"
 sbx policy allow network superlogical.com
 sbx policy allow network "*.nixos.org"
