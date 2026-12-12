@@ -29,6 +29,8 @@
               bat
               fish
               skills
+              nh
+              nixfmt
             ];
           };
         }
