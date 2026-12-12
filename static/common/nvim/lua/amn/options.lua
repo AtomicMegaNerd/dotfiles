@@ -75,6 +75,23 @@ vim.opt.fillchars = { eob = " " }
 -- Clipboard
 vim.o.clipboard = "unnamedplus"
 
+-- Over SSH the clipboard belongs to the terminal on the other end, so use
+-- OSC 52 and let it handle the copy. Locally we keep the native provider.
+if vim.env.SSH_CONNECTION then
+  local osc52 = require("vim.ui.clipboard.osc52")
+  vim.g.clipboard = {
+    name = "OSC 52",
+    copy = {
+      ["+"] = osc52.copy("+"),
+      ["*"] = osc52.copy("*"),
+    },
+    paste = {
+      ["+"] = osc52.paste("+"),
+      ["*"] = osc52.paste("*"),
+    },
+  }
+end
+
 -- Limit shada for startup
 vim.o.shada = "'100,<50,s10,:1000,/100,@100,h"
 
