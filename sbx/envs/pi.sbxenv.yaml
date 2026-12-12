@@ -33,3 +33,5 @@ mcp:
   servers:
     - name: superlogical
       url: https://www.superlogical.com/rex/community-mcp
+    - name: github
+      url: https://api.githubcopilot.com/mcp/
