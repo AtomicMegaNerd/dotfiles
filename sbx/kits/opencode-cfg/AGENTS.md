@@ -59,6 +59,7 @@ Never query Codeberg. They don't like LLMs and will block you anyway. Querying C
 - `skills` CLI tool is installed so `npx` is never needed.
 - Use the matching custom agent for domain work (see installed agents)
 - MCP tools and subagents are available; prefer them over ad-hoc shelling when they fit.
+- Note that context7 has monthly limits so when it starts erroring stop using it for the rest of the session.
 
 > [!NOTE]
 > Darwin builds are impossible from the Linux sandbox; anything targeting the Mac stays on the host.
