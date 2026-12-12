@@ -60,6 +60,27 @@ sbx secret ls --host opencode.ai
 sbx secret ls --env-name OPENCODE_API_KEY
 ```
 
+### Authenticating to GitHub MCP
+
+```sh
+gh auth token | sbx secret set mcp:github:token
+sbx mcp add github \
+            --url https://githubcopilot.com \
+            --header 'Authorization: Bearer ${token}'
+```
+
+Then add the following to each sandbox env that wants to use this MCP. Do not add the MCP to the mcp section of the YAML in this case because we had to create it globally beforehand:
+
+```yaml
+lifecycle:
+  postCreate:
+    - name: Connect host MCP registrations
+      command: |
+        set -eu
+        sbx mcp load github --sandbox "$SBX_SANDBOX_NAME"
+      timeout: 3m
+```
+
 ### Importing Skills into Docker Sandboxes
 
 ```sh
