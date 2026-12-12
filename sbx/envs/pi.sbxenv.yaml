@@ -1,0 +1,27 @@
+---
+schemaVersion: "1"
+agent: pi
+
+args:
+  workspace:
+    required: true
+
+workspace: ${{ env.args.workspace }}
+
+kits:
+  - docker.io/sbx/pi:latest
+  - ../kits/pi-cfg
+  - ../kits/nix
+  - ../kits/rex
+
+sandboxOptions:
+  skills: readonly
+
+secrets:
+  github:
+    command: gh auth token
+
+mcp:
+  servers:
+    - name: superlogical
+      url: https://www.superlogical.com/rex/community-mcp

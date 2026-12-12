@@ -1,0 +1,42 @@
+# syntax=docker/sandbox-kit:3
+schemaVersion: "3"
+displayName: AMN Pi config
+description: >-
+  Pi guidance (AGENTS.md), settings (GLM-5.3 on OpenCode Go,
+  catppuccin-frappe theme), and OpenCode API network access baked into
+  the sandbox as plain files. Deliberately unaware of nix so this kit
+  composes with any toolchain kit, today nix, tomorrow mise or another
+  image.
+sourceUrl: https://github.com/atomicmeganerd/dotfiles
+
+kind: mixin
+
+provides: ["pi-cfg@3"]
+
+dockerfile: ./pi-cfg.dockerfile
+
+capabilities:
+  - type: com.docker.sandbox/ssh-agent@1
+    optional: true
+    config:
+      phase: [runtime]
+      unrestricted: false
+      sign: [git]
+      authenticate: [git@github.com]
+
+  - type: com.docker.sandbox/agent-context@1
+    optional: true
+    config:
+      filename: AGENTS.md
+      directory: /home/agent/.pi/agent
+      contentFile: ./AGENTS.md
+
+  - type: com.docker.sandbox/network-policy@1
+    config:
+      runtime:
+        allow:
+          # OpenCode Go inference (glm-5.3 and friends), and the host the
+          # existing OPENCODE_API_KEY custom secret is bound to. The pi
+          # workload kit already allows api.anthropic.com, platform.claude.com,
+          # registry.npmjs.org, pi.dev, deb.debian.org, and dhi.io.
+          - opencode.ai
