@@ -1,18 +1,15 @@
 # syntax=docker/sandbox-kit:3
+---
 schemaVersion: "3"
 displayName: AMN Pi config
 description: >-
-  Pi guidance (AGENTS.md), settings (GLM-5.3 on OpenCode Go,
-  catppuccin-frappe theme), and OpenCode API network access baked into
-  the sandbox as plain files. Deliberately unaware of nix so this kit
-  composes with any toolchain kit, today nix, tomorrow mise or another
-  image.
+  Basic Pi Agent configuration that adds an AGENTS.md file and installs the
+  Catppuccin Frappe theme that we can select after we start the sandbox.
 sourceUrl: https://github.com/atomicmeganerd/dotfiles
 
 kind: mixin
 
 provides: ["pi-cfg@3"]
-requires: ["pi"]
 
 dockerfile: ./pi-cfg.dockerfile
 
@@ -32,31 +29,8 @@ capabilities:
       directory: /home/agent/.pi/agent
       contentFile: ./AGENTS.md
 
-  - type: com.docker.sandbox/lifecycle@1
-    config:
-      install:
-        - command: |
-            mkdir -p /home/agent/.pi/agent
-            cat > /home/agent/.pi/agent/settings.json <<'EOF'
-            {
-              "$schema": "https://pi.dev/schemas/settings.schema.json",
-              "defaultProvider": "opencode-go",
-              "defaultModel": "glm-5.3",
-              "theme": "catppuccin-frappe",
-              "defaultProjectTrust": "always"
-            }
-            EOF
-          user: agent
-          description: >-
-            Write pi settings after the workload's own install hook,
-            which overwrites the file and would drop the model and theme.
-
   - type: com.docker.sandbox/network-policy@1
     config:
       runtime:
         allow:
-          # OpenCode Go inference (glm-5.3 and friends), and the host the
-          # existing OPENCODE_API_KEY custom secret is bound to. The pi
-          # workload kit already allows api.anthropic.com, platform.claude.com,
-          # registry.npmjs.org, pi.dev, deb.debian.org, and dhi.io.
           - opencode.ai

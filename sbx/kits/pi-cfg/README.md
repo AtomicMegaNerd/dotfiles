@@ -6,7 +6,7 @@ composes with any toolchain kit — nix today, mise or another image later.
 
 | File                            | Purpose                                                        |
 | ------------------------------- | -------------------------------------------------------------- |
-| `pi-cfg.yaml`                   | ssh agent, AGENTS.md profile, settings seed, network access   |
+| `pi-cfg.yaml`                   | ssh agent, AGENTS.md profile, network access                   |
 | `pi-cfg.dockerfile`             | bakes `themes/`, sets `USER`                                  |
 | `themes/catppuccin-frappe.json` | Catppuccin Frappe TUI theme, sapphire accent                   |
 | `AGENTS.md`                     | global guidance                                                |

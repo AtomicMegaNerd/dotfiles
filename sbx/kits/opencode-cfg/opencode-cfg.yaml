@@ -1,11 +1,10 @@
 # syntax=docker/sandbox-kit:3
+---
 schemaVersion: "3"
 displayName: AMN OpenCode config
 description: >-
-  OpenCode permissions, guidance, TUI preferences, and agent definitions
-  baked into the sandbox as plain files. Deliberately unaware of nix so
-  this kit composes with any toolchain kit, today nix, tomorrow mise or
-  another image.
+  This is a basic OpenCode configuration to provide additional
+  functionality not specified in the default sbx opencode config.
 sourceUrl: https://github.com/atomicmeganerd/dotfiles
 
 kind: mixin

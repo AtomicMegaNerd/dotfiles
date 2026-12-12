@@ -9,7 +9,9 @@ args:
 workspace: ${{ env.args.workspace }}
 
 kits:
-  - docker.io/sbx/pi:latest
+  - source: docker.io/sbx/pi:latest
+    args:
+      model: opencode-go/glm-5.3
   - ../kits/pi-cfg
   - ../kits/nix
   - ../kits/rex
