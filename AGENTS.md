@@ -71,7 +71,7 @@ On Schooner, OpenCode runs inside [Docker Sandboxes for Coding Agents](https://w
 
 On Schooner, Pi runs in its own Docker Sandbox
 
-- The sandbox configuration [pi.sbxenv.yaml](./sbx/envs/pi.sbxenv.yaml).
+- The sandbox configuration is in [pi.sbxenv.yaml](./sbx/envs/pi.sbxenv.yaml).
 - The kits are found in [sbx/kits](./sbx/kits/)
 - See [docs/tools/sbx.md](./docs/tools/sbx.md).
 - [Pi docs](https://pi.dev/)

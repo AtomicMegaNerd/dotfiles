@@ -93,6 +93,7 @@ Each project repository will have 1 sandbox per agent (opencode, pi, etc). Schoo
 ```fish
 cd dotfiles # you use zoxide right?
 sbxagent create opencode
+sbxagent create pi # If you want pi
 
 # To run the sandbox you just created
 sbx run --name dotfiles-opencode
@@ -103,6 +104,7 @@ To delete the sandbox if you make changes:
 ```fish
 cd dotfiles
 sbxagent rm opencode
+sbxagent rm pi # If you want pi
 ```
 
 `sbxagent` resolves the env file to `$NH_FLAKE/sbx/envs/<agent>.sbxenv.yaml` (the flake path set by `programs.nh.flake` in [hm_base.nix](../../nix/hm_base.nix)) and fails if it does not exist. Adding an agent means adding `<agent>.sbxenv.yaml` there.

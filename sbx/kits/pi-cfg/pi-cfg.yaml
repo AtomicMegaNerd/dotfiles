@@ -14,6 +14,16 @@ provides: ["pi-cfg@3"]
 dockerfile: ./pi-cfg.dockerfile
 
 capabilities:
+  - type: com.docker.sandbox/lifecycle@1
+    config:
+      install:
+        - command: |
+            set -e
+            f=/home/agent/.pi/agent/settings.json
+            jq '.theme = "catppuccin-frappe"' "$f" > "$f.tmp" && mv "$f.tmp" "$f"
+          user: agent
+          description: Select catppuccin-frappe as the default pi theme
+
   - type: com.docker.sandbox/ssh-agent@1
     optional: true
     config:
