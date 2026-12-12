@@ -12,6 +12,7 @@ kits:
   - source: docker.io/sbx/pi:latest
     args:
       model: opencode-go/glm-5.3
+  - ../kits/pi-pin
   - ../kits/pi-cfg
   - ../kits/nix
   - ../kits/rex
