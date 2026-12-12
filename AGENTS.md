@@ -62,11 +62,19 @@ Services run as Podman containers on blahaj on Podman's default dual-stack netwo
 
 On Schooner, OpenCode runs inside [Docker Sandboxes for Coding Agents](https://www.docker.com/products/docker-sandboxes/).
 
-- Installs `sbx` cli tool via Homebrew in [darwin.nix](./nix/hosts/Schooner/darwin.nix).
 - The sandbox configuration lives in [opencode.sbxenv.yaml](./sbx/envs/opencode.sbxenv.yaml)
 - The kits are found in [sbx/kits](./sbx/kits/)
 - See [docs/tools/sbx.md](./docs/tools/sbx.md).
 - [OpenCode docs](https://opencode.ai/docs/).
+
+### Pi
+
+On Schooner, Pi runs in its own Docker Sandbox
+
+- The sandbox configuration [pi.sbxenv.yaml](./sbx/envs/pi.sbxenv.yaml).
+- The kits are found in [sbx/kits](./sbx/kits/)
+- See [docs/tools/sbx.md](./docs/tools/sbx.md).
+- [Pi docs](https://pi.dev/)
 
 ### Rift
 
