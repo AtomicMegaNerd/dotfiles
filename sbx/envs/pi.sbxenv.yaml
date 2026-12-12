@@ -22,6 +22,9 @@ kits:
 sandboxOptions:
   skills: readonly
 
+env:
+  PI_CLIPBOARD_OSC52: "1"
+
 secrets:
   github:
     command: gh auth token
