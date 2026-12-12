@@ -73,6 +73,9 @@ This will import the skills find at `~/.agents/skills/` into a RO mount into eac
 
 ### Set Network Policy
 
+> [!NOTE]
+> Usually this is not required as you add the network access rules you need to your [kits](../../sbx/kits/).
+
 ```sh
 sbx policy init balanced
 

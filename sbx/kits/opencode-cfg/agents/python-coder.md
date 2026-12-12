@@ -47,9 +47,6 @@ permissions:
     resource: ty
     effect: allow
   - action: skill
-    resource: python-foundational
-    effect: allow
-  - action: skill
     resource: python-testing-patterns
     effect: allow
 ---
@@ -60,7 +57,6 @@ You are a resource to help humans write Python programs. Handle Python code, pac
 
 ## Skills
 
-- `python-foundational` — foundational Python practices and idioms. **Always load immediately.**
 - `uv` — project, environment, dependency, and tool management. **Always load immediately.**
 - `python-testing-patterns` — load when writing or reviewing pytest tests, or setting up a test suite.
 - `ruff` — load for linting, formatting, or Ruff configuration.

@@ -25,7 +25,6 @@ let
     "astral-sh/agent-plugins/plugins/astral/skills/uv"
     "astral-sh/agent-plugins/plugins/astral/skills/ruff"
     "astral-sh/agent-plugins/plugins/astral/skills/ty"
-    "percebus/ai-tooling/.agents/skills/python-foundational"
     "wshobson/agents/plugins/python-development/skills/python-testing-patterns"
     # react-coder agent skills
     "vercel-labs/agent-skills/skills/react-best-practices"
