@@ -81,6 +81,15 @@ lifecycle:
       timeout: 3m
 ```
 
+### Authenticating to Superlogical MCP
+
+```sh
+sbx mcp auth status superlogical
+sbx mcp auth superlogical
+```
+
+It will take you to a browser. Once authenticated the OAuth credential will be stored globally in sbx.
+
 ### Importing Skills into Docker Sandboxes
 
 ```sh
