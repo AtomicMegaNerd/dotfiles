@@ -11,8 +11,8 @@ if vim.loader then
   vim.loader.enable()
 end
 
-require("options")
-require("pack")
-require("autocmds")
-require("keymap")
-require("lsp")
+require("amn.options")
+require("amn.pack")
+require("amn.autocmds")
+require("amn.keymap")
+require("amn.lsp")
