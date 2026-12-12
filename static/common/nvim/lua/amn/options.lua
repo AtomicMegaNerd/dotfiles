@@ -75,12 +75,15 @@ vim.opt.fillchars = { eob = " " }
 -- Clipboard
 vim.o.clipboard = "unnamedplus"
 
--- No local clipboard over SSH or on headless hosts (Rex server on blahaj):
--- use OSC 52 and let the terminal own the clipboard.
-if
-  vim.env.SSH_CONNECTION
-  or (vim.fn.has("mac") == 0 and not vim.env.DISPLAY and not vim.env.WAYLAND_DISPLAY)
-then
+-- Use OSC 52 when there is no local clipboard tool (SSH, headless Rex server,
+-- Wayland without wl-clipboard): let the terminal own the clipboard.
+local has_local_clipboard = vim.fn.has("mac") == 1
+  or (vim.env.WAYLAND_DISPLAY and vim.fn.executable("wl-copy") == 1)
+  or (vim.env.DISPLAY and vim.fn.executable("xclip") == 1)
+  or (vim.env.DISPLAY and vim.fn.executable("xsel") == 1)
+  or (vim.env.TMUX and vim.fn.executable("tmux") == 1)
+
+if vim.env.SSH_CONNECTION or not has_local_clipboard then
   local osc52 = require("vim.ui.clipboard.osc52")
   vim.g.clipboard = {
     name = "OSC 52",
