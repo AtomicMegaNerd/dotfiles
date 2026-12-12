@@ -52,7 +52,7 @@ Podman creates the container; Netavark configures its network
 
 The current configuration is as follows:
 
-All containers share Podman's default network, which is dual stack. The settings live in `podmanNetwork` in [configuration.nix](../../nix/hosts/blahaj/configuration.nix).
+All containers share Podman's default network, which is dual stack. The settings live in `podmanNetwork` in [blahaj-network.nix](../../nix/hosts/blahaj/blahaj-network.nix).
 
 ### Podman network
 
