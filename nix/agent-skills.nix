@@ -21,6 +21,17 @@ let
     "apple/container/skills/container"
     "github/awesome-copilot/skills/multi-stage-dockerfile"
     "khaneliman/khanelinix/modules/common/ai-tools/skills/lua-toolkit"
+    # python-coder agent skills
+    "astral-sh/agent-plugins/plugins/astral/skills/uv"
+    "astral-sh/agent-plugins/plugins/astral/skills/ruff"
+    "astral-sh/agent-plugins/plugins/astral/skills/ty"
+    "percebus/ai-tooling/.agents/skills/python-foundational"
+    "wshobson/agents/plugins/python-development/skills/python-testing-patterns"
+    # react-coder agent skills
+    "vercel-labs/agent-skills/skills/react-best-practices"
+    "antfu/skills/skills/vite"
+    "wshobson/agents/plugins/javascript-typescript/skills/typescript-advanced-types"
+    "anthropics/skills/skills/webapp-testing"
   ];
 
   skillName = skill: lib.last (lib.splitString "/" skill);

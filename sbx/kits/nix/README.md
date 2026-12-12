@@ -1,7 +1,7 @@
 # nix kit
 
 Single-user nix for the sbx agent, plus the `docker-sandbox` profile
-(fd, bat, fish) from this kit's own flake, baked to `/opt/sbx-nix` and
+(fd, bat, fish, skills) from this kit's own flake, baked to `/opt/sbx-nix` and
 installed into the agent's nix profile. The workload image already
 ships rg, jq, tree, curl, wget, git, gh.
 

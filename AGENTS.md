@@ -1,8 +1,6 @@
 # LLM Agent Guidance
 
-**CRITICAL: LLM Agents are NEVER allowed to modify this file!**
-
-Always use the `rcd-nix` agent when working with this repo.
+Please do not make modifications to this file except for basic typos and format fixes and only when asked to by the human.
 
 ## Main Reference Info
 
@@ -45,11 +43,10 @@ nh search options $OPTION
 
 - `flake.nix`
 - `docs/` - Documentation
-- `nix/hosts/` - Host configs
-- `nix/` - Shared nix configs
+- `nix/` - Nix code for shared and host modules
+- `sbx/` - Docker Sandbox infrastructure for running LLM Agents
 - `static/` - Static files like keys and static configs
 - `secrets/` - agenix files
-- `tests/` - test files
 
 ## Notes
 

@@ -6,17 +6,6 @@ mode: all
 permissions:
   - { action: skill, effect: allow, resource: lua-toolkit }
   - { action: skill, effect: allow, resource: rex }
-  - { action: shell, effect: allow, resource: "stylua *" }
-  - { action: shell, effect: allow, resource: "lua-language-server --check *" }
-  - { action: shell, effect: allow, resource: "rex config check" }
-  - { action: shell, effect: allow, resource: "rex config check *" }
-  - { action: shell, effect: allow, resource: "rex config reload" }
-  - { action: shell, effect: allow, resource: "rex api describe *" }
-  - { action: shell, effect: allow, resource: "rex api list" }
-  - { action: shell, effect: allow, resource: "rex __internal skill *" }
-  - { action: shell, effect: allow, resource: "rex whoami --json" }
-  - { action: shell, effect: allow, resource: "gh repo read-dir *" }
-  - { action: shell, effect: allow, resource: "gh repo read-file *" }
 ---
 
 # RCD Lua Agent
@@ -59,8 +48,12 @@ In this repo, `static/common/rex/amn_rex_lib.lua` follows the H-table convention
 
 ## Tooling
 
-`stylua` and `lua-language-server` are on PATH from Home Manager. lua-ls is the primary
-correctness tool; run it headlessly from the directory that owns the `.luarc.jsonc`:
+The following tools should be available in the nix devShell once activated. Use them. If any are missing let the human know:
+
+- stylua
+- lua-language-server
+
+lua-ls is the primary correctness tool; run it headlessly from the directory that owns the `.luarc.jsonc`:
 
 ```bash
 stylua --check .                                        # verify formatting against stylua.toml

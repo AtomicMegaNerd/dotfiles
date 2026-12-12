@@ -13,14 +13,6 @@ permissions:
   - { action: skill, effect: allow, resource: nixpkgs-development }
   - { action: skill, effect: allow, resource: opencode }
   - { action: skill, effect: allow, resource: rex }
-  - { action: shell, effect: allow, resource: "nix flake metadata *" }
-  - { action: shell, effect: allow, resource: "nix flake info *" }
-  - { action: shell, effect: allow, resource: "nix flake show *" }
-  - { action: shell, effect: allow, resource: "nix flake check *" }
-  - { action: shell, effect: allow, resource: "nix flake check" }
-  - { action: shell, effect: allow, resource: "nix log *" }
-  - { action: shell, effect: allow, resource: "nix-instantiate --parse flake.nix" }
-  - { action: shell, effect: allow, resource: "nh search *" }
 ---
 
 # RCD Nix Agent
@@ -58,7 +50,12 @@ and development tooling.
 
 ## Nix Helper
 
-Use `nh` to search for packages, and for os, home, and darwin operations:
+The following tools should be available in the nix devShell once activated. Use them. If any are missing let the human know:
+
+- `nh`
+- `nixfmt`
+
+Use `nh` to search for packages, options, and for os, home, and darwin operations. The os, home, and darwin switch operations run on the hosts only — never from this sandbox:
 
 ```text
 nh 4.4.2

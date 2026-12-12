@@ -80,6 +80,7 @@ sbx policy init balanced
 sbx policy allow network "*.superlogical.com"
 sbx policy allow network superlogical.com
 sbx policy allow network "*.nixos.org"
+sbx policy allow network skills.sh
 ```
 
 ## Managing Sandbox Environments

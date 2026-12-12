@@ -9,12 +9,6 @@ permissions:
   - { action: skill, effect: allow, resource: rcd-go-task }
   - { action: skill, effect: allow, resource: opencode }
   - { action: skill, effect: allow, resource: rex }
-  - { action: shell, effect: allow, resource: "task *" }
-  - { action: shell, effect: allow, resource: "go build *" }
-  - { action: shell, effect: allow, resource: "go test *" }
-  - { action: shell, effect: allow, resource: "go vet *" }
-  - { action: shell, effect: allow, resource: "go fix *" }
-  - { action: shell, effect: allow, resource: "golangci-lint *" }
 ---
 
 # RCD Go Agent
@@ -34,10 +28,17 @@ when relevant:
 **Always load the `rcd-golang` skill immediately.** Load `rcd-go-task`, and `rcd-golangci-lint` as
 needed.
 
-## pkg.go.dev CLI Tool
+## Tooling
 
-**`pkgsite-cli`** is the best way to lookup reference information for Go code that is published to
-`pkgs.go.dev`. This tool will be installed in Go projects already.
+The following tools should be available in the nix devShell once activated. Use them. If any are missing let the human know:
+
+- task
+- go
+- golangci-lint
+- pkgsite-cli
+
+> [!NOTE]
+> `pkgsite-cli` is the best way to lookup reference information for Go code that is published to `pkgs.go.dev`. This tool will be installed in Go projects already.
 
 ```bash
 pkgsite-cli search "uuid"

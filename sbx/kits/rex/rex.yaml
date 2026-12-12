@@ -26,3 +26,13 @@ capabilities:
         - command: [rex, server, run]
           user: agent
           background: true
+
+  - type: com.docker.sandbox/network-policy@1
+    config:
+      install:
+        allow:
+          - "*.superlogical.com"
+      runtime:
+        allow:
+          - "*.superlogical.com"
+          - superlogical.com

@@ -28,6 +28,7 @@
               fd
               bat
               fish
+              skills
             ];
           };
         }
