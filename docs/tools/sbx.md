@@ -99,7 +99,7 @@ sbx env create --name dotfiles-opencode \
 sbx run --name dotfiles-opencode
 ```
 
-To delete the sandbox if you make changes (again replace `dotfiles` with the name of the project:
+To delete the sandbox if you make changes (again replace `dotfiles` with the name of the project):
 
 ```fish
 cd dotfiles

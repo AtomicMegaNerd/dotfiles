@@ -1,6 +1,6 @@
 # Starfeed
 
-[Starfeed](https://github.com/AtomicMegaNerd/starfeed) have starred repos on compatible git forges and subscribes to each repo's release feed on [FreshRSS](./freshrss.md).
+[Starfeed](https://github.com/AtomicMegaNerd/starfeed) watches repos you have starred on compatible git forges and subscribes to each repo's release feed on [FreshRSS](./freshrss.md).
 
 ## Prerequisites
 
