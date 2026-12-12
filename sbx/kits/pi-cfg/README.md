@@ -6,8 +6,7 @@ composes with any toolchain kit — nix today, mise or another image later.
 
 | File                            | Purpose                                                        |
 | ------------------------------- | -------------------------------------------------------------- |
-| `pi-cfg.yaml`                   | capabilities: ssh agent, AGENTS.md profile, network access     |
-| `pi-cfg.dockerfile`             | bakes `settings.json` and `themes/`, sets `USER`              |
-| `settings.json`                 | GLM-5.3 on OpenCode Go, catppuccin-frappe theme, project trust |
+| `pi-cfg.yaml`                   | ssh agent, AGENTS.md profile, settings seed, network access   |
+| `pi-cfg.dockerfile`             | bakes `themes/`, sets `USER`                                  |
 | `themes/catppuccin-frappe.json` | Catppuccin Frappe TUI theme, sapphire accent                   |
 | `AGENTS.md`                     | global guidance                                                |

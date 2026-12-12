@@ -1,7 +1,0 @@
-{
-  "$schema": "https://pi.dev/schemas/settings.schema.json",
-  "defaultProvider": "opencode-go",
-  "defaultModel": "glm-5.3",
-  "theme": "catppuccin-frappe",
-  "defaultProjectTrust": "always"
-}

@@ -12,6 +12,7 @@ sourceUrl: https://github.com/atomicmeganerd/dotfiles
 kind: mixin
 
 provides: ["pi-cfg@3"]
+requires: ["pi"]
 
 dockerfile: ./pi-cfg.dockerfile
 
@@ -30,6 +31,25 @@ capabilities:
       filename: AGENTS.md
       directory: /home/agent/.pi/agent
       contentFile: ./AGENTS.md
+
+  - type: com.docker.sandbox/lifecycle@1
+    config:
+      install:
+        - command: |
+            mkdir -p /home/agent/.pi/agent
+            cat > /home/agent/.pi/agent/settings.json <<'EOF'
+            {
+              "$schema": "https://pi.dev/schemas/settings.schema.json",
+              "defaultProvider": "opencode-go",
+              "defaultModel": "glm-5.3",
+              "theme": "catppuccin-frappe",
+              "defaultProjectTrust": "always"
+            }
+            EOF
+          user: agent
+          description: >-
+            Write pi settings after the workload's own install hook,
+            which overwrites the file and would drop the model and theme.
 
   - type: com.docker.sandbox/network-policy@1
     config:
