@@ -26,3 +26,5 @@ mcp:
       url: https://www.superlogical.com/rex/community-mcp
     - name: github
       url: https://api.githubcopilot.com/mcp/
+    - name: context7
+      url: https://mcp.context7.com/mcp
