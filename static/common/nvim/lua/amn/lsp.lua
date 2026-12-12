@@ -67,8 +67,10 @@ vim.lsp.config("nil_ls", {
       },
       nix = {
         flake = {
-          autoArchive = true,
-          autoEvalInputs = true,
+          -- Evaluating every flake input can run for many minutes on this repo
+          -- (e.g. microvm.hydraJobs.aarch64-darwin), so keep nil responsive.
+          autoArchive = false,
+          autoEvalInputs = false,
         },
       },
     },
