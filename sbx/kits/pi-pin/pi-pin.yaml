@@ -11,6 +11,7 @@ kind: mixin
 args:
   version:
     default: "1.10.0"
+    buildArg: PI_VERSION
     pattern: '^[0-9]+\.[0-9]+\.[0-9]+$'
     description: pi release to install over the workload image's bundled version
 
