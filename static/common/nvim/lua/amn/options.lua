@@ -75,9 +75,12 @@ vim.opt.fillchars = { eob = " " }
 -- Clipboard
 vim.o.clipboard = "unnamedplus"
 
--- Over SSH the clipboard belongs to the terminal on the other end, so use
--- OSC 52 and let it handle the copy. Locally we keep the native provider.
-if vim.env.SSH_CONNECTION then
+-- No local clipboard over SSH or on headless hosts (Rex server on blahaj):
+-- use OSC 52 and let the terminal own the clipboard.
+if
+  vim.env.SSH_CONNECTION
+  or (vim.fn.has("mac") == 0 and not vim.env.DISPLAY and not vim.env.WAYLAND_DISPLAY)
+then
   local osc52 = require("vim.ui.clipboard.osc52")
   vim.g.clipboard = {
     name = "OSC 52",
