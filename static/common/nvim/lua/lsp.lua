@@ -63,12 +63,14 @@ vim.lsp.config("gopls", {
 vim.lsp.config("nil_ls", {
   settings = {
     ["nil"] = {
-      formatter = {
-        command = "nixfmt",
+      formatting = {
+        command = { "nixfmt" },
       },
-      flake = {
-        autoArchive = true,
-        autoEvalInputs = true,
+      nix = {
+        flake = {
+          autoArchive = true,
+          autoEvalInputs = true,
+        },
       },
     },
   },
