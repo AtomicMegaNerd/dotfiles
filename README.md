@@ -20,7 +20,7 @@ Besides NixOS itself, we use the following in this flake:
 
 | Host     | OS    | Platform       | OS Version | HM Version | Notes              |
 | -------- | ----- | -------------- | ---------- | ---------- | ------------------ |
-| blahaj   | NixOS | x86_64-linux   | 26.05      | unstable   | ThinkCentre Server |
+| blahaj   | NixOS | x86_64-linux   | 26.11      | unstable   | ThinkCentre Server |
 | Schooner | macOS | aarch64-darwin | unstable   | unstable   | MacBook Air        |
 
 ---
@@ -90,7 +90,7 @@ Once the initial bootstrap is done you may need to start a new terminal shell or
 Nix Helper is a replacement for some nix CLI commands that is better engineered and easier to use [nh](https://github.com/nix-community/nh)
 
 > [!NOTE]
-> If you add the `NH_FLAKE` enviroment variable and point it to your flake, you don't have to provide a path to the commands below.
+> If you add the `NH_FLAKE` environment variable and point it to your flake, you don't have to provide a path to the commands below.
 >
 > ```fish
 > set -gx NH_FLAKE $HOME/Code/Configs/dotfiles
@@ -122,7 +122,7 @@ nh home switch
 
 The shared Neovim configuration lives in [`static/common/nvim`](./static/common/nvim/). Home
 Manager links it to `~/.config/nvim` on Nix-managed systems. On `workmbp`, link it manually. See
-the [Neovim documentation](./docs/neovim.md).
+the [Neovim documentation](./docs/tools/neovim.md).
 
 ---
 
@@ -133,8 +133,8 @@ This is the structure of this repo:
 - `flake.nix` - The Nix flake file that defines the NixOS, Nix Darwin, and Home Manager
   configurations.
 - `docs/` - Documentation
-- `nix/hosts/` - Directory containing host-specific Nix configurations.
-- `nix/` - Directory containing Nix sources for different apps and common modules.
+- `nix/` - Nix code for shared and host modules.
+- `sbx/` - Docker Sandbox infrastructure for running LLM Agents.
 - `static/` - Directory containing static files used in configurations.
 - `secrets/` - Managing secrets with agenix and op (1Password CLI).
 
@@ -163,10 +163,10 @@ Below are some ideas I want to explore for my homelab.
 - [ ] Open up some services?
   - [ ] 2FA/Oauth/both?
   - [ ] Blog?
-- [ ] NixOS 26.11 upgrade on `blahaj`.
+- [x] NixOS 26.11 upgrade on `blahaj`.
   - [ ] Podman 6 migration on `blahaj`.
 - [ ] Look at migrating to the [dendritic pattern](./docs/reference/dendritic.md).
-- [ ] Look at setting up posgresql
+- [ ] Look at setting up postgresql
 - [ ] Add second server
 - [ ] Look at migrating to kubernetes (k3s?) or just using Pods in podman
 

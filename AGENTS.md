@@ -78,7 +78,7 @@ On Schooner, OpenCode runs inside [Docker Sandboxes for Coding Agents](https://w
 
 ### Neovim
 
-[Neovim docs](https://neovim.io/doc/). The Neovim config lives in [`static/common/nvim`](./static/common/nvim/) and Home Manager creates a mutable symlink to it at `~/.config/nvim` on Nix-managed systems; `workmbp` uses a manual symlink. See [neovim.nix](./nix/neovim.nix) and [docs/neovim.md](./docs/neovim.md).
+[Neovim docs](https://neovim.io/doc/). The Neovim config lives in [`static/common/nvim`](./static/common/nvim/) and Home Manager creates a mutable symlink to it at `~/.config/nvim` on Nix-managed systems; `workmbp` uses a manual symlink. See [neovim.nix](./nix/neovim.nix) and [docs/tools/neovim.md](./docs/tools/neovim.md).
 
 ### Shells
 
