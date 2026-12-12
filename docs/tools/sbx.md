@@ -88,24 +88,24 @@ sbx policy allow network skills.sh
 
 ## Managing Sandbox Environments
 
-Each project repository will have 1 sandbox per agent (opencode, pi, etc). Replace `dotfiles` with the name of the project you are working with.
+Each project repository will have 1 sandbox per agent (opencode, pi, etc). Schooner defines an `sbxagent` fish function ([fish.nix](../../nix/fish.nix)) that wraps `sbx env create` and `sbx env rm`, naming the sandbox after the current directory:
 
 ```fish
 cd dotfiles # you use zoxide right?
-sbx env create --name dotfiles-opencode \
-  --env-arg "workspace=$(pwd)" ~/Code/Configs/dotfiles/sbx/envs/opencode.sbxenv.yaml
+sbxagent create opencode
 
 # To run the sandbox you just created
 sbx run --name dotfiles-opencode
 ```
 
-To delete the sandbox if you make changes (again replace `dotfiles` with the name of the project):
+To delete the sandbox if you make changes:
 
 ```fish
 cd dotfiles
-sbx env rm --name dotfiles-opencode \
-  --env-arg "workspace=$(pwd)" ~/Code/Configs/dotfiles/sbx/envs/opencode.sbxenv.yaml
+sbxagent rm opencode
 ```
+
+`sbxagent` resolves the env file to `$NH_FLAKE/sbx/envs/<agent>.sbxenv.yaml` (the flake path set by `programs.nh.flake` in [hm_base.nix](../../nix/hm_base.nix)) and fails if it does not exist. Adding an agent means adding `<agent>.sbxenv.yaml` there.
 
 ## Architecture
 

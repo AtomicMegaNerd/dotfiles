@@ -53,5 +53,47 @@ in
       vim = "nvim";
       lg = "lazygit";
     };
+
+    # Schooner only, sbx is installed there (see darwin.nix and docs/tools/sbx.md)
+    functions = lib.optionalAttrs isMac {
+      sbxagent = {
+        description = "Create or remove a Docker Sandbox for an agent in the current project";
+        body = ''
+          if test (count $argv) -ne 2
+              echo "usage: sbxagent create|rm <agent>" >&2
+              return 1
+          end
+
+          set -l cmd $argv[1]
+          set -l agent $argv[2]
+
+          switch $cmd
+              case create rm
+              case '*'
+                  echo "sbxagent: unknown command '$cmd' (expected create or rm)" >&2
+                  return 1
+          end
+
+          # Set by programs.nh.flake in hm_base.nix: NH_FLAKE on nh >= 4, FLAKE on older
+          set -l flake_dir
+          if set -q NH_FLAKE
+              set flake_dir $NH_FLAKE
+          else if set -q FLAKE
+              set flake_dir $FLAKE
+          else
+              echo "sbxagent: NH_FLAKE/FLAKE is not set" >&2
+              return 1
+          end
+
+          set -l env_file $flake_dir/sbx/envs/$agent.sbxenv.yaml
+          if not test -f $env_file
+              echo "sbxagent: no env file for agent '$agent': $env_file" >&2
+              return 1
+          end
+
+          sbx env $cmd --name (basename $PWD)-$agent --env-arg "workspace=$PWD" $env_file
+        '';
+      };
+    };
   };
 }
