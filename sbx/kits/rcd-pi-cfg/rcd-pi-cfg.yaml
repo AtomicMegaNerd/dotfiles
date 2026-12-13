@@ -31,16 +31,3 @@ capabilities:
       unrestricted: false
       sign: [git]
       authenticate: [git@github.com]
-
-  - type: com.docker.sandbox/agent-context@1
-    optional: false
-    config:
-      filename: AGENTS.md
-      directory: /home/agent/.pi/agent
-      contentFile: ../../static/AGENTS.md
-
-  - type: com.docker.sandbox/network-policy@1
-    config:
-      runtime:
-        allow:
-          - opencode.ai
