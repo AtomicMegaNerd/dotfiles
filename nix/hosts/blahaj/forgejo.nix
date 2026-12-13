@@ -1,6 +1,6 @@
 { ... }:
 let
-  forgejoVersion = "17.0.2";
+  forgejoVersion = "17.0.3";
   forgejoUid = 891;
   forgejoGid = 891;
   dataDir = "/var/lib/forgejo";
