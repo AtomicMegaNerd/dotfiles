@@ -10,6 +10,9 @@ workspace: ${{ env.args.workspace }}
 
 kits:
   - ../kits/rcd-opencode-cfg
+  - source: ../kits/rcd-agent-context
+    args:
+      target_dir: /home/agent/.config/opencode
   - ../kits/rcd-nix
   - ../kits/rcd-rex
 

@@ -16,6 +16,9 @@ kits:
     args:
       version: "1.10.0"
   - ../kits/rcd-pi-cfg
+  - source: ../kits/rcd-agent-context
+    args:
+      target_dir: /home/agent/.pi/agent
   - ../kits/rcd-nix
   - ../kits/rcd-rex
 

@@ -37,7 +37,7 @@ capabilities:
     config:
       filename: AGENTS.md
       directory: /home/agent/.pi/agent
-      contentFile: sbx/static/AGENTS.md
+      contentFile: ../../static/AGENTS.md
 
   - type: com.docker.sandbox/network-policy@1
     config:

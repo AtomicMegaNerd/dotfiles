@@ -1,0 +1,28 @@
+# syntax=docker/sandbox-kit:3
+---
+schemaVersion: "3"
+displayName: rcd-agent-context
+description: >-
+  Adds AGENTS.md context to any agents we have installed on the system
+sourceUrl: https://github.com/atomicmeganerd/dotfiles
+
+kind: mixin
+
+args:
+  target_dir:
+    required: true
+    enum:
+      - /home/agent/.pi/agent
+      - /home/agent/.config/opencode
+capabilities:
+  - type: com.docker.sandbox/agent-context@1
+    optional: false
+    config:
+      filename: AGENTS.md
+      directory: ${{ kit.args.target_dir }}
+      contentFile: AGENTS.md
+  - type: com.docker.sandbox/network-policy@1
+    config:
+      runtime:
+        allow:
+          - opencode.ai
