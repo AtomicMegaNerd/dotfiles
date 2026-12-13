@@ -1,4 +1,4 @@
-# pi-cfg kit
+# rcd-pi-cfg kit
 
 Pi config layer for Docker Sandboxes, composed onto the `docker.io/sbx/pi`
 workload. Deliberately unaware of nix: it only bakes plain files, so it
@@ -6,7 +6,7 @@ composes with any toolchain kit — nix today, mise or another image later.
 
 | File                            | Purpose                                                        |
 | ------------------------------- | -------------------------------------------------------------- |
-| `pi-cfg.yaml`                   | ssh agent, AGENTS.md profile, theme default, network access    |
+| `rcd-pi-cfg.yaml`               | ssh agent, AGENTS.md profile, theme default, network access    |
 | `pi-cfg.dockerfile`             | bakes `themes/`, sets `USER`                                   |
 | `themes/catppuccin-frappe.json` | Catppuccin Frappe TUI theme, sapphire accent; default via hook  |
 | `AGENTS.md`                     | global guidance                                                |

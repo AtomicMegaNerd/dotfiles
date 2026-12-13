@@ -14,7 +14,6 @@
     ./git.nix
     ./catppuccin.nix
     ./lazygit.nix
-    ./lazydocker.nix
     ./neovim.nix
     ./nushell.nix
     ./starship.nix

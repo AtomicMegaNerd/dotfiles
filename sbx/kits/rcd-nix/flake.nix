@@ -1,5 +1,5 @@
 {
-  description = "AMN sbx nix kit: the sandbox agent's tool profile";
+  description = "AMN sbx rcd-nix kit: the sandbox agent's tool profile";
 
   inputs.nixpkgs.url = "https://channels.nixos.org/nixpkgs-unstable/nixexprs.tar.zst";
 

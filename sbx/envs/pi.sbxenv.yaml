@@ -12,12 +12,12 @@ kits:
   - source: docker.io/sbx/pi:latest
     args:
       model: opencode-go/glm-5.3
-  - source: ../kits/pi-pin
+  - source: ../kits/rcd-pi-pin
     args:
       version: "1.10.0"
-  - ../kits/pi-cfg
-  - ../kits/nix
-  - ../kits/rex
+  - ../kits/rcd-pi-cfg
+  - ../kits/rcd-nix
+  - ../kits/rcd-rex
 
 sandboxOptions:
   skills: readonly

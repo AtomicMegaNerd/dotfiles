@@ -9,9 +9,9 @@ args:
 workspace: ${{ env.args.workspace }}
 
 kits:
-  - ../kits/opencode-cfg
-  - ../kits/nix
-  - ../kits/rex
+  - ../kits/rcd-opencode-cfg
+  - ../kits/rcd-nix
+  - ../kits/rcd-rex
 
 sandboxOptions:
   skills: readonly

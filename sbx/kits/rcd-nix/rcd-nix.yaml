@@ -1,0 +1,115 @@
+# syntax=docker/sandbox-kit:3
+schemaVersion: "3"
+displayName: rcd-nix
+description: >-
+  Single-user nix with a runtime-writable store, installed by the NixOS
+  nix-installer and owned by the sandbox agent user. Also installs the
+  docker-sandbox profile (fd, bat, fish, skills) from this kit's own flake, baked
+  into the image at /opt/sbx-nix, and bakes a minimal fish conf.d. Home Manager
+  is not used in the sandbox; nix's real job is consuming mounted
+  projects' devShells.
+sourceUrl: https://github.com/NixOS/nix-installer
+
+kind: mixin
+
+version: "1.4.0"
+provides: ["rcd-nix"]
+
+dockerfile: ./nix.dockerfile
+
+capabilities:
+  - type: com.docker.sandbox/lifecycle@1
+    config:
+      install:
+        - command: [chown, agent:agent, /home/agent]
+          user: "0"
+        - command:
+            - nix
+            - profile
+            - install
+            - /opt/sbx-nix#docker-sandbox
+          user: agent
+
+  - type: com.docker.sandbox/network-policy@1
+    config:
+      install:
+        allow:
+          # Nix
+          - "*.nixos.org"
+          - nixos.org
+          - nix.dev
+          - nix-community.github.io
+          - nix-darwin.github.io
+          - microvm-nix.github.io
+          - cachix.org
+          - "*.cachix.org"
+          - noogle.dev
+          - mynixos.com
+          # Tool docs
+          - sharkdp.github.io
+          - lazygit.dev
+          - cmp.saghen.dev
+          - neovim.io
+          - catppuccin.com
+          - nvim-mini.org
+          - fishshell.com
+          - nushell.sh
+          - www.nushell.sh
+          - starship.rs
+          - eza.rocks
+          - direnv.net
+          - luals.github.io
+          - tombi-toml.github.io
+          - shellcheck.net
+          - www.shellcheck.net
+          - acsandmann.github.io
+          - jqlang.github.io
+          - tree-sitter.github.io
+          - hadolint.github.io
+          - gcc.gnu.org
+          - luajit.org
+          - yamllint.readthedocs.io
+          - oxc.rs
+          - doc.rust-lang.org
+      runtime:
+        allow:
+          # Nix
+          - "*.nixos.org"
+          - nixos.org
+          - nix.dev
+          - nix-community.github.io
+          - nix-darwin.github.io
+          - microvm-nix.github.io
+          - cachix.org
+          - "*.cachix.org"
+          - noogle.dev
+          - mynixos.com
+          # Tool docs
+          - sharkdp.github.io
+          - lazygit.dev
+          - cmp.saghen.dev
+          - neovim.io
+          - catppuccin.com
+          - nvim-mini.org
+          - fishshell.com
+          - nushell.sh
+          - www.nushell.sh
+          - starship.rs
+          - eza.rocks
+          - direnv.net
+          - luals.github.io
+          - tombi-toml.github.io
+          - shellcheck.net
+          - www.shellcheck.net
+          - acsandmann.github.io
+          - jqlang.github.io
+          - tree-sitter.github.io
+          - hadolint.github.io
+          - gcc.gnu.org
+          - luajit.org
+          - yamllint.readthedocs.io
+          - oxc.rs
+          - doc.rust-lang.org
+          # Skills
+          - skills.sh
+          - www.skills.sh

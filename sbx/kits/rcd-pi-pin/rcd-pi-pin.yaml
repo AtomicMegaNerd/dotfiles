@@ -1,7 +1,7 @@
 # syntax=docker/sandbox-kit:3
 ---
 schemaVersion: "3"
-displayName: pi-pin
+displayName: rcd-pi-pin
 description: >-
   Keeps our pi sandbox up-to-date with npm which is often ahead!
 sourceUrl: https://github.com/atomicmeganerd/dotfiles
@@ -15,7 +15,7 @@ args:
     pattern: '^[0-9]+\.[0-9]+\.[0-9]+$'
     description: pi release to install over the workload image's bundled version
 
-provides: ["pi-pin@${{ kit.args.version }}"]
+provides: ["rcd-pi-pin@${{ kit.args.version }}"]
 
 capabilities:
   - type: com.docker.sandbox/lifecycle@1

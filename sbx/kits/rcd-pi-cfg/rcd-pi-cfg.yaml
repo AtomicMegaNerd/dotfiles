@@ -1,7 +1,7 @@
 # syntax=docker/sandbox-kit:3
 ---
 schemaVersion: "3"
-displayName: AMN Pi config
+displayName: rcd-pi-cfg
 description: >-
   Basic Pi Agent configuration that adds an AGENTS.md file and installs the
   Catppuccin Frappe theme that we can select after we start the sandbox.
@@ -9,7 +9,7 @@ sourceUrl: https://github.com/atomicmeganerd/dotfiles
 
 kind: mixin
 
-provides: ["pi-cfg@3"]
+provides: ["rcd-pi-cfg@3"]
 
 dockerfile: ./pi-cfg.dockerfile
 

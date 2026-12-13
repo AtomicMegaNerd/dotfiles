@@ -1,4 +1,4 @@
-# AMN sandbox shell setup, baked by the nix kit.
+# AMN sandbox shell setup, baked by the rcd-nix kit.
 # Tools here: fd, bat, and fish come from the docker-sandbox nix profile;
 # rg, jq, tree, curl, wget, git, and gh ship with the workload image.
 
