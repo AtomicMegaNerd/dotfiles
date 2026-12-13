@@ -9,7 +9,7 @@ composes with any toolchain kit — nix today, mise or another image later.
 | `rcd-pi-cfg.yaml`               | ssh agent, AGENTS.md profile, theme default, network access    |
 | `rcd-pi-cfg.dockerfile`         | bakes `themes/`, sets `USER`                                   |
 | `themes/catppuccin-frappe.json` | Catppuccin Frappe TUI theme, sapphire accent; default via hook |
-| `sbx/static/AGENTS.md`                     | global guidance                                                |
+| `sbx/static/AGENTS.md`          | global guidance                                                |
 
 The theme default is set by a `lifecycle@1` install hook that merges
 `"theme": "catppuccin-frappe"` into `~/.pi/agent/settings.json` after the

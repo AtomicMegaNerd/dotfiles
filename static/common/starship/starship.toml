@@ -8,13 +8,13 @@ disabled = false
 
 [[battery.display]]
 threshold = 10
-style = 'bold red'
-discharging_symbol = '😰'
+style = "bold red"
+discharging_symbol = "😰"
 
 [[battery.display]]
 threshold = 30
-style = 'bold yellow'
-discharging_symbol = '😬'
+style = "bold yellow"
+discharging_symbol = "😬"
 
 [username]
 show_always = true

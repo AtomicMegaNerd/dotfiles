@@ -1,14 +1,14 @@
 {
   "$schema": "https://raw.githubusercontent.com/LuaLS/vscode-lua/master/setting/schema.json",
   "codeLens": {
-    "enable": true
+    "enable": true,
   },
   "hint": {
     "enable": true,
-    "semicolon": "Disable"
+    "semicolon": "Disable",
   },
   "runtime": {
-    "version": "LuaJIT"
+    "version": "LuaJIT",
   },
   "workspace": {
     "checkThirdParty": false,
@@ -27,7 +27,7 @@
       "$XDG_DATA_HOME/nvim/site/pack/core/opt/nvim-lint/lua/",
       "$XDG_DATA_HOME/nvim/site/pack/core/opt/nvim-treesitter/lua",
       "$XDG_DATA_HOME/nvim/site/pack/core/opt/nvim-lspconfig/lua",
-      "$XDG_DATA_HOME/nvim/site/pack/core/opt/oil.nvim/lua"
-    ]
-  }
+      "$XDG_DATA_HOME/nvim/site/pack/core/opt/oil.nvim/lua",
+    ],
+  },
 }

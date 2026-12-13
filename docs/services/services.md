@@ -2,8 +2,8 @@
 
 Services running on this homelab. See [Podman](../infra/podman.md) for networking and [Caddy](./caddy.md) for routes.
 
-| Service         | Purpose                                                           | Hostname                                                         | Docs                                 | Config                                                     |
-| --------------- | ----------------------------------------------------------------- | ---------------------------------------------------------------- | ------------------------------------ | ---------------------------------------------------------- |
+| Service         | Purpose                                                           | Hostname                                                         | Docs                                 | Config                                                            |
+| --------------- | ----------------------------------------------------------------- | ---------------------------------------------------------------- | ------------------------------------ | ----------------------------------------------------------------- |
 | Blocky          | Internal DNS server and ad blocker                                | -                                                                | [dns.md](../infra/dns.md)            | [blocky.nix](../../nix/hosts/blahaj/blocky.nix)                   |
 | FreshRSS        | RSS feed reader                                                   | [https://freshrss.megaparsec.ca](https://freshrss.megaparsec.ca) | [freshrss.md](./freshrss.md)         | [freshrss.nix](../../nix/hosts/blahaj/freshrss.nix)               |
 | Starfeed        | Subscribes to RSS feeds for starred repos on different Git Forges | -                                                                | [starfeed.md](./starfeed.md)         | [starfeed.nix](../../nix/hosts/blahaj/starfeed.nix)               |
