@@ -32,6 +32,26 @@ You are running in a [Docker Sandbox](../../../docs/tools/sbx.md).
 - Always check your work with available linters, tests, and analysis tools.
 - I kind of hate POSIX shell scripting 🤮. Keep bits of such shell code to a minimum.
 
+## Tooling
+
+These tools are included in the nix flake for each agent sandbox:
+
+| Tool                  | Role                                                                                      | Repo config         |
+| --------------------- | ----------------------------------------------------------------------------------------- | ------------------- |
+| oxfmt                 | formatter for markdown (including tables) + JS/TS                                         | `.oxfmtrc.jsonc`    |
+| markdownlint-cli2     | markdown linter                                                                           | `.markdownlint.yml` |
+| yamllint              | yaml linter                                                                               | `.yamllint.yaml`    |
+| hadolint              | dockerfile linter                                                                         | `.hadolint.yaml`    |
+| tombi                 | toml formatter                                                                            |                     |
+| stylua                | lua formatter                                                                             | `stylua.toml`       |
+| nixfmt                | targeted nix formatting (`nixfmt <file>`); repo-wide `nix fmt` stays with the human       |                     |
+| python3               | one-shot scripts when shell gets too painful; no ruff/ty — python is utility only         |                     |
+| nh                    | package and option search; os/home/darwin switch run on the hosts, never from the sandbox |                     |
+| fd, bat, fish, skills | finder, viewer, shell, skill installs                                                     |                     |
+
+> [!IMPORTANT]
+> More advanced tooling for languages like go, rust, typescript, python, etc. are included in the devShell for each project that will be mounted in the sandbox. These tools are common to many projects and so it makes sense to include them.
+
 ## GitHub
 
 Always use `gh` or GitHub MCP to query code that is in GitHub and never just web fetches.
@@ -57,7 +77,8 @@ Never query Codeberg. They don't like LLMs and will block you anyway. Querying C
 ## Harness Notes
 
 - `skills` CLI tool is installed so `npx` is never needed.
-- Use MCP tools where it makes sense.
+- Use the matching custom agent for domain work (see installed agents)
+- If MCP tools and subagents are available, then prefer them over ad-hoc shelling when they fit.
 - Note that context7 has monthly limits so when it starts erroring stop using it for the rest of the session.
 
 > [!NOTE]

@@ -11,7 +11,7 @@ kind: mixin
 
 provides: ["rcd-opencode-cfg@3"]
 
-dockerfile: ./opencode-cfg.dockerfile
+dockerfile: ./rcd-opencode-cfg.dockerfile
 
 capabilities:
   - type: com.docker.sandbox/ssh-agent@1
@@ -27,4 +27,4 @@ capabilities:
     config:
       filename: AGENTS.md
       directory: /home/agent/.config/opencode
-      contentFile: ./AGENTS.md
+      contentFile: sbx/static/AGENTS.md

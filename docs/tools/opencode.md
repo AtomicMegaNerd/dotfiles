@@ -2,7 +2,7 @@
 
 [OpenCode](https://opencode.ai) is an open-source coding agent with a terminal UI. For my setup, OpenCode always runs inside [Docker sandboxes](./sbx.md). OpenCode is a **batteries included** agentic harnesses with a lot of different features and capabilities built in. It has a separate client TUI and background service and many different options available out of the box.
 
-See [AGENTS.md](../../sbx/kits/rcd-opencode-cfg/AGENTS.md) for user instructions for all OpenCode sessions.
+See [AGENTS.md](../../sbx/static/AGENTS.md) for user instructions for all OpenCode sessions.
 
 ## Sandbox
 

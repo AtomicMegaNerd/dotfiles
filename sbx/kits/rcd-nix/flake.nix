@@ -1,6 +1,5 @@
 {
-  description = "AMN sbx rcd-nix kit: the sandbox agent's tool profile";
-
+  description = "rcd-nix flake for Docker Sandbox for Agnents (sbx)";
   inputs.nixpkgs.url = "https://channels.nixos.org/nixpkgs-unstable/nixexprs.tar.zst";
 
   outputs =
@@ -31,6 +30,13 @@
               skills
               nh
               nixfmt
+              python3
+              oxfmt
+              markdownlint-cli2
+              yamllint
+              hadolint
+              tombi
+              stylua
             ];
           };
         }

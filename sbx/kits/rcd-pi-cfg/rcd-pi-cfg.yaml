@@ -11,7 +11,7 @@ kind: mixin
 
 provides: ["rcd-pi-cfg@3"]
 
-dockerfile: ./pi-cfg.dockerfile
+dockerfile: ./rcd-pi-cfg.dockerfile
 
 capabilities:
   - type: com.docker.sandbox/lifecycle@1
@@ -37,7 +37,7 @@ capabilities:
     config:
       filename: AGENTS.md
       directory: /home/agent/.pi/agent
-      contentFile: ./AGENTS.md
+      contentFile: sbx/static/AGENTS.md
 
   - type: com.docker.sandbox/network-policy@1
     config:

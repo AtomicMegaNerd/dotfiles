@@ -15,7 +15,7 @@ kind: mixin
 version: "1.4.0"
 provides: ["rcd-nix"]
 
-dockerfile: ./nix.dockerfile
+dockerfile: ./rcd-nix.dockerfile
 
 capabilities:
   - type: com.docker.sandbox/lifecycle@1
