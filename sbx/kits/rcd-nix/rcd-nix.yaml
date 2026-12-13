@@ -1,13 +1,10 @@
 # syntax=docker/sandbox-kit:3
+---
 schemaVersion: "3"
 displayName: rcd-nix
 description: >-
-  Single-user nix with a runtime-writable store, installed by the NixOS
-  nix-installer and owned by the sandbox agent user. Also installs the
-  docker-sandbox profile (fd, bat, fish, skills) from this kit's own flake, baked
-  into the image at /opt/sbx-nix, and bakes a minimal fish conf.d. Home Manager
-  is not used in the sandbox; nix's real job is consuming mounted
-  projects' devShells.
+  Adds the nix package manager to any Docker Sandbox with a list of tools that are useful for LLM
+  agents. Allows agents to use devShells from flakes that are mounted into the sandbox.
 sourceUrl: https://github.com/NixOS/nix-installer
 
 kind: mixin

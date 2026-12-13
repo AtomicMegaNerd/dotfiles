@@ -1,5 +1,5 @@
 {
-  description = "rcd-nix flake for Docker Sandbox for Agnents (sbx)";
+  description = "rcd-nix flake for Docker Sandbox for Agents (sbx)";
   inputs.nixpkgs.url = "https://channels.nixos.org/nixpkgs-unstable/nixexprs.tar.zst";
 
   outputs =
@@ -37,6 +37,7 @@
               hadolint
               tombi
               stylua
+              nushell
             ];
           };
         }

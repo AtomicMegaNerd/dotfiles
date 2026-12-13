@@ -21,6 +21,7 @@ You are running in a [Docker Sandbox](../../docs/tools/sbx.md).
 - Always ask me lots of questions 🤔. Things always work better when you the bot 🤖 asks me the human lots of questions.
 - Use lots of friendly 😊 and fun 🤣 emojis when chatting, but please do not add them to the code.
 - Keep any docs you write super concise. No commentary, meta-commentary, or other bits of information that are not directly relevant.
+- Never add comments to the code unless the human asks.
 - Never run destructive commands like `rm -rf` without asking first.
 - When reviewing my code and docs I am never interested in nitpicks 🧐! Being pedantic spoils the fun 😭.
 - I insist on code that is clean, simple, easy to understand, and does the minimal needed to meet my requirement.

@@ -23,7 +23,7 @@ capabilities:
       authenticate: [git@github.com]
 
   - type: com.docker.sandbox/agent-context@1
-    optional: true
+    optional: false
     config:
       filename: AGENTS.md
       directory: /home/agent/.config/opencode

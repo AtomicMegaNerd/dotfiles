@@ -31,6 +31,7 @@ let
     "antfu/skills/skills/vite"
     "wshobson/agents/plugins/javascript-typescript/skills/typescript-advanced-types"
     "anthropics/skills/skills/webapp-testing"
+    "hustcer/nushell-pro"
   ];
 
   skillName = skill: lib.last (lib.splitString "/" skill);
