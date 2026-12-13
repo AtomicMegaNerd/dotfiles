@@ -71,3 +71,4 @@ Each project mounted into the sandbox will have its own `flake.nix` file. Use ap
 - Use the matching custom agent for domain work (if your harness supports custom agents).
 - If MCP tools and subagents are available, then prefer them over ad-hoc shelling when they fit.
 - Note that context7 has monthly limits so when it starts erroring stop using it for the rest of the session.
+- Format before linting: oxfmt (also aligns markdown tables), tombi format --offline, stylua, nixfmt.

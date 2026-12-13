@@ -57,6 +57,8 @@ capabilities:
           - direnv.net
           - luals.github.io
           - tombi-toml.github.io
+          - schemastore.org
+          - www.schemastore.org
           - shellcheck.net
           - www.shellcheck.net
           - acsandmann.github.io
@@ -96,6 +98,8 @@ capabilities:
           - direnv.net
           - luals.github.io
           - tombi-toml.github.io
+          - schemastore.org
+          - www.schemastore.org
           - shellcheck.net
           - www.shellcheck.net
           - acsandmann.github.io
