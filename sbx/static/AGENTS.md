@@ -52,41 +52,21 @@ These tools are included in the nix flake for each agent sandbox:
 > [!IMPORTANT]
 > More advanced tooling for languages like go, rust, typescript, python, etc. are included in the devShell for each project that will be mounted in the sandbox. These tools are common to many projects and so it makes sense to include them.
 
-## GitHub
-
-Always use `gh` or GitHub MCP to query code that is in GitHub and never just web fetches.
-
-```bash
-# Read a file from a given repo
-gh repo read-file README.md --repo cli/cli
-
-# Read from a specific branch, tag, or commit
-gh repo read-file go.mod --ref v2.94.0 --repo cli/cli
-
-# Write a file to disk (use --clobber to overwrite)
-gh repo read-file README.md --output /tmp/README.md --repo cli/cli
-
-# List the entries in a directory
-gh repo read-dir / --repo atomicmeganerd/rcd-nvim
-```
-
-## Codeberg
-
-Never query Codeberg. They don't like LLMs and will block you anyway. Querying Codeberg is a waste of time.
-
-## Harness Notes
-
-- `skills` CLI tool is installed so `npx` is never needed.
-- Use the matching custom agent for domain work (see installed agents)
-- If MCP tools and subagents are available, then prefer them over ad-hoc shelling when they fit.
-- Note that context7 has monthly limits so when it starts erroring stop using it for the rest of the session.
-
-> [!NOTE]
-> Darwin builds are impossible from the Linux sandbox; anything targeting the Mac stays on the host.
-
 Each project mounted into the sandbox will have its own `flake.nix` file. Use applicable nix skills to understand what that means. If the flake is missing, go to red alert 🚨 and notify the captain (me the human immediately) 🖖!
 
 - Immediately upon sandbox/agent startup run `nix develop -c true` as the initial flake evaluation takes time.
 - To use the tools provided by the devShell, use `nix develop -c <cmd>`.
 - If a tool is missing from the devShell, tell the human. Don't install it.
 - If `nix develop` fails, report the error. Don't silently substitute another toolchain.
+
+> [!NOTE]
+> Darwin builds are impossible from the Linux sandbox; anything targeting the Mac stays on the host.
+
+## Notes
+
+- Because `skills` CLI tool is installed so `npx` is never needed.
+- Always prefer GitHub MCP or `gh` CLI for querying GitHub and never use curl or standard web gets.
+- Never query Codeberg. They don't like LLMs and will block you anyway. Querying Codeberg is a waste of time.
+- Use the matching custom agent for domain work (if your harness supports custom agents).
+- If MCP tools and subagents are available, then prefer them over ad-hoc shelling when they fit.
+- Note that context7 has monthly limits so when it starts erroring stop using it for the rest of the session.
