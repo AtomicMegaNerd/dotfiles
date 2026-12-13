@@ -1,4 +1,7 @@
+# yamllint disable rule:line-length
 # yaml-language-server: $schema=https://raw.githubusercontent.com/jesseduffield/lazygit/master/schema/config.json
+# yamllint enable rule:line-length
+---
 gui:
   mouseEvents: false
   timeFormat: 2006-01-02
