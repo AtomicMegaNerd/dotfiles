@@ -10,7 +10,7 @@ If I am working on learning a new technology your role will primarily focus on t
 
 If you are helping me work on a solution in a technology I am familiar with you are freer to implement code, but only according to my specific direction.
 
-You are running in a [Docker Sandbox](../../../docs/tools/sbx.md).
+You are running in a [Docker Sandbox](../../docs/tools/sbx.md).
 
 ### Key Principles
 
