@@ -8,6 +8,8 @@ sourceUrl: https://github.com/atomicmeganerd/dotfiles
 
 kind: mixin
 
+requires: ["rcd-nix"]
+
 args:
   target_dir:
     required: true

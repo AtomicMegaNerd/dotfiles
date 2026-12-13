@@ -36,6 +36,7 @@
     # Additional nix tooling
     nix-graph
     nix-tree
+    nix-unit
 
     # Common linters and LSP servers
     bash-language-server

@@ -30,6 +30,7 @@
               skills
               nh
               nixfmt
+              nix-unit
               python3
               oxfmt
               markdownlint-cli2

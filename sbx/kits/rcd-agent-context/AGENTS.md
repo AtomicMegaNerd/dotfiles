@@ -30,25 +30,11 @@ You are running in a [Docker Sandbox](../../docs/tools/sbx.md).
 - Asking me (the human) questions is always better than spinning your wheels.
 - Git: Never commit, push, rebase, amend, or force-push unless explicitly asked to by the human. I keep an eye on diffs in lazygit to make sure I am happy with things before I commit them.
 - Don't modify AGENTS.md files except for fixes to formatting or typos and only when asked to by the human.
-- Always check your work with available linters, tests, and analysis tools.
 - I kind of hate POSIX shell scripting 🤮. Keep bits of such shell code to a minimum.
 
 ## Tooling
 
-These tools are included in the nix flake for each agent sandbox:
-
-| Tool                  | Role                                                                                      | Repo config         |
-| --------------------- | ----------------------------------------------------------------------------------------- | ------------------- |
-| oxfmt                 | formatter for markdown (including tables) + JS/TS                                         | `.oxfmtrc.jsonc`    |
-| markdownlint-cli2     | markdown linter                                                                           | `.markdownlint.yml` |
-| yamllint              | yaml linter                                                                               | `.yamllint.yaml`    |
-| hadolint              | dockerfile linter                                                                         | `.hadolint.yaml`    |
-| tombi                 | toml formatter                                                                            |                     |
-| stylua                | lua formatter                                                                             | `stylua.toml`       |
-| nixfmt                | targeted nix formatting (`nixfmt <file>`); repo-wide `nix fmt` stays with the human       |                     |
-| python3               | one-shot scripts when shell gets too painful; no ruff/ty — python is utility only         |                     |
-| nh                    | package and option search; os/home/darwin switch run on the hosts, never from the sandbox |                     |
-| fd, bat, fish, skills | finder, viewer, shell, skill installs                                                     |                     |
+Please check the [flake.nix](../rcd-nix/flake.nix) for the list of currently installed tools.
 
 > [!IMPORTANT]
 > More advanced tooling for languages like go, rust, typescript, python, etc. are included in the devShell for each project that will be mounted in the sandbox. These tools are common to many projects and so it makes sense to include them.
@@ -71,4 +57,9 @@ Each project mounted into the sandbox will have its own `flake.nix` file. Use ap
 - Use the matching custom agent for domain work (if your harness supports custom agents).
 - If MCP tools and subagents are available, then prefer them over ad-hoc shelling when they fit.
 - Note that context7 has monthly limits so when it starts erroring stop using it for the rest of the session.
-- Format before linting: oxfmt (also aligns markdown tables), tombi format --offline, stylua, nixfmt.
+
+## Quality
+
+- Always run formatters, then lints (prevents wasted time as some lint failures are fixed by formatters).
+- Use --fix for linters that support it
+- Write tests where applicable and run them
