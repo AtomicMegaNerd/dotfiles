@@ -36,7 +36,6 @@
     # Additional nix tooling
     nix-graph
     nix-tree
-    nix-unit
     nurl
 
     # Common linters and LSP servers
@@ -47,6 +46,7 @@
     nil
     nixfmt
     deadnix
+    statix
     stylua
     tombi
     oxfmt

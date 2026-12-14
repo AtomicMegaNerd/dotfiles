@@ -30,7 +30,7 @@
               skills
               nh
               nixfmt
-              nix-unit
+              deadnix
               deadnix
               nurl
               python3
