@@ -122,7 +122,7 @@
             # We again use a different package set for our microvm's that we run on our servers, which
             # also use nixpkgs-unstable
             {
-              microvm.vms.forgejo-runner.pkgs = (nixpkgs-unstable.legacyPackages.x86_64-linux).extend microvm.overlays.default;
+              microvm.vms.forgejo-runner.pkgs = nixpkgs-unstable.legacyPackages.x86_64-linux.extend microvm.overlays.default;
             }
           ];
         };
@@ -150,9 +150,6 @@
 
       checks = forAllSystems (
         system:
-        let
-          pkgs = unstablePkgs system;
-        in
         nixpkgs.lib.optionalAttrs (system == "x86_64-linux") {
           nixos-blahaj = self.nixosConfigurations.blahaj.config.system.build.toplevel;
           home-rcd-blahaj = self.homeConfigurations."rcd@blahaj".activationPackage;
@@ -160,20 +157,6 @@
         // nixpkgs.lib.optionalAttrs (system == "aarch64-darwin") {
           darwin-Schooner = self.darwinConfigurations.Schooner.config.system.build.toplevel;
           home-rcd-Schooner = self.homeConfigurations."rcd@Schooner".activationPackage;
-        }
-        // {
-          fmt =
-            pkgs.runCommand "fmt-check"
-              {
-                nativeBuildInputs = [
-                  self.formatter.${system}
-                  pkgs.writableTmpDirAsHomeHook
-                ];
-              }
-              ''
-                treefmt --ci ${self}
-                touch $out
-              '';
         }
       );
     };

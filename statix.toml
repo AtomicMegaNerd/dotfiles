@@ -1,0 +1,1 @@
+ignore = [".direnv", "nix/hosts/blahaj/hardware-configuration.nix"]

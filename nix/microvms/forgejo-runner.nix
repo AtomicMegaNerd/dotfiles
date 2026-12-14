@@ -63,7 +63,7 @@ in
       {
         type = "tap";
         id = tap;
-        mac = runnerConfig.mac;
+        inherit (runnerConfig) mac;
         tap.vhost = true;
       }
     ];

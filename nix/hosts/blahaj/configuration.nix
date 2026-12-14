@@ -29,9 +29,13 @@ in
   boot = {
     kernelPackages = pkgs.linuxPackages_latest;
     kernelModules = [ "vhost_net" ];
-    loader.systemd-boot.enable = true;
-    loader.systemd-boot.bootCounting.enable = true;
-    loader.efi.canTouchEfiVariables = true;
+    loader = {
+      systemd-boot = {
+        enable = true;
+        bootCounting.enable = true;
+      };
+      efi.canTouchEfiVariables = true;
+    };
   };
 
   networking = {
@@ -60,40 +64,42 @@ in
 
   systemd.network = {
     enable = true;
-    networks."10-wan" = {
-      matchConfig.Name = wan;
-      networkConfig = {
-        DHCP = "ipv4";
-        IPv6AcceptRA = true;
+    networks = {
+      "10-wan" = {
+        matchConfig.Name = wan;
+        networkConfig = {
+          DHCP = "ipv4";
+          IPv6AcceptRA = true;
+        };
+        dhcpV4Config.UseDNS = false;
+        ipv6AcceptRAConfig.UseDNS = false;
+        linkConfig.RequiredForOnline = "routable";
       };
-      dhcpV4Config.UseDNS = false;
-      ipv6AcceptRAConfig.UseDNS = false;
-      linkConfig.RequiredForOnline = "routable";
+
+      "20-${microVmNet.bridge}" = {
+        matchConfig.Name = microVmNet.bridge;
+        address = [
+          microVmNet.v4.hostCidr
+          microVmNet.v6.hostCidr
+        ];
+        networkConfig = {
+          ConfigureWithoutCarrier = true;
+          IPv4Forwarding = true;
+          IPv6Forwarding = true;
+        };
+        # The bridge has no carrier until a VM attaches
+        linkConfig.RequiredForOnline = "no";
+      };
+
+      "21-microvm-taps" = {
+        matchConfig.Name = "${microVmNet.tapPrefix}*";
+        networkConfig.Bridge = microVmNet.bridge;
+      };
     };
 
     netdevs."20-${microVmNet.bridge}".netdevConfig = {
       Kind = "bridge";
       Name = microVmNet.bridge;
-    };
-
-    networks."20-${microVmNet.bridge}" = {
-      matchConfig.Name = microVmNet.bridge;
-      address = [
-        microVmNet.v4.hostCidr
-        microVmNet.v6.hostCidr
-      ];
-      networkConfig = {
-        ConfigureWithoutCarrier = true;
-        IPv4Forwarding = true;
-        IPv6Forwarding = true;
-      };
-      # The bridge has no carrier until a VM attaches
-      linkConfig.RequiredForOnline = "no";
-    };
-
-    networks."21-microvm-taps" = {
-      matchConfig.Name = "${microVmNet.tapPrefix}*";
-      networkConfig.Bridge = microVmNet.bridge;
     };
   };
 
@@ -112,57 +118,70 @@ in
     linger = true;
   };
 
-  programs.fish.enable = true;
-  programs.nix-ld.enable = true; # Allow running unpatched Linux binaries
-  programs.neovim.enable = true;
-  programs.starship.enable = true;
-  programs.git.enable = true;
+  programs = {
+    fish.enable = true;
+    nix-ld.enable = true; # Allow running unpatched Linux binaries
+    neovim.enable = true;
+    starship.enable = true;
+    git.enable = true;
+  };
 
   environment.systemPackages = with pkgs; [
     dig
     rsync
   ];
 
-  virtualisation.containers.enable = true;
-  virtualisation.containers.containersConf.settings.network.dns_bind_port = aardvarkPort;
-  virtualisation.podman = {
-    enable = true;
-    dockerCompat = true;
-    dockerSocket.enable = true;
-    defaultNetwork.settings = podmanNetwork // {
-      dns_enabled = true;
+  virtualisation = {
+    containers.enable = true;
+    containers.containersConf.settings.network.dns_bind_port = aardvarkPort;
+    podman = {
+      enable = true;
+      dockerCompat = true;
+      dockerSocket.enable = true;
+      defaultNetwork.settings = podmanNetwork // {
+        dns_enabled = true;
+      };
     };
+    oci-containers.backend = "podman";
   };
-  virtualisation.oci-containers.backend = "podman";
 
-  services.openssh = {
-    enable = true;
-    hostKeys = [
-      {
-        path = "/etc/ssh/ssh_host_ed25519_key";
-        type = "ed25519";
-      }
-      {
-        path = "/etc/ssh/ssh_host_mldsa44_ed25519_key";
-        type = "mldsa44-ed25519";
-      }
-    ];
-    settings = {
-      PasswordAuthentication = false;
-      PermitRootLogin = "no";
-      KbdInteractiveAuthentication = false;
-      AllowUsers = [ "rcd" ];
-      LoginGraceTime = "30s";
-      MaxAuthTries = "3";
-      X11Forwarding = false;
-      # Rex iOS has no EtM MAC support yet.
-      Macs = [
-        "hmac-sha2-512-etm@openssh.com"
-        "hmac-sha2-256-etm@openssh.com"
-        "umac-128-etm@openssh.com"
-        "hmac-sha2-256"
+  services = {
+    openssh = {
+      enable = true;
+      hostKeys = [
+        {
+          path = "/etc/ssh/ssh_host_ed25519_key";
+          type = "ed25519";
+        }
+        {
+          path = "/etc/ssh/ssh_host_mldsa44_ed25519_key";
+          type = "mldsa44-ed25519";
+        }
       ];
+      settings = {
+        PasswordAuthentication = false;
+        PermitRootLogin = "no";
+        KbdInteractiveAuthentication = false;
+        AllowUsers = [ "rcd" ];
+        LoginGraceTime = "30s";
+        MaxAuthTries = "3";
+        X11Forwarding = false;
+        # Rex iOS has no EtM MAC support yet.
+        Macs = [
+          "hmac-sha2-512-etm@openssh.com"
+          "hmac-sha2-256-etm@openssh.com"
+          "umac-128-etm@openssh.com"
+          "hmac-sha2-256"
+        ];
+      };
     };
+
+    btrfs.autoScrub = {
+      enable = true; # defaults to all btrfs mounts: / and /data
+      interval = "monthly";
+    };
+
+    userborn.enable = true;
   };
 
   # Nix Config
@@ -170,13 +189,6 @@ in
     package = pkgs.nixVersions.stable;
     buildLogRetention = "30d";
   };
-
-  services.btrfs.autoScrub = {
-    enable = true; # defaults to all btrfs mounts: / and /data
-    interval = "monthly";
-  };
-
-  services.userborn.enable = true;
 
   programs.nh = {
     enable = true;

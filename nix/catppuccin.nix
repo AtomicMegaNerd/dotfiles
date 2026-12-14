@@ -6,7 +6,7 @@ let
 in
 {
   catppuccin = {
-    enable = enable;
+    inherit enable;
     autoEnable = enable;
     flavor = lib.mkIf enable flavor;
     accent = lib.mkIf enable accent;

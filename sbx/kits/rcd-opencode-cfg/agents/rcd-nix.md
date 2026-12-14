@@ -32,30 +32,12 @@ you should load when relevant:
 This flake uses `nixpkgs` (stable) for NixOS and `nixpkgs-unstable` for Home Manager, nix-darwin,
 and development tooling.
 
-## Additional Tools
+## Nix Tooling
 
 From the sandbox shell (`sbx/kits/rcd-nix/flake.nix`):
 
 - `nixfmt` — Nix formatter. Never run `nix fmt`; the human handles formatting.
 - `deadnix` — dead-code linter for Nix.
 - `nurl` — build Nix fetch expressions from URLs.
-- `nh` — see below.
 - Also available: `fd`, `bat`, `fish`, `nushell`, `python3`, `stylua`, `oxfmt`, `tombi`, `yamllint`, `markdownlint-cli2`, `hadolint`, `skills`.
-
-## Nix Helper
-
-Use `nh` to search for packages, options, and for os, home, and darwin operations. The os, home, and darwin switch operations run on the hosts only — never from this sandbox:
-
-```text
-nh 4.4.2
-Yet Another Nix Helper
-
-Usage: nh [OPTIONS] <COMMAND>
-
-Commands:
-  os      `NixOS` functionality
-  home    Home-manager functionality
-  darwin  Nix-darwin functionality
-  search  Searches packages or NixOS/home-manager options via search.nixos.org, or a local SPAM database
-  clean   Enhanced nix cleanup
-```
+- `nh` to search for packages, options, and for os, home, and darwin operations.

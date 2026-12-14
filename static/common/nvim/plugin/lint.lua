@@ -6,10 +6,25 @@ require("lint").linters_by_ft = {
 }
 
 local linting = vim.api.nvim_create_augroup("Linting", { clear = true })
-vim.api.nvim_create_autocmd("BufWritePost", {
+
+local function try_lint()
+  require("lint").try_lint()
+end
+
+-- Lint when entering a buffer, after saving, and when leaving insert mode.
+vim.api.nvim_create_autocmd({ "BufEnter", "BufWritePost", "InsertLeave" }, {
+  group = linting,
+  callback = try_lint,
+})
+
+-- TextChanged fires on every change in normal mode, so debounce it instead of
+-- spawning a linter process on each keystroke.
+local debounce = vim.uv.new_timer()
+debounce:unref()
+vim.api.nvim_create_autocmd("TextChanged", {
   group = linting,
   callback = function()
-    local lint = require("lint")
-    lint.try_lint()
+    debounce:stop()
+    debounce:start(300, 0, vim.schedule_wrap(try_lint))
   end,
 })
