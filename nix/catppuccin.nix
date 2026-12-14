@@ -14,7 +14,6 @@ in
     nvim.enable = false;
     # Lazygit's theme and settings are managed from static/common/lazygit.
     lazygit.enable = false;
-    eza.enable = false;
     starship.enable = false;
     bat.enable = false;
   };
