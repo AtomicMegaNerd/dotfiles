@@ -140,8 +140,8 @@
             # Here we run a microVM on blahaj for the forejo CI/CD runner.
             microvm.nixosModules.host
             ./nix/hosts/blahaj/forgejo-runner.nix
-            # We want our runner to use nixpkgs-unstable to ensure we get the latest version of
-            # forgejo-runner from nixpkgs
+            # NOTE: We want our runner to use nixpkgs-unstable to ensure we get the latest version
+            # of forgejo-runner from nixpkgs
             {
               microvm.vms.forgejo-runner.pkgs = nixpkgs-unstable.legacyPackages.x86_64-linux.extend microvm.overlays.default;
             }
