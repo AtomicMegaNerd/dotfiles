@@ -32,18 +32,9 @@ you should load when relevant:
 This flake uses `nixpkgs` (stable) for NixOS and `nixpkgs-unstable` for Home Manager, nix-darwin,
 and development tooling.
 
-## Policies
-
-- Do not run `nix eval` as it is not safe.
-- Do not run `nix fmt` ever. I will take care of that.
-- Do use `gh` or `github mcp` to search source code like modules.
+## Additional Tools
 
 ## Nix Helper
-
-The following tools should be available in the nix devShell once activated. Use them. If any are missing let the human know:
-
-- `nh`
-- `nixfmt`
 
 Use `nh` to search for packages, options, and for os, home, and darwin operations. The os, home, and darwin switch operations run on the hosts only — never from this sandbox:
 

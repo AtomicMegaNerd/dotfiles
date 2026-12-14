@@ -2,6 +2,7 @@ require("lint").linters_by_ft = {
   go = { "golangcilint" },
   yaml = { "yamllint" },
   markdown = { "markdownlint-cli2" },
+  nix = { "statix", "deadnix" },
 }
 
 local linting = vim.api.nvim_create_augroup("Linting", { clear = true })
