@@ -30,7 +30,7 @@
               skills
               nh
               nixfmt
-              deadnix
+              statix
               deadnix
               nurl
               python3

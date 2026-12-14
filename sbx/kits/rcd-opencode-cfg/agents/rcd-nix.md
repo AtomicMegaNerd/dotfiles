@@ -34,6 +34,14 @@ and development tooling.
 
 ## Additional Tools
 
+From the sandbox shell (`sbx/kits/rcd-nix/flake.nix`):
+
+- `nixfmt` — Nix formatter. Never run `nix fmt`; the human handles formatting.
+- `deadnix` — dead-code linter for Nix.
+- `nurl` — build Nix fetch expressions from URLs.
+- `nh` — see below.
+- Also available: `fd`, `bat`, `fish`, `nushell`, `python3`, `stylua`, `oxfmt`, `tombi`, `yamllint`, `markdownlint-cli2`, `hadolint`, `skills`.
+
 ## Nix Helper
 
 Use `nh` to search for packages, options, and for os, home, and darwin operations. The os, home, and darwin switch operations run on the hosts only — never from this sandbox:
