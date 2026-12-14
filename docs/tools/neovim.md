@@ -1,20 +1,7 @@
 # Neovim
 
 The shared Neovim configuration is in [`static/common/nvim`](../../static/common/nvim/). It is
-deployed to `~/.config/nvim` by Home Manager on Nix-managed systems. On `workmbp`, create a symlink
-to that directory manually:
-
-```sh
-ln -s ~/Code/Configs/dotfiles/static/common/nvim ~/.config/nvim
-```
-
-The repository-root `mise.toml` declares the non-Nix tooling used by the configuration. From the
-dotfiles repository root, trust the project and install its tools:
-
-```sh
-mise trust
-mise install
-```
+deployed to `~/.config/nvim` by Home Manager.
 
 ## Plugin management
 

@@ -75,10 +75,12 @@
           config.allowUnfree = true;
         };
 
+      pkgsBySystem = forAllSystems unstablePkgs;
+
       buildHomeMgr =
         { system, confPath }:
         home-manager.lib.homeManagerConfiguration {
-          pkgs = unstablePkgs system;
+          pkgs = pkgsBySystem.${system};
           modules = [
             ./nix/hosts/${confPath}
             ./nix/options.nix
@@ -104,7 +106,6 @@
             ".*\\.tmTheme$"
           ];
           hooks = {
-            # Language-specific
             deadnix.enable = true;
             hadolint.enable = true;
             markdownlint-cli2.enable = true;
@@ -124,8 +125,6 @@
             statix.enable = true;
             stylua.enable = true;
             yamllint.enable = true;
-
-            # Language-agnostic hygiene
             check-added-large-files.enable = true;
             check-case-conflicts.enable = true;
             check-executables-have-shebangs.enable = true;
@@ -138,21 +137,23 @@
           };
         };
 
+      preCommitBySystem = forAllSystems mkPreCommit;
+
     in
     {
       # Runs only the hooks marked as formatters (nixfmt, oxfmt, stylua, …).
-      formatter = forAllSystems (system: (mkPreCommit system).formatter);
+      formatter = forAllSystems (system: preCommitBySystem.${system}.formatter);
 
       # nvim plugin build tools (treesitter parsers, blink.cmp native fuzzy)
       devShells = forAllSystems (
         system:
         let
-          pkgs = unstablePkgs system;
+          pkgs = pkgsBySystem.${system};
           toolchain = fenix.packages.${system}.stable.withComponents [
             "cargo"
             "rustc"
           ];
-          preCommit = mkPreCommit system;
+          preCommit = preCommitBySystem.${system};
         in
         {
           default = pkgs.mkShell {
@@ -171,6 +172,7 @@
       nixosConfigurations = {
         # m910q i5 6500T Home Server
         blahaj = nixpkgs.lib.nixosSystem {
+          system = "x86_64-linux";
           modules = [
             ./nix/hosts/blahaj/configuration.nix
             agenix.nixosModules.default
@@ -190,7 +192,7 @@
       darwinConfigurations = {
         # M4 MacBook Air
         Schooner = nix-darwin.lib.darwinSystem {
-          pkgs = unstablePkgs "aarch64-darwin";
+          pkgs = pkgsBySystem.aarch64-darwin;
           modules = [
             ./nix/hosts/Schooner/darwin.nix
           ];
@@ -219,7 +221,7 @@
           home-rcd-Schooner = self.homeConfigurations."rcd@Schooner".activationPackage;
         }
         // {
-          pre-commit = mkPreCommit system;
+          pre-commit = preCommitBySystem.${system};
         }
       );
     };

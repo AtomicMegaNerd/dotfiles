@@ -121,8 +121,7 @@ nh home switch
 ## Neovim
 
 The shared Neovim configuration lives in [`static/common/nvim`](./static/common/nvim/). Home
-Manager links it to `~/.config/nvim` on Nix-managed systems. On `workmbp`, link it manually. See
-the [Neovim documentation](./docs/tools/neovim.md).
+Manager links it to `~/.config/nvim`.
 
 ---
 
