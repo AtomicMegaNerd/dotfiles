@@ -62,8 +62,5 @@ in
         fi
       ''
     ) agentSkills}
-
-    run echo "Updating global skills"
-    run skills update -g -y
   '';
 }
