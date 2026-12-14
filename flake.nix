@@ -105,13 +105,7 @@
             packages = with pkgs; [
               gcc
               tree-sitter
-              nodejs-slim
               luajit
-              yamllint
-              hadolint
-              markdownlint-cli2
-              oxfmt
-              stylua
               toolchain
             ];
           };
@@ -182,6 +176,5 @@
               '';
         }
       );
-
     };
 }
