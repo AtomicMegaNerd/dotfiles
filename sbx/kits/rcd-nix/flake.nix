@@ -31,6 +31,8 @@
               nh
               nixfmt
               nix-unit
+              deadnix
+              nurl
               python3
               oxfmt
               markdownlint-cli2

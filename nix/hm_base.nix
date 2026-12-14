@@ -37,6 +37,7 @@
     nix-graph
     nix-tree
     nix-unit
+    nurl
 
     # Common linters and LSP servers
     bash-language-server
@@ -45,6 +46,7 @@
     yamllint
     nil
     nixfmt
+    deadnix
     stylua
     tombi
     oxfmt
