@@ -5,6 +5,7 @@
 }:
 {
   imports = [
+    ./bat.nix
     ./btop.nix
     ./direnv.nix
     ./eza.nix
@@ -64,7 +65,6 @@
     };
 
     # Imports that don't need additional configuration
-    bat.enable = true;
     delta = {
       enable = true;
       enableGitIntegration = true;
@@ -74,8 +74,5 @@
   };
 
   # We always want to use the XDG standards when possible even on the Mac.
-  xdg = {
-    enable = true;
-    configFile."bat".source = ../static/common/bat;
-  };
+  xdg.enable = true;
 }
