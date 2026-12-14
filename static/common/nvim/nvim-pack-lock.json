@@ -33,7 +33,7 @@
       "src": "https://github.com/mfussenegger/nvim-lint"
     },
     "nvim-lspconfig": {
-      "rev": "6e6b6d1c762fb8c1ea0af1029c87103e65141922",
+      "rev": "12d2657589e5702400c5273a0c9754789c7b2d92",
       "src": "https://github.com/neovim/nvim-lspconfig"
     },
     "nvim-treesitter": {
