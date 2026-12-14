@@ -26,7 +26,10 @@
       url = "github:catppuccin/nix";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
-    fenix.url = "github:nix-community/fenix";
+    fenix = {
+      url = "github:nix-community/fenix";
+      inputs.nixpkgs.follows = "nixpkgs-unstable";
+    };
     rex = {
       url = "https://pkgs.superlogical.com/rex/nix/preview.tar.gz";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
@@ -67,64 +70,19 @@
           config.allowUnfree = true;
         };
 
-      # This is for building NixOS configurations, where we are running the full NixOS Linux
-      # distribution
-      vmPkgs = (nixpkgs-unstable.legacyPackages.x86_64-linux).extend microvm.overlays.default;
-
-      # We can define a set of VM's for each host
-      vmHostModules = {
-        blahaj = [
-          microvm.nixosModules.host
-          ./nix/hosts/blahaj/forgejo-runner.nix
-          {
-            microvm.vms.forgejo-runner.pkgs = vmPkgs;
-          }
-        ];
-      };
-
-      buildNixOS =
-        hostname:
-        nixpkgs.lib.nixosSystem {
-          modules = [
-            ./nix/hosts/${hostname}/configuration.nix
-            agenix.nixosModules.default
-          ]
-          ++ (vmHostModules.${hostname} or [ ]);
-        };
-
-      # This is for building Home Manager configurations which are used on all of our Nix systems
-      # agenix, catppuccin, and rex are optional modules so are booleans here.
       buildHomeMgr =
-        {
-          system,
-          confPath,
-          withAgenix ? true,
-          withCatppuccin ? true,
-          withRex ? true,
-        }:
+        { system, confPath }:
         home-manager.lib.homeManagerConfiguration {
           pkgs = unstablePkgs system;
           modules = [
             ./nix/hosts/${confPath}
-          ]
-          ++ (nixpkgs.lib.optionals withCatppuccin [
             ./nix/options.nix
             catppuccin.homeModules.catppuccin
-          ])
-          ++ (nixpkgs.lib.optionals withAgenix [
             agenix.homeManagerModules.default
-            { home.packages = [ agenix.packages.${system}.default ]; }
-          ])
-          ++ (nixpkgs.lib.optionals withRex [ rex.homeManagerModules.default ]);
-        };
-
-      # This is for building nix-darwin configurations, which are used to manage macOS systems
-      buildDarwinConf =
-        hostname:
-        nix-darwin.lib.darwinSystem {
-          pkgs = unstablePkgs "aarch64-darwin";
-          modules = [
-            ./nix/hosts/${hostname}/darwin.nix
+            {
+              home.packages = [ agenix.packages.${system}.default ];
+            }
+            rex.homeManagerModules.default
           ];
         };
 
@@ -161,11 +119,28 @@
       );
 
       nixosConfigurations = {
-        blahaj = buildNixOS "blahaj";
+        blahaj = nixpkgs.lib.nixosSystem {
+          modules = [
+            ./nix/hosts/blahaj/configuration.nix
+            agenix.nixosModules.default
+            microvm.nixosModules.host
+            ./nix/hosts/blahaj/forgejo-runner.nix
+            # We again use a different package set for our microvm's that we run on our servers, which
+            # also use nixpkgs-unstable
+            {
+              microvm.vms.forgejo-runner.pkgs = (nixpkgs-unstable.legacyPackages.x86_64-linux).extend microvm.overlays.default;
+            }
+          ];
+        };
       };
 
       darwinConfigurations = {
-        Schooner = buildDarwinConf "Schooner";
+        Schooner = nix-darwin.lib.darwinSystem {
+          pkgs = unstablePkgs "aarch64-darwin";
+          modules = [
+            ./nix/hosts/Schooner/darwin.nix
+          ];
+        };
       };
 
       homeConfigurations = {
@@ -181,6 +156,9 @@
 
       checks = forAllSystems (
         system:
+        let
+          pkgs = unstablePkgs system;
+        in
         nixpkgs.lib.optionalAttrs (system == "x86_64-linux") {
           nixos-blahaj = self.nixosConfigurations.blahaj.config.system.build.toplevel;
           home-rcd-blahaj = self.homeConfigurations."rcd@blahaj".activationPackage;
@@ -188,6 +166,20 @@
         // nixpkgs.lib.optionalAttrs (system == "aarch64-darwin") {
           darwin-Schooner = self.darwinConfigurations.Schooner.config.system.build.toplevel;
           home-rcd-Schooner = self.homeConfigurations."rcd@Schooner".activationPackage;
+        }
+        // {
+          fmt =
+            pkgs.runCommand "fmt-check"
+              {
+                nativeBuildInputs = [
+                  self.formatter.${system}
+                  pkgs.writableTmpDirAsHomeHook
+                ];
+              }
+              ''
+                treefmt --ci ${self}
+                touch $out
+              '';
         }
       );
 
