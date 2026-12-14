@@ -120,17 +120,17 @@ vim.api.nvim_create_autocmd("LspAttach", {
     local fzf = require("fzf-lua")
 
     -- General LSP keymaps
-    map("n", "<leader>cr", vim.lsp.buf.rename, { buffer = args.buf, desc = "[C]ode [R]ename" })
-    map("n", "<leader>ca", vim.lsp.buf.code_action, { buffer = args.buf, desc = "[C]ode [A]ction" })
-    map("n", "<leader>cl", vim.lsp.codelens.run, { buffer = args.buf, desc = "[C]ode [L]ens" })
+    map("n", "<leader>cr", vim.lsp.buf.rename, { buf = args.buf, desc = "[C]ode [R]ename" })
+    map("n", "<leader>ca", vim.lsp.buf.code_action, { buf = args.buf, desc = "[C]ode [A]ction" })
+    map("n", "<leader>cl", vim.lsp.codelens.run, { buf = args.buf, desc = "[C]ode [L]ens" })
     map("n", "<leader>ch", function()
       toggle_hints(client)
-    end, { buffer = args.buf, desc = "[C]ode Toggle Inlay [H]int" })
-    map("n", "gd", fzf.lsp_definitions, { buffer = args.buf, desc = "[G]oto [D]ef" })
-    map("n", "gl", fzf.lsp_declarations, { buffer = args.buf, desc = "[G]oto Dec[l]" })
-    map("n", "gr", fzf.lsp_references, { buffer = args.buf, desc = "[G]oto [R]efs" })
-    map("n", "gi", fzf.lsp_implementations, { buffer = args.buf, desc = "[G]oto [I]mpl" })
-    map("n", "gt", fzf.lsp_typedefs, { buffer = args.buf, desc = "[G]oto [T]ype Def" })
+    end, { buf = args.buf, desc = "[C]ode Toggle Inlay [H]int" })
+    map("n", "gd", fzf.lsp_definitions, { buf = args.buf, desc = "[G]oto [D]ef" })
+    map("n", "gl", fzf.lsp_declarations, { buf = args.buf, desc = "[G]oto Dec[l]" })
+    map("n", "gr", fzf.lsp_references, { buf = args.buf, desc = "[G]oto [R]efs" })
+    map("n", "gi", fzf.lsp_implementations, { buf = args.buf, desc = "[G]oto [I]mpl" })
+    map("n", "gt", fzf.lsp_typedefs, { buf = args.buf, desc = "[G]oto [T]ype Def" })
 
     -- Enable advanced features for LSP servers that support them
     if client:supports_method(vim.lsp.protocol.Methods.textDocument_documentColor) then

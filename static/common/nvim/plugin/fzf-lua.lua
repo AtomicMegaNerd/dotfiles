@@ -1,9 +1,6 @@
 local fzf = require("fzf-lua")
 
 fzf.setup({
-  defaults = {
-    icon_provider = "mini",
-  },
   winopts = {
     backdrop = 60,
   },

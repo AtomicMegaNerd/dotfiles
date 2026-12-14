@@ -5,7 +5,7 @@ deployed to `~/.config/nvim` by Home Manager.
 
 ## Plugin management
 
-Plugins are managed with Neovim's built-in `vim.pack`. They are imported in `lua/pack.lua` and
+Plugins are managed with Neovim's built-in `vim.pack`. They are imported in `lua/amn/pack.lua` and
 configured in the `plugin` directory (one file per plugin).
 
 See the [vim.pack guide](https://echasnovski.com/blog/2026-03-13-a-guide-to-vim-pack.html).
