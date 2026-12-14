@@ -70,7 +70,7 @@ In Nix we bind a **Name** to a **Value**. There are two places where this can ha
 - In a **Let Expression**.
 
 > [!IMPORTANT]
-> Remember Whenever `=` is encountered in nix the Name is on the left and the assigned Value is on > the right. This must be terminated with a semi-colon.
+> Remember Whenever `=` is encountered in nix the Name is on the left and the assigned Value is on the right. This must be terminated with a semi-colon.
 
 ### Primitive Data Types
 
@@ -163,7 +163,7 @@ with a; [ x y z ]
 ```
 
 > [!IMPORTANT]
-> Remember The scope of `width` is limited to the rest of the expression following the `with $VAR ;`
+> Remember The scope of `with` is limited to the rest of the expression following the `with $VAR ;`
 
 ## Links
 
