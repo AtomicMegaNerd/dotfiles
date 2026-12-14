@@ -21,5 +21,6 @@
     ];
   };
 
-  xdg.configFile."nvim".source = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/Code/Configs/dotfiles/static/common/nvim";
+  xdg.configFile."nvim".source =
+    config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/Code/Configs/dotfiles/static/common/nvim";
 }

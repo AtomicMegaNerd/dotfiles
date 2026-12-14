@@ -6,6 +6,10 @@
     # for my server can be more stable but I want all my development tools to be current.
     nixpkgs.url = "https://channels.nixos.org/nixos-26.11/nixexprs.tar.zst";
     nixpkgs-unstable.url = "https://channels.nixos.org/nixpkgs-unstable/nixexprs.tar.zst";
+    pre-commit-hooks = {
+      url = "github:cachix/git-hooks.nix";
+      inputs.nixpkgs.follows = "nixpkgs-unstable";
+    };
     home-manager = {
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
@@ -41,6 +45,7 @@
       self,
       nixpkgs,
       nixpkgs-unstable,
+      pre-commit-hooks,
       home-manager,
       nix-darwin,
       agenix,
@@ -51,9 +56,9 @@
       ...
     }:
     let
-      # x86_64-linux for blahaj and aarch64-darwin for Schooner. aarch64-linux
-      # is for the Docker Sandbox agent on Apple Silicon: `nix develop -c <cmd>`
-      # only works on this flake inside a sandbox when its arch has a devShell.
+      # - x86_64-linux for blahaj
+      # - aarch64-darwin for Schooner
+      # - aarch64-linux for Docker Sandbox running on Schooner
       systems = [
         "x86_64-linux"
         "aarch64-darwin"
@@ -61,8 +66,8 @@
       ];
       forAllSystems = nixpkgs.lib.genAttrs systems;
 
-      # We intentionally allow unfree packages on top of nixpkgs-unstable,
-      # which provides all of our development tooling.
+      # We intentionally allow unfree packages on top of nixpkgs-unstable, which provides all of
+      # our development tooling.
       unstablePkgs =
         system:
         import nixpkgs-unstable {
@@ -86,9 +91,57 @@
           ];
         };
 
+      # Git hooks shared by the devShell and the `pre-commit` flake check.
+      mkPreCommit =
+        system:
+        pre-commit-hooks.lib.${system}.run {
+          src = ./.;
+          excludes = [
+            "secrets/.*"
+            ".*\\.age$"
+            ".*\\.pem$"
+            ".*\\.png$"
+            ".*\\.tmTheme$"
+          ];
+          hooks = {
+            # Language-specific
+            deadnix.enable = true;
+            hadolint.enable = true;
+            markdownlint-cli2.enable = true;
+            nixfmt.enable = true;
+            oxfmt = {
+              enable = true;
+              # The oxfmt hook only targets JS/TS by default, but oxfmt itself
+              # also formats markdown.
+              types_or = nixpkgs.lib.mkForce [
+                "javascript"
+                "jsx"
+                "ts"
+                "tsx"
+                "markdown"
+              ];
+            };
+            statix.enable = true;
+            stylua.enable = true;
+            yamllint.enable = true;
+
+            # Language-agnostic hygiene
+            check-added-large-files.enable = true;
+            check-case-conflicts.enable = true;
+            check-executables-have-shebangs.enable = true;
+            check-merge-conflicts.enable = true;
+            check-symlinks.enable = true;
+            detect-private-keys.enable = true;
+            end-of-file-fixer.enable = true;
+            mixed-line-endings.enable = true;
+            trim-trailing-whitespace.enable = true;
+          };
+        };
+
     in
     {
-      formatter = forAllSystems (system: (unstablePkgs system).nixfmt-tree);
+      # Runs only the hooks marked as formatters (nixfmt, oxfmt, stylua, …).
+      formatter = forAllSystems (system: (mkPreCommit system).formatter);
 
       # nvim plugin build tools (treesitter parsers, blink.cmp native fuzzy)
       devShells = forAllSystems (
@@ -99,28 +152,34 @@
             "cargo"
             "rustc"
           ];
+          preCommit = mkPreCommit system;
         in
         {
           default = pkgs.mkShell {
-            packages = with pkgs; [
-              gcc
-              tree-sitter
-              luajit
+            packages = [
+              pkgs.gcc
+              pkgs.tree-sitter
+              pkgs.luajit
               toolchain
-            ];
+            ]
+            ++ preCommit.enabledPackages;
+            inherit (preCommit) shellHook;
           };
         }
       );
 
       nixosConfigurations = {
+        # m910q i5 6500T Home Server
         blahaj = nixpkgs.lib.nixosSystem {
           modules = [
             ./nix/hosts/blahaj/configuration.nix
             agenix.nixosModules.default
+
+            # Here we run a microVM on blahaj for the forejo CI/CD runner.
             microvm.nixosModules.host
             ./nix/hosts/blahaj/forgejo-runner.nix
-            # We again use a different package set for our microvm's that we run on our servers, which
-            # also use nixpkgs-unstable
+            # We want our runner to use nixpkgs-unstable to ensure we get the latest version of
+            # forgejo-runner from nixpkgs
             {
               microvm.vms.forgejo-runner.pkgs = nixpkgs-unstable.legacyPackages.x86_64-linux.extend microvm.overlays.default;
             }
@@ -129,6 +188,7 @@
       };
 
       darwinConfigurations = {
+        # M4 MacBook Air
         Schooner = nix-darwin.lib.darwinSystem {
           pkgs = unstablePkgs "aarch64-darwin";
           modules = [
@@ -157,6 +217,9 @@
         // nixpkgs.lib.optionalAttrs (system == "aarch64-darwin") {
           darwin-Schooner = self.darwinConfigurations.Schooner.config.system.build.toplevel;
           home-rcd-Schooner = self.homeConfigurations."rcd@Schooner".activationPackage;
+        }
+        // {
+          pre-commit = mkPreCommit system;
         }
       );
     };

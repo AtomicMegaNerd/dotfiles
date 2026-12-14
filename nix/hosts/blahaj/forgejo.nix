@@ -1,4 +1,3 @@
-_:
 let
   forgejoVersion = "17.0.3";
   forgejoUid = 891;

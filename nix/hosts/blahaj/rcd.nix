@@ -1,6 +1,4 @@
-{ ... }:
 {
-
   imports = [
     ../../hm_base.nix
   ];

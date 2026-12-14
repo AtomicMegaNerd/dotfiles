@@ -1,4 +1,3 @@
-_:
 let
   actualBudgetVersion = "26.12.0";
   actualBudgetUid = 890;
