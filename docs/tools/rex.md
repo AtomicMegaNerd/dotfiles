@@ -11,15 +11,6 @@ nh home switch .
 rex config reload
 ```
 
-### WorkMBP (non-Nix)
-
-```sh
-DOTFILES="$HOME/path/to/dotfiles" # replace with the checkout's absolute path
-ln -s "$DOTFILES/static/hosts/workmbp/rex/init.lua" "$HOME/.config/rex/init.lua"
-ln -s "$DOTFILES/static/common/rex/amn_rex_lib.lua" "$HOME/.config/rex/amn_rex_lib.lua"
-rex config reload
-```
-
 ### Exporting the Skill to `~/.agents/skills`
 
 ```sh
@@ -66,13 +57,6 @@ Asks for a remote host, creates a session with specified tabs and ssh agent forw
 | `agent_socket` | string   | Unix socket of the agent to forward. Defaults to `SSH_AUTH_SOCK`. |
 | `tab_names`    | string[] | Names for the shell tabs.                                         |
 | `key`          | string   | Keybinding that triggers the action.                              |
-
-## Example `init.lua` Files
-
-| File                                                                             | Machine  | Agent forwarded                     |
-| -------------------------------------------------------------------------------- | -------- | ----------------------------------- |
-| [`static/hosts/Schooner/rex/init.lua`](../../static/hosts/Schooner/rex/init.lua) | Schooner | 1Password, passed as `agent_socket` |
-| [`static/hosts/workmbp/rex/init.lua`](../../static/hosts/workmbp/rex/init.lua)   | workmbp  | macOS ssh-agent via `SSH_AUTH_SOCK` |
 
 ## iOS App
 
