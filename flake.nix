@@ -141,7 +141,6 @@
 
     in
     {
-      # Runs only the hooks marked as formatters (nixfmt, oxfmt, stylua, …).
       formatter = forAllSystems (system: preCommitBySystem.${system}.formatter);
 
       # nvim plugin build tools (treesitter parsers, blink.cmp native fuzzy)
