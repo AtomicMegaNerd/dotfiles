@@ -1,4 +1,8 @@
 local cmp = require("blink.cmp")
+
+-- NOTE: This will block when the rust binary is being rebuilt, which is fine
+cmp.build():pwait(120000)
+
 cmp.setup({
   keymap = { preset = "enter" },
 
@@ -24,14 +28,4 @@ cmp.setup({
   },
 
   signature = { enabled = true },
-})
-
--- Build the native fuzzy matcher only when blink actually changes, not on startup.
-vim.api.nvim_create_autocmd("PackChanged", {
-  callback = function(ev)
-    local spec, kind = ev.data.spec, ev.data.kind
-    if spec.name == "blink.cmp" and (kind == "install" or kind == "update") then
-      require("blink.cmp").build():pwait(120000)
-    end
-  end,
 })
