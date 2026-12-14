@@ -1,7 +1,7 @@
 {
   description = "AtomicMegaNerd's NixOS Flake";
   inputs = {
-    # Note that we use nixpkgs (stable) for the core NixOS packages but nixpkgs-unstable
+    # NOTE: that we use nixpkgs (stable) for the core NixOS packages but nixpkgs-unstable
     # for everything else (home-manager and nix-darwin). This is intentional. The core OS
     # for my server can be more stable but I want all my development tools to be current.
     nixpkgs.url = "https://channels.nixos.org/nixos-26.11/nixexprs.tar.zst";

@@ -2,6 +2,7 @@ require("nvim-treesitter").setup({})
 
 -- Map Neovim filetypes to parser names where they differ.
 local langs = {
+  comment = "comment",
   bash = "bash",
   sh = "bash",
   go = "go",
