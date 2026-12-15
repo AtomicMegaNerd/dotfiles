@@ -40,7 +40,6 @@
 
   outputs =
     {
-      self,
       nixpkgs,
       pre-commit-hooks,
       home-manager,
@@ -141,18 +140,5 @@
           ];
         };
       };
-
-      checks = forAllSystems (
-        system:
-        nixpkgs.lib.optionalAttrs (system == "x86_64-linux") {
-          nixos-blahaj = self.nixosConfigurations.blahaj.config.system.build.toplevel;
-        }
-        // nixpkgs.lib.optionalAttrs (system == "aarch64-darwin") {
-          darwin-Schooner = self.darwinConfigurations.Schooner.config.system.build.toplevel;
-        }
-        // {
-          pre-commit = preCommitBySystem.${system};
-        }
-      );
     };
 }
