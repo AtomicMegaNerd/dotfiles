@@ -4,12 +4,10 @@
   ...
 }:
 let
-  # Vendored catppuccin frappe palette — parsed at eval time from a plain flake
-  # source file, so no IFD (see catppuccin/nix#392; the starship module is
-  # disabled in catppuccin.nix).
-  catppuccinPalette =
+  starshipThemeFile =
     (builtins.fromTOML (builtins.readFile ../static/common/starship/frappe.toml))
     .palettes.catppuccin_frappe;
+  nf = code: builtins.fromJSON "\"\\u${code}\"";
 in
 {
   programs.starship = {
@@ -19,10 +17,23 @@ in
     settings = {
       format = lib.mkDefault "$all";
       palette = "catppuccin_frappe";
-      palettes.catppuccin_frappe = catppuccinPalette;
+      palettes.catppuccin_frappe = starshipThemeFile;
       command_timeout = 5000;
       git_branch.truncation_length = 30;
-      hostname.ssh_only = false;
+      hostname = {
+        ssh_only = false;
+        format = "[$hostname]($style) in ";
+        style = "bold sapphire";
+      };
+      os = {
+        disabled = false;
+        format = "[$symbol]($style) ";
+        style = "bold lavender";
+        symbols = {
+          Macos = nf "F302";
+          NixOS = nf "F313";
+        };
+      };
       shell.disabled = false;
       battery.display = [
         {
@@ -36,7 +47,10 @@ in
           discharging_symbol = "😬";
         }
       ];
-      username.show_always = true;
+      username = {
+        show_always = true;
+        format = "[$user]($style) on ";
+      };
     };
   };
 }
