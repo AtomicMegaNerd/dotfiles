@@ -48,6 +48,7 @@ local mini_plugins = {
         { mode = { "n", "x" }, keys = "g" },
         { mode = { "n", "x" }, keys = '"' },
         { mode = { "i", "c" }, keys = "<C-r>" },
+        { mode = "n", keys = "q" },
         { mode = { "n", "x" }, keys = "z" },
         { mode = "n", keys = "<C-w>" },
       },
@@ -57,6 +58,10 @@ local mini_plugins = {
         m.gen_clues.square_brackets(),
         m.gen_clues.windows(),
         m.gen_clues.z(),
+        { mode = "n", keys = "gQ", desc = "Restore multicursors" },
+        { mode = "n", keys = "q=", desc = "Toggle multicursor follow mode" },
+        { mode = "n", keys = "zq", desc = "Add multicursors at motion targets" },
+        { mode = "x", keys = "zq", desc = "Add multicursors in selection" },
         -- Leader group descriptions
         { mode = "n", keys = "<Leader>c", desc = "LSP Code" },
         { mode = "n", keys = "<Leader>d", desc = "Directory" },

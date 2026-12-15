@@ -17,6 +17,7 @@ vim.o.colorcolumn = "100"
 -- Scroll offset means the cursor will be x lines away from the top/bottom of the screen
 -- after scrolling
 vim.o.scrolloff = 20
+vim.o.scrolloffpad = 1
 
 -- Disable mouse support
 vim.o.mouse = ""
