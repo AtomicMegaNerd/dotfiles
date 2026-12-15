@@ -12,16 +12,16 @@ This is personal Nix flake for my hardware. I have gradually been improving this
 
 Besides NixOS itself, we use the following in this flake:
 
-- [home-manager](https://github.com/nix-community/home-manager) manages dotfiles for users on a Nix
-  managed system.
+- [home-manager](https://github.com/nix-community/home-manager) manages dotfiles for users,
+  running as a module of NixOS / nix-darwin on all systems.
 - [nix-darwin](https://github.com/nix-darwin/nix-darwin) is Nix for macOS.
 
 ### Systems Managed By This Flake
 
-| Host     | OS    | Platform       | OS Version | HM Version | Notes              |
-| -------- | ----- | -------------- | ---------- | ---------- | ------------------ |
-| blahaj   | NixOS | x86_64-linux   | 26.11      | unstable   | ThinkCentre Server |
-| Schooner | macOS | aarch64-darwin | unstable   | unstable   | MacBook Air        |
+| Host     | OS    | Platform       | OS Version | HM Mode           | Notes              |
+| -------- | ----- | -------------- | ---------- | ----------------- | ------------------ |
+| blahaj   | NixOS | x86_64-linux   | unstable   | NixOS module      | ThinkCentre Server |
+| Schooner | macOS | aarch64-darwin | unstable   | nix-darwin module | MacBook Air        |
 
 ---
 
@@ -71,13 +71,8 @@ sudo nix --extra-experimental-features "nix-command flakes" \
   run nixos-rebuild -- switch --flake .#blahaj
 ```
 
-### Home Manager (all systems)
-
-All systems let you use the same command to bootstrap home-manager with your flake. The example below is for blahaj:
-
-```bash
-nix run home-manager -- switch --flake .#rcd@blahaj
-```
+Home Manager runs as a module of NixOS / nix-darwin, so the bootstrap commands above deploy
+the user configuration as well. There is no separate Home Manager bootstrap or switch.
 
 ---
 
@@ -110,11 +105,7 @@ nh os switch
 nh darwin switch
 ```
 
-#### Home Manager
-
-```fish
-nh home switch
-```
+Home Manager is applied as part of the system rebuild above on all systems.
 
 ---
 
@@ -140,8 +131,8 @@ I use [Docker Sandbox](./docs/tools/sbx.md) also called `sbx` to run all of my L
 
 This is the structure of this repo:
 
-- `flake.nix` - The Nix flake file that defines the NixOS, Nix Darwin, and Home Manager
-  configurations.
+- `flake.nix` - The Nix flake file that defines the NixOS and nix-darwin configurations, with
+  Home Manager integrated into each host.
 - `docs/` - Documentation
 - `nix/` - Nix code for shared and host modules.
 - `sbx/` - Docker Sandbox infrastructure for running LLM Agents.
@@ -159,6 +150,8 @@ Below are some ideas I want to explore for my homelab.
 - [x] Replace `pihole` with `blocky`.
 - [x] NixOS 26.11 upgrade on `blahaj`.
   - [x] Podman 6 migration on `blahaj`.
+- [x] Migrate Home Manager from standalone to a NixOS / nix-darwin module on all systems.
+- [x] Standardize on `nixos-unstable` as the single package source for all systems.
 - [x] Make ssh forwarding work on `Schooner`.
 - [ ] Extract some common variables out like the container registry to use.
 - [ ] Setup second server once it arrives

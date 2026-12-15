@@ -29,8 +29,8 @@ you should load when relevant:
 - `rex` — The `rex` CLI for managing Rex sessions. Load this when opening tabs, arranging panes, or
   controlling connected Rex apps.
 
-This flake uses `nixpkgs` (stable) for NixOS and `nixpkgs-unstable` for Home Manager, nix-darwin,
-and development tooling.
+This flake uses `nixos-unstable` as the single package source for all systems, with Home
+Manager running as a module of NixOS / nix-darwin instead of standalone.
 
 ## Nix Tooling
 

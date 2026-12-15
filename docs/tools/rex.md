@@ -7,7 +7,7 @@ Rex is a terminal multiplexer that is agent aware. It supports a Lua API and we 
 ### Nix
 
 ```sh
-nh home switch .
+nh darwin switch .
 rex config reload
 ```
 

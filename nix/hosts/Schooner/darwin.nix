@@ -2,12 +2,18 @@
 {
   imports = [ ../../nix-common.nix ];
 
+  nixpkgs.hostPlatform = "aarch64-darwin";
+
   networking.hostName = "Schooner";
   system.stateVersion = 7;
   system.primaryUser = "rcd";
-  users.users.rcd.openssh.authorizedKeys.keys = [
-    (builtins.readFile ../../../static/certs/rcd_pub_key)
-  ];
+  users.users.rcd = {
+    home = "/Users/rcd";
+    shell = pkgs.fish;
+    openssh.authorizedKeys.keys = [
+      (builtins.readFile ../../../static/certs/rcd_pub_key)
+    ];
+  };
 
   security.pam.services.sudo_local.touchIdAuth = true;
   security.pki.certificateFiles = [
@@ -16,8 +22,6 @@
 
   nix = {
     settings.trusted-users = [ "@admin" ];
-    # Local aarch64-linux builder VM, used for building OCI images with dockerTools
-    linux-builder.enable = true;
     optimise = {
       automatic = true;
       interval = {

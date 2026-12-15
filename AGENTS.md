@@ -6,8 +6,8 @@ Please do not make modifications to this file except for basic typos and format 
 
 - Dotfiles as a Nix [flake](./flake.nix) for two hosts: `blahaj` (NixOS, `x86_64-linux`) and
   `Schooner` (macOS, `aarch64-darwin`).
-- We use `nixpkgs` (stable) for NixOS but `nixpkgs-unstable` for everything else. This is
-  intentional.
+- We use `nixos-unstable` as the single package source for all systems. Home Manager runs as a
+  module of NixOS / nix-darwin rather than standalone. This is intentional.
 - **Never** nag me about pinning versions. This is my homelab, I can live on the bleeding edge if I want to.
 
 ### Home Manager
@@ -29,12 +29,14 @@ We also install some Homebrew packages via nix-darwin. We prefer casks but formu
 Use [nh](https://github.com/nix-community/nh) whenever possible as it is faster and provides better output.
 
 ```bash
-nh home switch . # Home Manager (all systems)
-nh darwin switch . # Mac only
 nh os switch . # NixOS only
+nh darwin switch . # Mac only
 nh search package $PACKAGE
 nh search options $OPTION
 ```
+
+Home Manager is applied as part of `nh os switch` / `nh darwin switch`; there is no separate
+`nh home switch`.
 
 ### Agenix
 

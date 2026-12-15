@@ -1,11 +1,11 @@
 # Blahaj
 
-This is my primary home server: a ThinkCentre m910q running NixOS 26.11 (`nixpkgs` stable) with Home Manager from `nixpkgs-unstable`. All of the homelab's stateful services run here.
+This is my primary home server: a ThinkCentre m910q running NixOS via `nixos-unstable`, with Home Manager integrated as a NixOS module. All of the homelab's stateful services run here.
 
 | Item     | Value                                    |
 | -------- | ---------------------------------------- |
 | Hardware | ThinkCentre m910q (i5-6500T 8GB RAM)     |
-| OS       | NixOS 26.11                              |
+| OS       | NixOS (`nixos-unstable`)                 |
 | IPv4     | `192.168.1.232` (`enp0s31f6`)            |
 | IPv6     | `2604:3d09:676:2d40:6e4b:90ff:fe4f:bed4` |
 

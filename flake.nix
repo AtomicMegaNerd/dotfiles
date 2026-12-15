@@ -1,26 +1,24 @@
 {
   description = "AtomicMegaNerd's NixOS Flake";
   inputs = {
-    # NOTE: that we use nixpkgs (stable) for the core NixOS packages but nixpkgs-unstable
-    # for everything else (home-manager and nix-darwin). This is intentional. The core OS
-    # for my server can be more stable but I want all my development tools to be current.
-    nixpkgs.url = "https://channels.nixos.org/nixos-26.11/nixexprs.tar.zst";
-    nixpkgs-unstable.url = "https://channels.nixos.org/nixpkgs-unstable/nixexprs.tar.zst";
+    # NOTE: We standardize on nixos-unstable as the single package source for all systems.
+    # It is only a few days behind nixpkgs-unstable but benefits from more Hydra testing.
+    nixpkgs.url = "https://channels.nixos.org/nixos-unstable/nixexprs.tar.zst";
     pre-commit-hooks = {
       url = "github:cachix/git-hooks.nix";
-      inputs.nixpkgs.follows = "nixpkgs-unstable";
+      inputs.nixpkgs.follows = "nixpkgs";
     };
     home-manager = {
       url = "github:nix-community/home-manager";
-      inputs.nixpkgs.follows = "nixpkgs-unstable";
+      inputs.nixpkgs.follows = "nixpkgs";
     };
     nix-darwin = {
       url = "github:nix-darwin/nix-darwin";
-      inputs.nixpkgs.follows = "nixpkgs-unstable";
+      inputs.nixpkgs.follows = "nixpkgs";
     };
     agenix = {
       url = "github:ryantm/agenix";
-      inputs.nixpkgs.follows = "nixpkgs-unstable";
+      inputs.nixpkgs.follows = "nixpkgs";
     };
     microvm = {
       url = "github:microvm-nix/microvm.nix";
@@ -28,15 +26,15 @@
     };
     catppuccin = {
       url = "github:catppuccin/nix";
-      inputs.nixpkgs.follows = "nixpkgs-unstable";
+      inputs.nixpkgs.follows = "nixpkgs";
     };
     fenix = {
       url = "github:nix-community/fenix";
-      inputs.nixpkgs.follows = "nixpkgs-unstable";
+      inputs.nixpkgs.follows = "nixpkgs";
     };
     rex = {
       url = "https://pkgs.superlogical.com/rex/nix/preview.tar.gz";
-      inputs.nixpkgs.follows = "nixpkgs-unstable";
+      inputs.nixpkgs.follows = "nixpkgs";
     };
   };
 
@@ -44,7 +42,6 @@
     {
       self,
       nixpkgs,
-      nixpkgs-unstable,
       pre-commit-hooks,
       home-manager,
       nix-darwin,
@@ -66,31 +63,36 @@
       ];
       forAllSystems = nixpkgs.lib.genAttrs systems;
 
-      # We intentionally allow unfree packages on top of nixpkgs-unstable, which provides all of
-      # our development tooling.
-      unstablePkgs =
-        system:
-        import nixpkgs-unstable {
-          inherit system;
-          config.allowUnfree = true;
-        };
-
-      pkgsBySystem = forAllSystems unstablePkgs;
-
-      buildHomeMgr =
-        { system, confPath }:
-        home-manager.lib.homeManagerConfiguration {
-          pkgs = pkgsBySystem.${system};
-          modules = [
-            ./nix/hosts/${confPath}
-            ./nix/options.nix
-            catppuccin.homeModules.catppuccin
-            agenix.homeManagerModules.default
-            {
-              home.packages = [ agenix.packages.${system}.default ];
-            }
-            rex.homeManagerModules.default
-          ];
+      # Home Manager runs as a module of each host's system manager (NixOS / nix-darwin)
+      # instead of standalone. The shared wrapper imports the right Home Manager module for
+      # the host's system, wires the common user modules in as sharedModules, and each host
+      # points its rcd user config at the wrapper.
+      mkHomeManager =
+        {
+          system,
+          confPath,
+        }:
+        let
+          hmModule =
+            if nixpkgs.lib.hasSuffix "-darwin" system then
+              home-manager.darwinModules.home-manager
+            else
+              home-manager.nixosModules.home-manager;
+        in
+        {
+          imports = [ hmModule ];
+          home-manager = {
+            useGlobalPkgs = true;
+            useUserPackages = true;
+            sharedModules = [
+              ./nix/options.nix
+              catppuccin.homeModules.catppuccin
+              agenix.homeManagerModules.default
+              rex.homeManagerModules.default
+              { home.packages = [ agenix.packages.${system}.default ]; }
+            ];
+            users.rcd.imports = [ ./nix/hosts/${confPath} ];
+          };
         };
 
       mkPreCommit = import ./nix/pre-commit.nix {
@@ -108,7 +110,7 @@
       devShells = forAllSystems (
         system:
         let
-          pkgs = pkgsBySystem.${system};
+          pkgs = nixpkgs.legacyPackages.${system};
           toolchain = fenix.packages.${system}.stable.withComponents [
             "cargo"
             "rustc"
@@ -137,14 +139,15 @@
             ./nix/hosts/blahaj/configuration.nix
             agenix.nixosModules.default
 
-            # Here we run a microVM on blahaj for the forejo CI/CD runner.
+            # Here we run a microVM on blahaj for the forgejo CI/CD runner.
             microvm.nixosModules.host
             ./nix/hosts/blahaj/forgejo-runner.nix
-            # NOTE: We want our runner to use nixpkgs-unstable to ensure we get the latest version
-            # of forgejo-runner from nixpkgs
-            {
-              microvm.vms.forgejo-runner.pkgs = nixpkgs-unstable.legacyPackages.x86_64-linux.extend microvm.overlays.default;
-            }
+
+            # Home Manager configures the rcd user as part of the NixOS system.
+            (mkHomeManager {
+              system = "x86_64-linux";
+              confPath = "blahaj/rcd.nix";
+            })
           ];
         };
       };
@@ -152,21 +155,15 @@
       darwinConfigurations = {
         # M4 MacBook Air
         Schooner = nix-darwin.lib.darwinSystem {
-          pkgs = pkgsBySystem.aarch64-darwin;
           modules = [
             ./nix/hosts/Schooner/darwin.nix
-          ];
-        };
-      };
 
-      homeConfigurations = {
-        "rcd@blahaj" = buildHomeMgr {
-          system = "x86_64-linux";
-          confPath = "blahaj/rcd.nix";
-        };
-        "rcd@Schooner" = buildHomeMgr {
-          system = "aarch64-darwin";
-          confPath = "Schooner/rcd.nix";
+            # Home Manager configures the rcd user as part of the nix-darwin system.
+            (mkHomeManager {
+              system = "aarch64-darwin";
+              confPath = "Schooner/rcd.nix";
+            })
+          ];
         };
       };
 
@@ -174,11 +171,9 @@
         system:
         nixpkgs.lib.optionalAttrs (system == "x86_64-linux") {
           nixos-blahaj = self.nixosConfigurations.blahaj.config.system.build.toplevel;
-          home-rcd-blahaj = self.homeConfigurations."rcd@blahaj".activationPackage;
         }
         // nixpkgs.lib.optionalAttrs (system == "aarch64-darwin") {
           darwin-Schooner = self.darwinConfigurations.Schooner.config.system.build.toplevel;
-          home-rcd-Schooner = self.homeConfigurations."rcd@Schooner".activationPackage;
         }
         // {
           pre-commit = preCommitBySystem.${system};
