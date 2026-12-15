@@ -22,6 +22,7 @@ in
       palettes.catppuccin_frappe = catppuccinPalette;
       command_timeout = 5000;
       git_branch.truncation_length = 30;
+      hostname.ssh_only = false;
       shell.disabled = false;
       battery.display = [
         {
