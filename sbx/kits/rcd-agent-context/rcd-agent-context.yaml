@@ -22,6 +22,9 @@ capabilities:
     optional: false
     config:
       filename: AGENTS.md
+      # This ensures that these directives are merged with the ones provided by the opencode
+      # runtime kit.
+      delivery: inline
       directory: ${{ kit.args.target_dir }}
       content: |
         # Agentic Coding Instructions
