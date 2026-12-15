@@ -61,3 +61,10 @@ vim.api.nvim_create_autocmd({ "BufRead", "BufNewFile" }, {
   group = amn_grp,
   pattern = { "env.list", ".envrc", "*.env" },
 })
+
+vim.api.nvim_create_autocmd("TextYankPost", {
+  callback = function()
+    vim.hl.hl_op({ higroup = "Visual", timeout = 300 })
+  end,
+  group = amn_grp,
+})

@@ -18,7 +18,6 @@ local langs = {
   toml = "toml",
   terraform = "terraform",
   nix = "nix",
-  diff = "diff",
   fish = "fish",
   haskell = "haskell",
   html = "html",
