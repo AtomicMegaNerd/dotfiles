@@ -63,42 +63,17 @@
       ];
       forAllSystems = nixpkgs.lib.genAttrs systems;
 
-      # Home Manager runs as a module of each host's system manager (NixOS / nix-darwin)
-      # instead of standalone. The shared wrapper imports the right Home Manager module for
-      # the host's system, wires the common user modules in as sharedModules, and each host
-      # points its rcd user config at the wrapper.
-      mkHomeManager =
-        {
-          system,
-          confPath,
-        }:
-        let
-          hmModule =
-            if nixpkgs.lib.hasSuffix "-darwin" system then
-              home-manager.darwinModules.home-manager
-            else
-              home-manager.nixosModules.home-manager;
-        in
-        {
-          imports = [ hmModule ];
-          home-manager = {
-            useGlobalPkgs = true;
-            useUserPackages = true;
-            sharedModules = [
-              ./nix/options.nix
-              catppuccin.homeModules.catppuccin
-              agenix.homeManagerModules.default
-              rex.homeManagerModules.default
-              { home.packages = [ agenix.packages.${system}.default ]; }
-            ];
-            users.rcd.imports = [ ./nix/hosts/${confPath} ];
-          };
-        };
-
-      mkPreCommit = import ./nix/pre-commit.nix {
-        inherit (nixpkgs) lib;
-        inherit pre-commit-hooks;
+      helpers = import ./nix/flake-helpers.nix {
+        inherit
+          nixpkgs
+          home-manager
+          catppuccin
+          agenix
+          rex
+          pre-commit-hooks
+          ;
       };
+      inherit (helpers) mkHomeManager mkPreCommit;
 
       preCommitBySystem = forAllSystems mkPreCommit;
 
