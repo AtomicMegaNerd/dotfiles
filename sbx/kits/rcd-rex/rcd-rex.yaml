@@ -13,6 +13,13 @@ version: "1.0.0"
 provides: ["rcd-rex"]
 requires: ["rcd-nix"]
 
+args:
+  target_dir:
+    required: true
+    enum:
+      - /home/agent/.pi/agent
+      - /home/agent/.config/opencode
+
 capabilities:
   - type: com.docker.sandbox/lifecycle@1
     config:
@@ -27,6 +34,22 @@ capabilities:
         - command: [rex, server, run]
           user: agent
           background: true
+
+  - type: com.docker.sandbox/agent-context@2
+    optional: false
+    config:
+      filename: AGENTS.md
+      delivery: inline
+      directory: ${{ kit.args.target_dir }}
+      content: |
+        ## Rex in this sandbox
+
+        - A Rex server is already running in the background. Do not start another one or
+          kill the running one.
+        - `rex` is on PATH only inside Rex terminals. In a plain shell, prepend
+          `$REX_BIN_DIR` to PATH if `rex` is missing.
+        - Use `rex` to open tabs, split panes, run commands, and read terminal output. Load
+          the rex skill for exact commands.
 
   - type: com.docker.sandbox/network-policy@1
     config:

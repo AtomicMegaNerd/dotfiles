@@ -18,6 +18,20 @@ args:
 provides: ["rcd-pi-pin@${{ kit.args.version }}"]
 
 capabilities:
+  - type: com.docker.sandbox/agent-context@2
+    optional: false
+    config:
+      filename: AGENTS.md
+      delivery: inline
+      directory: /home/agent/.pi/agent
+      content: |
+        ## Pi install
+
+        - Pi is installed from npm at `/usr/local/share/npm-global` and pinned by the
+          sandbox configuration.
+        - Do not reinstall, upgrade, or `npm install -g` pi yourself. Change the pin in the
+          sandbox environment instead.
+
   - type: com.docker.sandbox/lifecycle@1
     config:
       install:

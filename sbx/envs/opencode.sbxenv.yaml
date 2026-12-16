@@ -13,8 +13,12 @@ kits:
   - source: ../kits/rcd-agent-context
     args:
       target_dir: /home/agent/.config/opencode
-  - ../kits/rcd-nix
-  - ../kits/rcd-rex
+  - source: ../kits/rcd-nix
+    args:
+      target_dir: /home/agent/.config/opencode
+  - source: ../kits/rcd-rex
+    args:
+      target_dir: /home/agent/.config/opencode
 
 sandboxOptions:
   skills: readonly

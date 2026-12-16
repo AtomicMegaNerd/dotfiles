@@ -12,6 +12,13 @@ kind: mixin
 version: "1.4.1"
 provides: ["rcd-nix"]
 
+args:
+  target_dir:
+    required: true
+    enum:
+      - /home/agent/.pi/agent
+      - /home/agent/.config/opencode
+
 dockerfile: ./rcd-nix.dockerfile
 
 capabilities:
@@ -27,6 +34,29 @@ capabilities:
             - --no-write-lock-file
             - /opt/sbx-nix#docker-sandbox
           user: agent
+
+  - type: com.docker.sandbox/agent-context@2
+    optional: false
+    config:
+      filename: AGENTS.md
+      delivery: inline
+      directory: ${{ kit.args.target_dir }}
+      content: |
+        ## Nix in this sandbox
+
+        - `nix` is installed with flakes enabled, single-user (no daemon). Never install
+          into the system profile or edit `/nix` config; use devShells.
+        - Tool set: see `/opt/sbx-nix/flake.nix` (the `docker-sandbox` profile) for what the
+          kit installs. NOTE: The workload image also ships common CLI tools.
+        - Every mounted project should have its own `flake.nix`. Run tools through its devShell:
+          `nix develop -c <cmd>`.
+        - The first `nix develop` is slow. Start it early (`nix develop -c true`) instead
+          of waiting until you need a tool.
+        - If a tool is missing from a devShell, tell the human; do not install it yourself.
+          If `nix develop` fails, report the error; do not substitute another toolchain.
+        - This sandbox is Linux (`x86_64-linux` / `aarch64-linux`). Darwin builds are
+          impossible; anything targeting macOS stays on the host.
+        - `nh search package <name>` / `nh search options <name>` are handy for lookups.
 
   - type: com.docker.sandbox/network-policy@1
     config:
