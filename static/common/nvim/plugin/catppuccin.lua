@@ -9,6 +9,7 @@ catppuccin.setup({
     mini = true,
     blink_cmp = true,
     fzf = true,
+    render_markdown = true,
   },
   -- Make comments stand out a lot more
   -- The `all` key applies to every flavour; catppuccin deep-merges it under
