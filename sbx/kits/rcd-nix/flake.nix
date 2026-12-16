@@ -1,6 +1,6 @@
 {
   description = "rcd-nix flake for Docker Sandbox for Agents (sbx)";
-  inputs.nixpkgs.url = "https://channels.nixos.org/nixpkgs-unstable/nixexprs.tar.zst";
+  inputs.nixpkgs.url = "https://channels.nixos.org/nixos-unstable/nixexprs.tar.zst";
 
   outputs =
     { nixpkgs, ... }:
