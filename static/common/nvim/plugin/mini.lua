@@ -183,9 +183,11 @@ local mini_plugins = {
   ["mini.trailspace"] = function(m)
     m.setup()
     vim.api.nvim_create_autocmd("BufWritePre", {
-      group = vim.api.nvim_create_augroup("MiniTrailspace", { clear = true }),
+      group = vim.api.nvim_create_augroup("MiniTrailspaceTrim", { clear = true }),
       callback = function()
-        m.trim()
+        if vim.bo.modifiable and vim.bo.buftype == "" then
+          m.trim()
+        end
       end,
     })
   end,
