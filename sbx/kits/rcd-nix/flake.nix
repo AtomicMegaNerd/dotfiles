@@ -29,6 +29,7 @@
               fish
               skills
               nh
+              neovim
               nixfmt
               statix
               deadnix

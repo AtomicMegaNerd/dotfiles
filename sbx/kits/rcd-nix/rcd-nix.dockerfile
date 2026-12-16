@@ -17,13 +17,13 @@ RUN case "$TARGETARCH" in \
  && grep "nix-installer-$triple\$" SHA256SUMS | sha256sum -c - \
  && chmod +x "nix-installer-$triple" \
  && ./"nix-installer-$triple" install linux --init none --no-confirm \
- && chown -R 1000:1000 /nix \
  && test -x /nix/var/nix/profiles/default/bin/nix
 
 FROM scratch
-COPY --from=nix /nix /nix
+COPY --from=nix --chown=1000:1000 /nix /nix
 COPY nix.conf /etc/nix/nix.conf
 COPY flake.nix flake.lock /opt/sbx-nix/
 COPY --chown=1000:1000 static/sandbox.fish /home/agent/.config/fish/conf.d/sandbox.fish
+
 ENV NIX_SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt \
     PATH="/home/agent/.nix-profile/bin:/nix/var/nix/profiles/default/bin"

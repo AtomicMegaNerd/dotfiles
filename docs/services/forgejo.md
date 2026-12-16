@@ -6,7 +6,7 @@ We run Forgejo as a Podman container, [forgejo.nix](../../nix/hosts/blahaj/forge
 
 ## CI/CD Runner
 
-We run the Forgejo Runner as a NixOS microVM. See [forgejo-runner.nix](../../nix/hosts/blahaj/forgejo-runner.nix). This microVM pulls its nix packages from `nixpkgs-unstable` so we always get the latest version of the `forgejo-runner` package.
+We run the Forgejo Runner as a NixOS microVM. See [forgejo-runner.nix](../../nix/hosts/blahaj/forgejo-runner.nix). This microVM pulls its nix packages from `nixos-unstable` so we always get the latest version of the `forgejo-runner` package.
 
 > [!NOTE] Initially we tried to run the forgejo-runner as yet another podman container but that ended up being a nightmare because the runner needs to be able to build containers. The microVM is much better!
 

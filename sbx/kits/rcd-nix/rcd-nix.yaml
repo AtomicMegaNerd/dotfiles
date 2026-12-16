@@ -9,7 +9,7 @@ sourceUrl: https://github.com/NixOS/nix-installer
 
 kind: mixin
 
-version: "1.4.0"
+version: "1.4.1"
 provides: ["rcd-nix"]
 
 dockerfile: ./rcd-nix.dockerfile
@@ -23,7 +23,8 @@ capabilities:
         - command:
             - nix
             - profile
-            - install
+            - add
+            - --no-write-lock-file
             - /opt/sbx-nix#docker-sandbox
           user: agent
 
