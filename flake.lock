@@ -27,11 +27,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797101413,
-        "narHash": "sha256-CoGbZF4Rl45NFd4RwRqWKV6umN0Ua4h/yDI7d9tCxew=",
+        "lastModified": 1797579497,
+        "narHash": "sha256-u7rsfuxURadPpvUvrwLwlcmJAs157VMQC1XgPAESSA0=",
         "owner": "catppuccin",
         "repo": "nix",
-        "rev": "d2b653be78294630715f2a638485fceb24e392a6",
+        "rev": "f487f55be3ef07adbd74b6bb26522a9c16b64b46",
         "type": "github"
       },
       "original": {
@@ -84,11 +84,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797414674,
-        "narHash": "sha256-thQ5ByiHf5zinfMJowaRq2KdJ9BIi/bqYUQ6l2/ZwkY=",
+        "lastModified": 1797631142,
+        "narHash": "sha256-c9rrvbLgGgexQwot/5DPVymKy+qTZk0YuGo+g38OV9I=",
         "owner": "nix-community",
         "repo": "home-manager",
-        "rev": "e101d9a9c6366e12006d2e540d8491b6396fe568",
+        "rev": "6249d08823f93dc35cb6fdfaeab58acce9de216a",
         "type": "github"
       },
       "original": {
@@ -105,11 +105,11 @@
         "spectrum": "spectrum"
       },
       "locked": {
-        "lastModified": 1797352853,
-        "narHash": "sha256-z6iS3gawT+X1deq0xGuvsC/CPSCrfWxQ0pFCUDlQHuU=",
+        "lastModified": 1797609489,
+        "narHash": "sha256-H2MTAnCg0ecyRrriZ/UvtreedaiS6qh+MiV72o62284=",
         "owner": "microvm-nix",
         "repo": "microvm.nix",
-        "rev": "c6b40aba8af7524390a4010e403786e6215ac9e6",
+        "rev": "030f2256cafaefee7b3545829b563a4ac86244dc",
         "type": "github"
       },
       "original": {
@@ -179,10 +179,10 @@
         ]
       },
       "locked": {
-        "lastModified": 1796935506,
-        "narHash": "sha256-M6RANj+VTNUV5P/5BIFDahdx171w+xE950YdiRdEGyg=",
+        "lastModified": 1797627953,
+        "narHash": "sha256-/86O/h8IqboZ6yY7YAqnEbWsnFx9L4wj4vID86+ePfE=",
         "type": "tarball",
-        "url": "https://pkgs.superlogical.com/rex/nix/preview/1.0.2-preview.3.tar.gz"
+        "url": "https://pkgs.superlogical.com/rex/nix/preview/1.1.0-preview.1.tar.gz"
       },
       "original": {
         "type": "tarball",

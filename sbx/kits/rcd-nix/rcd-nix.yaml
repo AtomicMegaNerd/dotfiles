@@ -9,7 +9,7 @@ sourceUrl: https://github.com/NixOS/nix-installer
 
 kind: mixin
 
-version: "1.4.1"
+version: "1.4.2"
 provides: ["rcd-nix"]
 
 args:
@@ -101,6 +101,13 @@ capabilities:
           - yamllint.readthedocs.io
           - oxc.rs
           - doc.rust-lang.org
+          # macOS reference
+          - developer.apple.com
+          - "*.developer.apple.com"
+          - ss64.com
+          - "*.ss64.com"
+          - support.apple.com
+          - "*.support.apple.com"
       runtime:
         allow:
           # Nix
@@ -145,3 +152,10 @@ capabilities:
           # Skills
           - skills.sh
           - www.skills.sh
+          # macOS reference
+          - developer.apple.com
+          - "*.developer.apple.com"
+          - ss64.com
+          - "*.ss64.com"
+          - support.apple.com
+          - "*.support.apple.com"
