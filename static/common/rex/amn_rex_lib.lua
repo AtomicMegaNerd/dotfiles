@@ -143,18 +143,6 @@ H.get_cwd = function(ctx)
   return cwd
 end
 
---- One flat scan of session.list_blocks, which covers every pane, floating or split.
----@param label string
----@return table|nil block
-H.find_labeled_block = function(label)
-  local listed = assert(rex.session.list_blocks({}))
-  for _, block in ipairs(listed.blocks or {}) do
-    if block.label == label then
-      return block
-    end
-  end
-end
-
 ---@class TuiCfg
 ---@field kind string
 ---@field description string Palette text; "%s" is replaced with the app name.
@@ -203,11 +191,9 @@ H.bind_tui_app = function(cfg, app, key)
 
     ---@param ctx table
     run = function(ctx)
-      local block = H.find_labeled_block(label)
+      local block = rex.block(label)
       if block ~= nil then
-        return assert(
-          rex.call("block.close", { session_id = ctx.session_id, block_id = block.block_id })
-        )
+        return assert(block:close({}))
       end
 
       local cwd = H.get_cwd(ctx)
