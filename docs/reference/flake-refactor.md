@@ -1,14 +1,14 @@
 # The Great December 2026 Flake Refactor
 
-Your job is to help me, who is not a Nix expert, understand the best way to prepare this flake for a second home server (`blavingad`) while decoupling services from `blahaj`. This represents a refactoring of my flake.
+This document outlines the high level approaches I want to evaluate in refactoring my flake to make it more flexible for operating my home lab. I am adding a second server `blavingad` to my lab so this is a good time to see what's possible.
 
 > [!IMPORTANT]
-> Because this is my home lab and my hobby coding time, my priorities are (in order):
+> Note to LLM 🤖: Your job is to help me, who is not yet a Nix expert, understand the best way to structure my flake going forward in a way that is flexible, well-engineered, simple, and easy to operate. Because this is my home lab and my hobby coding time, my priorities are (in order):
 >
-> 1. Having fun
-> 2. Learning
-> 3. Understanding what I am building
-> 4. Correctness
+> 1. Having fun 😊
+> 2. Learning 📚
+> 3. Understanding what I am building 🧠
+> 4. Correctness ✅
 
 ## Requirements
 
@@ -16,15 +16,14 @@ Your job is to help me, who is not a Nix expert, understand the best way to prep
 > Only the human is allowed to modify this section except for typos.
 
 - I need to understand the implementation we build - no exceptions. See [nix-basics.md](./nix-basics.md) for my current level of understanding.
-- You present options that are known good patterns in Nix and can point to examples or references proving such
-- I select options and do the thinking
-- All services need to be abstracted from their hosts so they can be activated on any server in the flake
-- Annotated code examples are a must
-- Short concise responses are really important. Conversational back and forth is strongly preferred to long walls of text.
-- We are in research mode. Until I say so never suggest we start implementing.
-- Adapt all examples you pull to my flake so I have context okay! Include `blavingad` where relevant even if not implemented yet.
+- I make all decisions, you help me to reason by exploring best practices from thought leaders in the Nix community.
+- All services should be abstracted from their hosts so they can be activated on any server in the flake unless the complexity cost is very high.
+- Annotated code examples are a must because I am aiming for understanding as a higher priority than just vibing out an implementation.
+- Short concise responses are really important. Conversational back and forth is strongly preferred to long walls of text. I will reject long walls of text with "TLDR".
+- We are in research mode. **Until I say so never suggest we start implementing**.
+- Adapt all examples you pull to my flake so I have context okay! Include `blavingad` where relevant even if not implemented yet. **Adapating to my flake doesn't mean breaking the pattern**. It just means using hostnames and service names that I am familiar with.
 
-## Module primer
+## Nix Module Primer
 
 ### What a Nix module is
 
@@ -54,7 +53,7 @@ Your job is to help me, who is not a Nix expert, understand the best way to prep
 ### Flake wiring
 
 - NixOS: `nixosConfigurations = lib.nixosSystem { modules = [...]; specialArgs = {...}; }`
-- nix-darwin: `darwinConfigurations = lib.darwinSystem { modules = [...]; }`
+- nix-darwin: `darwinConfigurations = nix-darwin.lib.darwinSystem { modules = [...]; }`
 - Home Manager runs as a module of NixOS/nix-darwin (our setup) or standalone (`home-manager switch`)
   - see [home-manager.md](./home-manager.md)
 - Reusable modules can be exposed as flake outputs: `nixosModules.<name>`
@@ -79,7 +78,7 @@ Your job is to help me, who is not a Nix expert, understand the best way to prep
 > 5. The goal here is to think at a high level.
 > 6. The annotated Nix code does not need to be complete, focus on teaching how each pattern works not on getting into nitty gritty details right now.
 
-The following are a list of Nix Patterns that the LLM is finding for me to consider:
+The following is a list of Nix Patterns that the LLM is finding for me to consider:
 
 ---
 
@@ -97,7 +96,7 @@ Mic92 splits modules into shared and host-only. Adapted to our flake:
 
 ```text
 nix
-├── nixosModules/            # shared base + shared modules
+├── nixosModules/            # default module + shared modules
 │   ├── default.nix          #   default module, imported by every host
 │   ├── blocky.nix           #   default-module service: runs on BOTH hosts
 │   ├── beszel.nix           #   opt-in shared module: hosts import it when wanted
@@ -262,7 +261,7 @@ options.networking.blahaj.ipv4.address = lib.mkOption {
 
 ### Dendritic Pattern
 
-- [Dendritic pattern](https://github.com/mightyiam/dendritic) - everything is a flake-parts module, auto-imported with [vic/import-tree](https://github.com/vic/import-tree) (no literal path imports), so files move freely; not implemented in this flake, planned for the future; real example: [mightyiam/infra](https://github.com/mightyiam/infra)
+- [Dendritic pattern](https://github.com/mightyiam/dendritic) - everything is a flake-parts module, auto-imported with [vic/import-tree](https://github.com/vic/import-tree) (no literal path imports), so files move freely; not implemented in this flake, planned for the future
 
 #### Examples
 
