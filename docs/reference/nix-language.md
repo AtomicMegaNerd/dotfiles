@@ -68,7 +68,7 @@ This outputs:
 
 ### `nix repl`
 
-Nix is still lazy by default when using `nix repl`. To force strict evaulation prepend `:p` to the input expression.
+Nix is still lazy by default when using `nix repl`. To force strict evaluation prepend `:p` to the input expression.
 
 #### Example
 
@@ -156,7 +156,9 @@ special = rec {
 };
 ```
 
-### Functions
+---
+
+## Functions
 
 This function returns an Attribute Set:
 
