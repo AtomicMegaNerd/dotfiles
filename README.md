@@ -178,6 +178,12 @@ Below are some ideas I want to explore for my homelab.
 - [Secrets](./docs/infra/secrets.md) Managing secrets with `agenix` and `op`.
 - [Home Manager](./docs/reference/home-manager.md) Stuff I learned about `home-manager` that is worth remembering.
 - [Docker Sandbox](./docs/tools/sbx.md) I run all my LLM Agents in Docker Sandbox.
-- [Nix Basics](./docs/reference/nix-basics.md) I am writing down notes as I gradually learn more about how the Nix language works.
 - [AGENTS.md](./AGENTS.md) Information for the bots.
 - [LICENSE](./LICENSE) MIT license.
+
+### Nix Learning Docs
+
+The following documents track my Nix learning journey:
+
+- [Nix Language](./docs/reference/nix-language.md)
+- [Nix Modules](./docs/reference/nix-modules.md)

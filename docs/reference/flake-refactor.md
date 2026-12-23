@@ -10,61 +10,42 @@ This document outlines the high level approaches I want to evaluate in refactori
 > 3. Understanding what I am building 🧠
 > 4. Correctness ✅
 
-## Requirements
+## Human Requirements 🧠
+
+The human needs to understand the following Nix concepts before proceeding. The human is tracking his work in [nix-language.md](./nix-language.md) and [nix-modules.md](./nix-modules.md).
+
+- [Nix language concepts](https://nix.dev/tutorials/nix-language/)
+  - String interpolation (`"${...}"`)
+  - `import` and paths
+  - Attrset merge operator `//`
+  - Function features: default arguments (`?`), `@` binding, currying
+  - Higher-order builtins: `map`, `filter`, `mapAttrs`, `concatMapAttrs`, `lib.optional`, `genAttrs`
+- [Module system](https://nix.dev/tutorials/module-system/)
+  - [A basic module](https://nix.dev/tutorials/module-system/a-basic-module/) (declare/define/evaluate)
+  - [Deep dive](https://nix.dev/tutorials/module-system/deep-dive/) (merging, types, `mkIf`/`mkDefault`, module dependencies)
+  - Then read real modules: `nix/options.nix` + `nix/catppuccin.nix`
+- [Flakes](https://nix.dev/concepts/flakes)
+- For `dendritic` pattern:
+  - The [`deferredModule` type](https://nixos.org/manual/nixos/stable/#sec-option-types-submodule)
+  - [flake.parts](https://flake.parts/) docs
+
+### Additional Useful References
+
+- [Nix best practices](https://nix.dev/guides/best-practices/)
+- [Nix glossary](https://nix.dev/reference/glossary)
+
+## LLM Requirements 🤖
 
 > [!IMPORTANT]
 > Only the human is allowed to modify this section except for typos.
 
-- I need to understand the implementation we build - no exceptions. See [nix-basics.md](./nix-basics.md) for my current level of understanding.
+- I need to understand the implementation we build - no exceptions. See [nix-language.md](./nix-language.md) for my current level of understanding.
 - I make all decisions, you help me to reason by exploring best practices from thought leaders in the Nix community.
 - All services should be abstracted from their hosts so they can be activated on any server in the flake unless the complexity cost is very high.
 - Annotated code examples are a must because I am aiming for understanding as a higher priority than just vibing out an implementation.
 - Short concise responses are really important. Conversational back and forth is strongly preferred to long walls of text. I will reject long walls of text with "TLDR".
 - We are in research mode. **Until I say so never suggest we start implementing**.
-- Adapt all examples you pull to my flake so I have context okay! Include `blavingad` where relevant even if not implemented yet. **Adapating to my flake doesn't mean breaking the pattern**. It just means using hostnames and service names that I am familiar with.
-
-## Nix Module Primer
-
-### What a Nix module is
-
-- A module is a function that takes an attribute set and returns an attribute set
-- It may declare options, telling which attributes are allowed in the final outcome
-- It may define values, for options declared by itself or other modules
-- When evaluated by the module system, it produces an attribute set based on the declarations and definitions
-  - The Nix module system evaluates modules with [lib.evalModules](https://github.com/NixOS/nixpkgs/blob/master/lib/modules.nix)
-- A module's parts in code
-  - `imports` (other modules)
-  - `options` (declarations)
-  - `config` (definitions)
-- A NixOS system is a set of modules evaluated together; `configuration.nix` is one of them
-  - NixOS, [Home Manager](https://nix-community.github.io/home-manager/), and [nix-darwin](https://nix-darwin.github.io/nix-darwin/manual/) are separate tools built on this module system
-
-### How modules communicate
-
-- A module declares options (`mkOption` with a type, `mkEnableOption`)
-- Every module can define values for the same option
-  - Definitions merge according to the option's type
-  - Precedence ladder: `mkDefault` < plain value < `mkForce`; `mkIf` gates definitions on a condition
-  - This merging is the whole trick - unrelated modules each contribute to one shared attrset (e.g. nixpkgs modules all feed `systemd.services`)
-- Modules receive arguments from the module system
-  - Standard: `config`, `pkgs`, `lib`
-  - Extra: passed per-host via `specialArgs` (e.g. `self`), or injected into all modules via `_module.args`
-
-### Flake wiring
-
-- NixOS: `nixosConfigurations = lib.nixosSystem { modules = [...]; specialArgs = {...}; }`
-- nix-darwin: `darwinConfigurations = nix-darwin.lib.darwinSystem { modules = [...]; }`
-- Home Manager runs as a module of NixOS/nix-darwin (our setup) or standalone (`home-manager switch`)
-  - see [home-manager.md](./home-manager.md)
-- Reusable modules can be exposed as flake outputs: `nixosModules.<name>`
-  - the mechanism behind Mic92's `nixosModules/default.nix` being importable as `self.nixosModules.default`
-
-### Where to look things up
-
-- [nix.dev: Module system tutorial](https://nix.dev/tutorials/module-system/) - [a basic module](https://nix.dev/tutorials/module-system/a-basic-module/), [deep dive](https://nix.dev/tutorials/module-system/deep-dive)
-- [NixOS manual: Writing NixOS modules](https://nixos.org/manual/nixos/unstable/#sec-writing-modules)
-- [NixOS Wiki: NixOS modules](https://wiki.nixos.org/wiki/NixOS_modules)
-- [Home Manager manual: writing modules](https://nix-community.github.io/home-manager/writing-modules.html)
+- Adapt all examples you pull to my flake so I have context okay! Include `blavingad` where relevant even if not implemented yet. **Adapting to my flake doesn't mean breaking the pattern**. It just means using hostnames and service names that I am familiar with.
 
 ## Patterns
 
