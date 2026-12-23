@@ -156,21 +156,6 @@ special = rec {
 };
 ```
 
----
-
-## Functions
-
-This function returns an Attribute Set:
-
-```nix
-{ fname, lname, age }:
-{
-  firstname = fname;
-  lastname = lname;
-  inherit age;
-}
-```
-
 ### Let Expressions
 
 This is where we are allowed to define new values.
@@ -203,6 +188,21 @@ with a; [ x y z ]
 
 > [!IMPORTANT]
 > Remember The scope of `with` is limited to the rest of the expression following the `with $VAR ;`
+
+---
+
+## Functions
+
+This function returns an Attribute Set:
+
+```nix
+{ fname, lname, age }:
+{
+  firstname = fname;
+  lastname = lname;
+  inherit age;
+}
+```
 
 ---
 
