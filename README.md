@@ -185,5 +185,6 @@ Below are some ideas I want to explore for my homelab.
 
 The following documents track my Nix learning journey:
 
-- [Nix Language](./docs/reference/nix-language.md)
-- [Nix Modules](./docs/reference/nix-modules.md)
+- [Nix Language](./docs/learning/nix-language.md)
+- [Nix Modules](./docs/learning/nix-modules.md)
+- [Nix Flakes](./docs/learning/nix-flakes.md)

@@ -12,7 +12,7 @@ This document outlines the high level approaches I want to evaluate in refactori
 
 ## Human Requirements 🧠
 
-The human needs to understand the following Nix concepts before proceeding. The human is tracking his work in [nix-language.md](./nix-language.md) and [nix-modules.md](./nix-modules.md).
+The human needs to understand the following Nix concepts before proceeding. The human is tracking his work in [nix-language.md](../learning/nix-language.md) and [nix-modules.md](../learning/nix-modules.md).
 
 - [Nix language concepts](https://nix.dev/tutorials/nix-language/)
   - String interpolation (`"${...}"`)
@@ -39,7 +39,8 @@ The human needs to understand the following Nix concepts before proceeding. The 
 > [!IMPORTANT]
 > Only the human is allowed to modify this section except for typos.
 
-- I need to understand the implementation we build - no exceptions. See [nix-language.md](./nix-language.md) for my current level of understanding.
+- I need to understand the implementation we build - no exceptions.
+- See [nix-language.md](../learning/nix-language.md), [nix-modules.md](../learning/nix-modules.md), and [nix-flakes.md](../learning/nix-flakes.md) for my current level of understanding.
 - I make all decisions, you help me to reason by exploring best practices from thought leaders in the Nix community.
 - All services should be abstracted from their hosts so they can be activated on any server in the flake unless the complexity cost is very high.
 - Annotated code examples are a must because I am aiming for understanding as a higher priority than just vibing out an implementation.
