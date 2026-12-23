@@ -100,7 +100,20 @@
               toolchain
             ]
             ++ preCommit.enabledPackages;
-            inherit (preCommit) shellHook;
+            # This bit of shenanigans disables installing the pre-commit hooks in Docker sandboxes
+            # as we use direct mode for mounting our projects. The host and sandbox would conflict
+            # over the nix path to the pre-commit bits in the devShell. Docker sandboxes all set
+            # a `SANDBOX_NAME` environment variable so we can filter based on that.
+            shellHook =
+              let
+                preCommitCfg = preCommit.config;
+              in
+              ''
+                export PATH=${preCommitCfg.package}/bin:$PATH
+                if [ -z "''${SANDBOX_NAME:-}" ]; then
+                  ${preCommitCfg.installationScript}
+                fi
+              '';
           };
         }
       );
