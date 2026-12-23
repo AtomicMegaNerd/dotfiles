@@ -18,3 +18,4 @@ common/nvim/lazy-lock.json
 .pre-commit-config.yaml
 **/zed/conversations
 result
+docs/scratch/

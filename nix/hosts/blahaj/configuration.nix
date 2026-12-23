@@ -1,4 +1,8 @@
-{ pkgs, ... }:
+{
+  config,
+  pkgs,
+  ...
+}:
 let
   rcd_pub_key = builtins.readFile ../../../static/certs/rcd_pub_key;
   inherit (import ./blahaj-network.nix) microVmNet podmanNetwork;
@@ -106,6 +110,8 @@ in
   time.timeZone = "America/Edmonton";
   i18n.defaultLocale = "en_CA.UTF-8";
 
+  age.secrets.rcd-password.file = ../../../secrets/rcd-password.age;
+
   users.users.rcd = {
     isNormalUser = true;
     description = "Chris Dunphy";
@@ -116,7 +122,11 @@ in
     shell = pkgs.fish;
     openssh.authorizedKeys.keys = [ rcd_pub_key ];
     linger = true;
+    hashedPasswordFile = config.age.secrets.rcd-password.path;
   };
+
+  # Root is locked; access is rcd + sudo only.
+  users.users.root.hashedPassword = "!";
 
   programs = {
     fish.enable = true;
@@ -152,10 +162,6 @@ in
         {
           path = "/etc/ssh/ssh_host_ed25519_key";
           type = "ed25519";
-        }
-        {
-          path = "/etc/ssh/ssh_host_mldsa44_ed25519_key";
-          type = "mldsa44-ed25519";
         }
       ];
       settings = {

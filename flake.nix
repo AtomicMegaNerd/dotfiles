@@ -20,6 +20,10 @@
       url = "github:ryantm/agenix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    disko = {
+      url = "github:nix-community/disko";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     microvm = {
       url = "github:microvm-nix/microvm.nix";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -45,6 +49,7 @@
       home-manager,
       nix-darwin,
       agenix,
+      disko,
       microvm,
       catppuccin,
       fenix,
@@ -119,6 +124,22 @@
       );
 
       nixosConfigurations = {
+        # m910q i5 8500T Home Server
+        blavingad = nixpkgs.lib.nixosSystem {
+          system = "x86_64-linux";
+          modules = [
+            ./nix/hosts/blavingad/configuration.nix
+            agenix.nixosModules.default
+            disko.nixosModules.default
+
+            # Home Manager configures the rcd user as part of the NixOS system.
+            (mkHomeManager {
+              system = "x86_64-linux";
+              confPath = "blavingad/rcd.nix";
+            })
+          ];
+        };
+
         # m910q i5 6500T Home Server
         blahaj = nixpkgs.lib.nixosSystem {
           system = "x86_64-linux";
