@@ -1,9 +1,9 @@
 # Nix Basics
 
-This is a text file I am working on as I learn nix.
-
 > [!IMPORTANT]
-> Note for LLM's LLM's are not allowed to modify this file.
+> Note for LLM's 🤖: LLM's are not allowed to modify this file except for spelling mistakes/typos.
+
+This document is where I write down my notes on the Nix Language.
 
 ## Nix Fundamentals
 
