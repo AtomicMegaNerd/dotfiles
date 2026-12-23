@@ -75,7 +75,18 @@ In Nix we bind a **Name** to a **Value**. There are two places where this can ha
 ### Primitive Data Types
 
 - string
-- number
+- integer
+- float
+- bool
+- null
+
+```nix
+string = "hello";
+integer = 1;
+float = 3.141;
+bool = true;
+null = null;
+```
 
 ### Lists
 
