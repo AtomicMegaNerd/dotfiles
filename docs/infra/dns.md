@@ -12,15 +12,16 @@ DNS records and blocklists are configured declaratively in [blocky.nix](../../ni
 
 ### Internal DNS records
 
-| Host                                  | IPv4            | IPv6                                     | Purpose          |
-| ------------------------------------- | --------------- | ---------------------------------------- | ---------------- |
-| `blahaj` / `blahaj.megaparsec.ca`     | `192.168.1.232` | `2604:3d09:676:2d40:6e4b:90ff:fe4f:bed4` | NixOS server     |
-| `schooner` / `schooner.megaparsec.ca` | `192.168.1.238` | `2604:3d09:676:2d40:85b:b73e:966d:2c53`  | macOS            |
-| `gateway` / `gateway.megaparsec.ca`   | `192.168.1.1`   | `2604:3d09:676:2d40::1`                  | UCG router       |
-| `budget` / `budget.megaparsec.ca`     | `192.168.1.232` | `2604:3d09:676:2d40:6e4b:90ff:fe4f:bed4` | Actual Budget    |
-| `freshrss` / `freshrss.megaparsec.ca` | `192.168.1.232` | `2604:3d09:676:2d40:6e4b:90ff:fe4f:bed4` | FreshRSS service |
-| `git` / `git.megaparsec.ca`           | `192.168.1.232` | `2604:3d09:676:2d40:6e4b:90ff:fe4f:bed4` | Git service      |
-| `monitor` / `monitor.megaparsec.ca`   | `192.168.1.232` | `2604:3d09:676:2d40:6e4b:90ff:fe4f:bed4` | Beszel Hub       |
+| Host                                    | IPv4            | IPv6                                     | Purpose          |
+| --------------------------------------- | --------------- | ---------------------------------------- | ---------------- |
+| `blahaj` / `blahaj.megaparsec.ca`       | `192.168.1.232` | `2604:3d09:676:2d40:6e4b:90ff:fe4f:bed4` | NixOS server     |
+| `blavingad` / `blavingad.megaparsec.ca` | `192.168.1.35`  | `2604:3d09:676:2d40:9afa:9bff:fe12:a80e` | NixOS server     |
+| `schooner` / `schooner.megaparsec.ca`   | `192.168.1.238` | `2604:3d09:676:2d40:85b:b73e:966d:2c53`  | macOS            |
+| `gateway` / `gateway.megaparsec.ca`     | `192.168.1.1`   | `2604:3d09:676:2d40::1`                  | UCG router       |
+| `budget` / `budget.megaparsec.ca`       | `192.168.1.232` | `2604:3d09:676:2d40:6e4b:90ff:fe4f:bed4` | Actual Budget    |
+| `freshrss` / `freshrss.megaparsec.ca`   | `192.168.1.232` | `2604:3d09:676:2d40:6e4b:90ff:fe4f:bed4` | FreshRSS service |
+| `git` / `git.megaparsec.ca`             | `192.168.1.232` | `2604:3d09:676:2d40:6e4b:90ff:fe4f:bed4` | Git service      |
+| `monitor` / `monitor.megaparsec.ca`     | `192.168.1.232` | `2604:3d09:676:2d40:6e4b:90ff:fe4f:bed4` | Beszel Hub       |
 
 ### Testing DNS
 

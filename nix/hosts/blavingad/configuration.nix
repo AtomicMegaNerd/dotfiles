@@ -35,6 +35,7 @@ in
     shell = pkgs.fish;
     openssh.authorizedKeys.keys = [ rcd_pub_key ];
     hashedPasswordFile = config.age.secrets.rcd-password.path;
+    linger = true;
   };
 
   # Root is locked; access is rcd + sudo only.

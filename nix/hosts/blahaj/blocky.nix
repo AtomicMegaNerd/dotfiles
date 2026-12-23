@@ -11,6 +11,7 @@ let
 
   hosts = {
     inherit blahaj;
+    blavingad = "192.168.1.35,2604:3d09:676:2d40:9afa:9bff:fe12:a80e";
     schooner = "192.168.1.238,2604:3d09:676:2d40:85b:b73e:966d:2c53";
     gateway = "192.168.1.1,2604:3d09:676:2d40::1";
     freshrss = blahaj;
