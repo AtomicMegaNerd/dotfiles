@@ -5,6 +5,8 @@
 
 This document is where I write down my notes on the Nix Language.
 
+---
+
 ## Nix Fundamentals
 
 - **Nix** is a program that uses a dynamic lazy functional programming language (also called Nix) to produce software packages along with their configurations.
@@ -17,7 +19,11 @@ This document is where I write down my notes on the Nix Language.
   - Home Manager manages user profiles
   - Nix Darwin allows macOS machines to be managed with Nix.
 
+---
+
 ## Executing Basic Nix Code
+
+### `nix-instantiate`
 
 Nix is a programming language so you can do the following:
 
@@ -47,7 +53,7 @@ This outputs:
 { a = <CODE>; }
 ```
 
-You can add `--strict` to force strict evaluation.
+You can add `--strict` to force strict evaluation. (strict here means not lazy, evaluate everything):
 
 ```fish
 echo "{ a.b.c = 1; }" > file.nix
@@ -59,6 +65,26 @@ This outputs:
 ```nix
 { a = { b = { c = 1; }; }; }
 ```
+
+### `nix repl`
+
+Nix is still lazy by default when using `nix repl`. To force strict evaulation prepend `:p` to the input expression.
+
+#### Example
+
+```text
+nix-repl> { a.b.c = 1; }
+{ a = { ... }; }
+```
+
+```text
+nix-repl> :p { a.b.c = 1; }
+{ a = { b = { c = 1; }; }; }
+```
+
+Type `:q` to exit nix repl.
+
+---
 
 ## Names and Values
 
@@ -175,6 +201,8 @@ with a; [ x y z ]
 
 > [!IMPORTANT]
 > Remember The scope of `with` is limited to the rest of the expression following the `with $VAR ;`
+
+---
 
 ## Links
 
