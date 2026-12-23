@@ -7,6 +7,13 @@
   "session": {
     "sidebar": "hide"
   },
+  "keybinds": {
+    "session.first": "alt+home",
+    "session.last": "alt+end",
+    "session.messages_last_user": "shift+alt+end",
+    "input.buffer.home": ["home", "kphome"],
+    "input.buffer.end": ["end", "kpend"]
+  },
   "tabs": {
     "mode": "off"
   },
