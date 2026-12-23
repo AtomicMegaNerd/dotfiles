@@ -165,7 +165,7 @@ Below are some ideas I want to explore for my homelab.
 - [ ] Open up some services?
   - [ ] 2FA/Oauth/both?
   - [ ] Blog?
-- [ ] Look at migrating to the [dendritic pattern](./docs/reference/dendritic.md).
+- [ ] Look at migrating to the [dendritic pattern](./docs/reference/flake-refactor.md).
 - [ ] Look at setting up postgresql
 - [ ] Look at migrating to kubernetes (k3s?) or just using Pods in podman
 
