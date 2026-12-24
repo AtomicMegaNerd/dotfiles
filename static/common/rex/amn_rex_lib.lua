@@ -233,7 +233,7 @@ end
 ---@return string path
 H.expand_home = function(path)
   if path:sub(1, 1) == "~" then
-    return (os.getenv("HOME") or "") .. path:sub(2)
+    return assert(os.getenv("HOME"), "HOME is not set") .. path:sub(2)
   end
   return path
 end
