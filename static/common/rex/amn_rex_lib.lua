@@ -147,15 +147,14 @@ end
 --- The invoking terminal's cwd, preferring the foreground process (nvim, say) over the shell.
 ---@param ctx table
 ---@return string cwd
+--- The invoking terminal's foreground process's cwd (nvim, say) — the shell's is often stale.
+---@param ctx table
+---@return string cwd
 H.get_cwd = function(ctx)
   local process =
     assert(rex.block.call("com.superlogical.terminal", "process", { block_id = ctx.block_id }))
-  local cwd = (process.foreground and process.foreground.cwd)
-    or (process.child and process.child.cwd)
-  if not cwd then
-    error("Couldn't determine the focused terminal's working directory", 0)
-  end
-  return cwd
+  local cwd = process.foreground and process.foreground.cwd
+  return assert(cwd, "Couldn't determine the focused terminal's working directory")
 end
 
 ---@class TuiCfg
