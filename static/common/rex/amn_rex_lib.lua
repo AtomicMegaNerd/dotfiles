@@ -102,14 +102,21 @@ end
 
 --- This builder function returns a shell block with the specified app executed
 ---@param app string
+---@param args? string[] Extra command-line arguments, e.g. { "--headless" }.
 ---@return RexBlock
-function M.shell_block(app)
+function M.shell_block(app, args)
+  local id = app
+  if args then
+    id = app .. " " .. table.concat(args, " ")
+  end
   return {
-    id = app,
+    id = id,
     flavor = "com.superlogical.terminal.shell",
     description = ("Open the app %s in the working directory."):format(app),
     options = function(ctx)
-      return { command = { app }, cwd = H.get_cwd(ctx) }
+      -- command is an argv array; `unpack` spreads the args list into it,
+      -- so { "nvim", unpack({ "--headless" }) } is { "nvim", "--headless" }.
+      return { command = { app, unpack(args or {}) }, cwd = H.get_cwd(ctx) }
     end,
   }
 end

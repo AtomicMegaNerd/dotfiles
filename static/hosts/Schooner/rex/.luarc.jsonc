@@ -1,5 +1,6 @@
 {
   "$schema": "https://raw.githubusercontent.com/LuaLS/vscode-lua/master/setting/schema.json",
+  "runtime.version": "LuaJIT",
   "workspace.library": ["../../../common/rex"],
   "diagnostics": {
     "globals": ["rex"],

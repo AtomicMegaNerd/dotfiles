@@ -19,7 +19,7 @@ vim.api.nvim_create_autocmd({ "BufEnter", "BufWritePost", "InsertLeave" }, {
 
 -- TextChanged fires on every change in normal mode, so debounce it instead of
 -- spawning a linter process on each keystroke.
-local debounce = vim.uv.new_timer()
+local debounce = assert(vim.uv.new_timer())
 debounce:unref()
 vim.api.nvim_create_autocmd("TextChanged", {
   group = linting,
