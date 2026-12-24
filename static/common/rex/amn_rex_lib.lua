@@ -150,12 +150,8 @@ end
 H.get_cwd = function(ctx)
   local process =
     assert(rex.block.call("com.superlogical.terminal", "process", { block_id = ctx.block_id }))
-  local cwd = (process.foreground and process.foreground.cwd)
-    or (process.child and process.child.cwd)
-  if not cwd then
-    error("Couldn't determine the focused terminal's working directory", 0)
-  end
-  return cwd
+  local where = process.foreground or process.child
+  return assert(where and where.cwd, "Couldn't determine the focused terminal's working directory")
 end
 
 ---@class TuiCfg
