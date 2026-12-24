@@ -44,7 +44,7 @@ The certificate is listed in `security.pki.certificateFiles` in [darwin.nix](../
 
 ### On NixOS
 
-The certificate is listed in `security.pki.certificateFiles` in [configuration.nix](../../nix/hosts/blahaj/configuration.nix).
+The certificate is listed in `security.pki.certificateFiles` in [home-server.nix](../../nix/home-server.nix).
 
 ### Generate certs
 

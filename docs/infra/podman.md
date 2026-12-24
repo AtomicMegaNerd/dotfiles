@@ -122,7 +122,7 @@ sudo podman inspect caddy
 
 Podman's Aardvark DNS service resolves container names and aliases. It forwards other DNS queries to the host's resolvers.
 
-Blocky publishes port 53, so Aardvark listens on port 5353 instead (`aardvarkPort` in [configuration.nix](../../nix/hosts/blahaj/configuration.nix), set with `network.dns_bind_port`). The NixOS podman module opens TCP and UDP 53 on all `podman`-prefixed interfaces; the host firewall additionally opens the Aardvark port, TCP and UDP, on `podman0`.
+Internal DNS uses port 53, so Aardvark listens on 5353 instead (`dns_bind_port` in [podman.nix](../../nix/podman.nix)). The NixOS podman module opens TCP and UDP 53 on all `podman`-prefixed interfaces; the host firewall additionally opens the Aardvark port, TCP and UDP, on `podman0`.
 
 ```text
 DNS query for "freshrss" ──> Aardvark ──> FreshRSS container address
