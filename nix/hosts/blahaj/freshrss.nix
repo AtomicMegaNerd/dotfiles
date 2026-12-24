@@ -1,5 +1,5 @@
 let
-  freshRssVersion = "1.31.0";
+  freshRssVersion = "1.31.1";
 in
 {
   virtualisation.oci-containers.containers.freshrss = {
