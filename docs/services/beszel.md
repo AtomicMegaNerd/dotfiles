@@ -2,12 +2,18 @@
 
 [Beszel](https://beszel.dev) is a lightweight monitoring service. We are running Beszel as a podman container.
 
-## Blahaj configuration
+## Beszel Hub
 
-See [beszel.nix](../../nix/hosts/blahaj/beszel.nix).
+The Hub is the core service which lives on `blahaj` at [beszel.nix](../../nix/hosts/blahaj/beszel.nix).
 
-- `blahaj` has its own agent running as a container.
-- The [Forgejo Runner MicroVM](../../nix/hosts/blahaj/forgejo-runner.nix) also runs its own agent.
+## Agent module
+
+Agents are installed on all hosts except for macOS machines. For each NixOS host we use a container for the agent (see [beszel-agent.nix](../../nix/beszel-agent.nix)).
+
+| Host        | Secret file                  |
+| ----------- | ---------------------------- |
+| `blahaj`    | `blahaj-beszel-agent.age`    |
+| `blavingad` | `blavingad-beszel-agent.age` |
 
 ## Initial setup
 
@@ -15,19 +21,14 @@ Activate the Hub configuration in [beszel.nix](../../nix/hosts/blahaj/beszel.nix
 
 ## Adding an Agent
 
-In the Beszel GUI add the agent for the correct host (see below for Docker vs Binary). Copy the `KEY` and `TOKEN`.
-
-> [!IMPORTANT]
-> For agents on the same host as the Beszel Hub set **Host / IP** set to `/beszel_socket/beszel.sock`.
-
-Add `beszel-agent.age` to `secrets` according to the procedure in [secrets.md](../infra/secrets.md) with the KEY and TOKEN:
+Add the agent for the host in the Beszel GUI. Store its `KEY` and `TOKEN` in `secrets/<host>-beszel-agent.age` according to the procedure in [secrets.md](../infra/secrets.md):
 
 ```text
 KEY=<key-from-hub>
 TOKEN=<token-from-hub>
 ```
 
-Finally add the Agent to [beszel.nix](../../nix/hosts/blahaj/beszel.nix). Its version must match the Hub's.
+Finally, declare `age.secrets.beszel-agent.file` in the host's config and import [beszel-agent.nix](../../nix/beszel-agent.nix). The agent's version must match the Hub's.
 
 ## Links
 

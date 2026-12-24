@@ -25,14 +25,13 @@ in
     blavingad
   ];
 
-  "beszel-agent.age".publicKeys = [
+  "blahaj-beszel-agent.age".publicKeys = [
     user
     blahaj
     blavingad
   ];
-  "forgejo-runner-token.age".publicKeys = [
+  "blavingad-beszel-agent.age".publicKeys = [
     user
-    blahaj
     blavingad
   ];
   "runner-beszel-agent.age".publicKeys = [

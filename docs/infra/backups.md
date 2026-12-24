@@ -4,12 +4,11 @@
 
 | Service       | Backed up               |
 | ------------- | ----------------------- |
-| Forgejo       | `/var/lib/forgejo`      |
 | Actual Budget | `/var/lib/actualbudget` |
 | Beszel        | `/var/lib/beszel`       |
 | FreshRSS      | `/etc/freshrss`         |
 
-Caddy, Starfeed, cloudflare-ddns and the runner VM keep no state. Their config is in Nix and their secrets are in agenix.
+Caddy, Starfeed and cloudflare-ddns keep no state. Their config is in Nix and their secrets are in agenix.
 
 ## How it works
 

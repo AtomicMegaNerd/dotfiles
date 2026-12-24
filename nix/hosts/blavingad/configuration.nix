@@ -11,6 +11,10 @@ in
     ./hardware-configuration.nix
     ./disk.nix
     ../../nix-common.nix
+
+    # The following are services that we deploy on this host
+    ../../blocky.nix
+    ../../beszel-agent.nix
   ];
 
   boot = {
@@ -21,12 +25,24 @@ in
     };
   };
 
-  networking.hostName = "blavingad";
+  networking = {
+    hostName = "blavingad";
+    # Hardcoded DNS because DHCP from our gateway points at the hosts running
+    # Blocky. Following it would make Blocky query itself.
+    nameservers = [
+      "9.9.9.9"
+      "149.112.112.112"
+      "2620:fe::fe"
+      "2620:fe::9"
+    ];
+  };
 
   time.timeZone = "America/Edmonton";
   i18n.defaultLocale = "en_CA.UTF-8";
 
   age.secrets.rcd-password.file = ../../../secrets/rcd-password.age;
+  # TODO: point at blavingad-beszel-agent.age once it exists
+  age.secrets.beszel-agent.file = ../../../secrets/blavingad-beszel-agent.age;
 
   users.users.rcd = {
     isNormalUser = true;
@@ -89,6 +105,25 @@ in
 
   # Nix Config
   nix.package = pkgs.nixVersions.stable;
+
+  virtualisation = {
+    containers.enable = true;
+    # Blocky publishes port 53, so Aardvark DNS listens on another port
+    containers.containersConf.settings.network.dns_bind_port = 5353;
+    podman = {
+      enable = true;
+      dockerCompat = true;
+      dockerSocket.enable = true;
+      defaultNetwork.settings.dns_enabled = true;
+    };
+    oci-containers.backend = "podman";
+  };
+
+  # Containers must reach Aardvark DNS on the host
+  networking.firewall.interfaces.podman0 = {
+    allowedUDPPorts = [ 5353 ];
+    allowedTCPPorts = [ 5353 ];
+  };
 
   system.stateVersion = "26.11";
 }

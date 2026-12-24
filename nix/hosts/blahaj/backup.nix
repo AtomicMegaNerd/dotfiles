@@ -4,7 +4,6 @@ let
   # backup but it depends on freshrss, so it has to come down.
   services = builtins.concatStringsSep " " (
     map (name: "podman-${name}.service") [
-      "forgejo"
       "freshrss"
       "starfeed"
       "actualbudget"
@@ -23,7 +22,6 @@ in
     initialize = true;
 
     paths = [
-      "/var/lib/forgejo"
       "/var/lib/actualbudget"
       "/var/lib/beszel"
       "/etc/freshrss"

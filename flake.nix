@@ -24,10 +24,6 @@
       url = "github:nix-community/disko";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    microvm = {
-      url = "github:microvm-nix/microvm.nix";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
     catppuccin = {
       url = "github:catppuccin/nix";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -50,7 +46,6 @@
       nix-darwin,
       agenix,
       disko,
-      microvm,
       catppuccin,
       fenix,
       rex,
@@ -144,10 +139,6 @@
           modules = [
             ./nix/hosts/blahaj/configuration.nix
             agenix.nixosModules.default
-
-            # Here we run a microVM on blahaj for the forgejo CI/CD runner.
-            microvm.nixosModules.host
-            ./nix/hosts/blahaj/forgejo-runner.nix
 
             # Home Manager configures the rcd user as part of the NixOS system.
             (mkHomeManager {

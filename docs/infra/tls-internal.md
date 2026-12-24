@@ -44,7 +44,7 @@ The certificate is listed in `security.pki.certificateFiles` in [darwin.nix](../
 
 ### On NixOS
 
-The certificate is listed in `security.pki.certificateFiles` in [configuration.nix](../../nix/hosts/blahaj/configuration.nix). Apply it with `nh os switch`. The Forgejo runner VM trusts it too, in [forgejo-runner.nix](../../nix/hosts/blahaj/forgejo-runner.nix).
+The certificate is listed in `security.pki.certificateFiles` in [configuration.nix](../../nix/hosts/blahaj/configuration.nix).
 
 ### Generate certs
 

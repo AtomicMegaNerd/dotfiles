@@ -5,7 +5,7 @@
 }:
 let
   rcd_pub_key = builtins.readFile ../../../static/certs/rcd_pub_key;
-  inherit (import ./blahaj-network.nix) microVmNet podmanNetwork;
+  inherit (import ./blahaj-network.nix) podmanNetwork;
 
   wan = "enp0s31f6";
 
@@ -19,20 +19,19 @@ in
     ../../nix-common.nix
 
     # The following are services that we deploy on this host
-    ./blocky.nix
+    ../../blocky.nix
     ./freshrss.nix
     ./actualbudget.nix
     ./beszel.nix
+    ../../beszel-agent.nix
     ./starfeed.nix
     ./cloudflare-ddns.nix
     ./caddy.nix
-    ./forgejo.nix
     ./backup.nix
   ];
 
   boot = {
     kernelPackages = pkgs.linuxPackages_latest;
-    kernelModules = [ "vhost_net" ];
     loader = {
       systemd-boot = {
         enable = true;
@@ -45,12 +44,6 @@ in
   networking = {
     hostName = "blahaj";
     useDHCP = false;
-    nat = {
-      enable = true;
-      enableIPv6 = true;
-      externalInterface = wan;
-      internalInterfaces = [ microVmNet.bridge ];
-    };
     # Containers must reach Aardvark DNS on the host
     firewall.interfaces.podman0 = {
       allowedUDPPorts = [ aardvarkPort ];
@@ -68,42 +61,15 @@ in
 
   systemd.network = {
     enable = true;
-    networks = {
-      "10-wan" = {
-        matchConfig.Name = wan;
-        networkConfig = {
-          DHCP = "ipv4";
-          IPv6AcceptRA = true;
-        };
-        dhcpV4Config.UseDNS = false;
-        ipv6AcceptRAConfig.UseDNS = false;
-        linkConfig.RequiredForOnline = "routable";
+    networks."10-wan" = {
+      matchConfig.Name = wan;
+      networkConfig = {
+        DHCP = "ipv4";
+        IPv6AcceptRA = true;
       };
-
-      "20-${microVmNet.bridge}" = {
-        matchConfig.Name = microVmNet.bridge;
-        address = [
-          microVmNet.v4.hostCidr
-          microVmNet.v6.hostCidr
-        ];
-        networkConfig = {
-          ConfigureWithoutCarrier = true;
-          IPv4Forwarding = true;
-          IPv6Forwarding = true;
-        };
-        # The bridge has no carrier until a VM attaches
-        linkConfig.RequiredForOnline = "no";
-      };
-
-      "21-microvm-taps" = {
-        matchConfig.Name = "${microVmNet.tapPrefix}*";
-        networkConfig.Bridge = microVmNet.bridge;
-      };
-    };
-
-    netdevs."20-${microVmNet.bridge}".netdevConfig = {
-      Kind = "bridge";
-      Name = microVmNet.bridge;
+      dhcpV4Config.UseDNS = false;
+      ipv6AcceptRAConfig.UseDNS = false;
+      linkConfig.RequiredForOnline = "routable";
     };
   };
 

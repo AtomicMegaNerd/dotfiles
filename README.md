@@ -168,7 +168,7 @@ Below are some ideas I want to explore for my homelab.
 - [ ] Look at migrating to the [dendritic pattern](./docs/reference/flake-refactor.md).
 - [ ] Look at setting up postgresql
 - [ ] Look at migrating to kubernetes (k3s?) or just using Pods in podman
-- [ ] Migrate [starfeed](https://github.com/AtomicMegaNerd/starfeed) to my [Forgejo](./docs/services/forgejo.md) instance with CI/CD while using GitHub as a mirror.
+- [ ] Migrate [starfeed](https://github.com/AtomicMegaNerd/starfeed) off GitHub, with CI/CD
 
 ## More Information
 

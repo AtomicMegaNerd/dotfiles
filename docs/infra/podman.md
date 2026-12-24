@@ -63,7 +63,7 @@ All containers share Podman's default network, which is dual stack. The settings
 | Gateways | `10.88.0.1`, `fd00::1`      |
 | DNS      | Aardvark, on port 5353      |
 
-Container addresses are dynamic. Containers reach each other by container name, such as `freshrss` or `forgejo`, and never by address.
+Container addresses are dynamic. Containers reach each other by container name, such as `freshrss`, and never by address.
 
 ### Port mappings
 
@@ -74,7 +74,6 @@ Container addresses are dynamic. Containers reach each other by container name, 
 | beszel-hub   | `127.0.0.1:8090:8090/tcp` (localhost only) |
 | actualbudget | None                                       |
 | caddy        | `443:443/tcp`                              |
-| forgejo      | `2222:2222/tcp`                            |
 | starfeed     | None                                       |
 
 ## Container Networking Concepts
@@ -93,7 +92,6 @@ sudo podman port caddy             # host-to-container port mappings
 - `enp0s31f6` — physical ethernet. `192.168.1.232`, `2604:3d09:676:2d40:6e4b:90ff:fe4f:bed4/64`.
 - `podman0` — this is a virtual network interface. It is the host-side Podman bridge. It has gateway addresses `10.88.0.1` and `fd00::1`.
 - The `veth*` interfaces — virtual links between `podman0` and container network namespaces. They connect the containers to the bridge.
-- `vm-bridge` — the bridge for microVMs, with `10.77.0.1` and `fd77::1`. It is separate from the Podman bridge. See [forgejo.nix](../../nix/hosts/blahaj/forgejo.nix).
 - `lo` — localhost `127.0.0.1` or `::1`
 
 ### Podman Host Side Network
@@ -136,7 +134,7 @@ Podman 6 isolates separate Podman networks by default; containers on the same ne
 Every container is resolvable by its container name, so Caddy uses `reverse_proxy freshrss:80` and Starfeed uses `http://freshrss:80`. Check it with:
 
 ```bash
-sudo podman exec caddy nslookup forgejo
+sudo podman exec caddy nslookup freshrss
 ```
 
 ## Service dependencies

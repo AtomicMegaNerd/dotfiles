@@ -109,12 +109,6 @@ The Beszel Hub runs on blahaj. We have agents on blahaj and on its vm's. Caddy s
 - [Beszel](./docs/services/beszel.md) - Hub, Agent, and alert setup
 - [Services](./docs/services/services.md) - Caddy routes
 
-### Forgejo
-
-Forgejo runs as a rootless Podman image at `git.megaparsec.ca`. Its Actions runner runs in a microVM (nixos-unstable guest) on a NAT bridge, `vm-bridge`, separate from the Podman network. The host's network values are defined in the `let` block of `configuration.nix` and passed into the runner module.
-
-- [Forgejo](./docs/services/forgejo.md) - Server, runner VM, and networking
-
 ## More Information
 
 - [README.md](./README.md)

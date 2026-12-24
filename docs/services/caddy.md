@@ -7,7 +7,6 @@
 | `freshrss.megaparsec.ca` | `freshrss:80`                                                |
 | `monitor.megaparsec.ca`  | `beszel-hub:8090` (Beszel Hub; WebSocket read timeout: 360s) |
 | `budget.megaparsec.ca`   | `actualbudget:5006`                                          |
-| `git.megaparsec.ca`      | `forgejo:3000`                                               |
 
 ## Configuration
 

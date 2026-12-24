@@ -2,9 +2,9 @@
 
 [Blocky](https://0xerr0r.github.io/blocky/) is a pi-hole alternative that is lightweight and is implemented in Go.
 
-## Example NixOS Configuration
+## NixOS Configuration
 
-The NixOS module is in [blocky.nix](../../nix/hosts/blahaj/blocky.nix).
+Each host imports the shared module in [blocky.nix](../../nix/blocky.nix).
 
 ## Links
 

@@ -28,7 +28,6 @@ let
       }
     ''}
     ${site "budget" "reverse_proxy actualbudget:5006"}
-    ${site "git" "reverse_proxy forgejo:3000"}
   '';
 in
 {
