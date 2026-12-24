@@ -37,6 +37,7 @@
               python3
               oxfmt
               markdownlint-cli2
+              lua-language-server
               yamllint
               hadolint
               tombi
