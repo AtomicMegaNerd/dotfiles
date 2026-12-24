@@ -53,7 +53,6 @@ in
   i18n.defaultLocale = "en_CA.UTF-8";
 
   age.secrets.rcd-password.file = ../../../secrets/rcd-password.age;
-  # TODO: point at blavingad-beszel-agent.age once it exists
   age.secrets.beszel-agent.file = ../../../secrets/blavingad-beszel-agent.age;
 
   users.users.rcd = {
