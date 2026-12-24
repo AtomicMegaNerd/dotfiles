@@ -7,41 +7,17 @@ local amn = require("amn_rex_lib")
 local onepassword_agent = os.getenv("HOME")
   .. "/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock"
 
-amn.toggle_floating_tui_app({
-  app = "lazygit",
-  key = "alt+g",
-})
+amn.bind_key_to_open_block(amn.splits.floating, amn.shell_block("lazygit"), "alt+g")
 
-amn.toggle_right_split_tui_app({
-  app = "lazygit",
-  key = "shift+alt+g",
-})
+amn.bind_key_to_open_block(amn.splits.right, amn.shell_block("lazygit"), "shift+alt+g")
 
-amn.toggle_floating_tui_app({
-  app = "btop",
-  key = "alt+b",
-})
+amn.bind_key_to_open_block(amn.splits.floating, amn.shell_block("btop"), "alt+b")
 
-amn.toggle_floating_tui_app({
-  app = "fish",
-  key = "alt+shift+f",
-})
+amn.bind_key_to_open_block(amn.splits.floating, amn.file_browser_block(), "alt+f")
 
-amn.new_rex_workspace({
-  session_tabs = {
-    { name = "Neovim", cmd = "nvim" },
-    { name = "Fish" },
-    { name = "OpenCode", cmd = "opencode" },
-  },
-  key = "alt+n",
-})
+amn.bind_key_to_open_block(amn.splits.right, amn.file_browser_block(), "alt+shift+f")
 
-amn.new_remote_workspace({
+amn.new_remote_session({
   agent_socket = onepassword_agent,
-  paths = { "/home/rcd", "/home/rcd/Code/Configs/dotfiles" },
-  session_tabs = {
-    { name = "Neovim", cmd = "nvim" },
-    { name = "Fish" },
-  },
-  key = "alt+shift+n",
+  key = "alt+n",
 })

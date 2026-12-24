@@ -1,9 +1,10 @@
 -- AtomicMegaNerd's Rex Library.
-local M = {}
 
--- Helpers, declared up front so the exported functions can be written
--- first and the file reads top-down as its public face.
+-- Module definition ==========================================================
+local M = {}
 local H = {}
+
+-- Types ----------------------------------------------------------------------
 
 --- The context an action's run receives. A field Rex doesn't know is absent.
 ---@class RexCtx
@@ -13,107 +14,150 @@ local H = {}
 ---@field origin? string What triggered it: "key", "palette", an event name, ...
 ---@field server? string Label of the server that owns the action's session.
 
----@class ToggleTuiAppOpts
----@field app string
+--- Rex supports different kinds of blocks (shell, fs.browser, etc.) which will
+--- all have different options, flavor, etc. This type represents these different blocks
+--- in our library
+---@class RexBlock
+---@field id string Each block needs its own unique ID regardless of kind
+---@field description string A user friendly description
+---@field flavor string The layout flavor to create.
+---@field options fun(ctx: RexCtx): table<string, any> The builder function that will return the
+--- options for this type
+
+--- What kind of split is this, floating, rsplit, etc?
+---@class RexSplitKind
+---@field name string The label prefix: "floating" or "rsplit".
+---@field open fun(ctx: RexCtx, layout: table)
+
+-- This represents the options we pass into a new remote Rex Session running on a different host
+---@class NewRemoteSessionOpts
+---@field agent_socket? string Agent socket to forward; SSH_AUTH_SOCK when unset.
 ---@field key string
 
---- The floating flavor of the toggle: an overlay pane above the session.
----@param opts ToggleTuiAppOpts
-function M.toggle_floating_tui_app(opts)
-  H.bind_tui_app(H.FLOATING_CFG, opts.app, opts.key)
-end
+-- Splits and toggles ---------------------------------------------------------
 
---- The split flavor: a new pane to the right of the invoking one.
----@param opts ToggleTuiAppOpts
-function M.toggle_right_split_tui_app(opts)
-  H.bind_tui_app(H.RSPLIT_CFG, opts.app, opts.key)
-end
+---@type table<string, RexSplitKind>
+M.splits = {
+  --- This instance represents a floating pane over the active window.
+  floating = {
+    name = "floating",
+    open = function(_, layout)
+      return rex.session.new_layer({
+        bounds = { x = 0.1, y = 0.1, w = 0.8, h = 0.8 },
+        layout = layout,
+        focus = true,
+      })
+    end,
+  },
 
----@class SessionTab
----@field name string
----@field cmd? string Typed into the shell once it starts, not run as its program.
+  --- This instance represents a split to the right of the active pane.
+  right = {
+    name = "rsplit",
+    open = function(ctx, layout)
+      return rex.session.new_split({
+        anchor_id = ctx.block_id,
+        direction = "horizontal",
+        side = "after",
+        layout = layout,
+        focus = true,
+      })
+    end,
+  },
+}
 
----@class NewWorkspaceOpts
----@field session_tabs SessionTab[]
----@field key string
-
---- Prompts for a directory (starting at ~) and opens one shell tab per spec there.
----@param opts NewWorkspaceOpts
-function M.new_rex_workspace(opts)
-  local action_name = "new_rex_workspace"
+--- Bind a key to open a Rex block using the specified kind of split. Opening
+--- the block again when it already exists closes it.
+---@param split RexSplitKind
+---@param block RexBlock
+---@param key string
+function M.bind_key_to_open_block(split, block, key)
+  local label = split.name .. "_" .. block.id
+  local action_name = "toggle_" .. label
 
   rex.action({
     name = action_name,
-    title = "New Rex Workspace",
-    description = "Ask for a directory and create a Rex workspace there, with a shell tab per name.",
-    run = function()
-      local path = rex.ui.input({
-        title = "New workspace at",
-        value = "~",
-        confirm = "Create Workspace",
+    title = block.id,
+    description = block.description,
+
+    ---@param ctx RexCtx
+    run = function(ctx)
+      local existing_block = rex.block(label)
+      if existing_block ~= nil then
+        return assert(existing_block:close({}))
+      end
+
+      local layout = rex.layout.block({
+        flavor = block.flavor,
+        label = label,
+        options = block.options(ctx),
       })
-      if path == nil then
-        return
-      end
-      if path == "" then
-        path = "~"
-      end
-
-      local cwd = H.expand_home(path)
-
-      return assert(rex.call("session.create", {
-        label = cwd,
-        idempotency_key = (action_name .. ":" .. cwd):sub(1, 128),
-        initial_windows = H.build_shell_windows(opts.session_tabs, cwd),
-      }))
+      return assert(split.open(ctx, layout))
     end,
   })
 
-  H.bind_if_available(opts.key, action_name)
+  H.bind_if_available(key, action_name)
 end
 
----@class NewRemoteWorkspaceOpts
----@field agent_socket? string Agent socket to forward; SSH_AUTH_SOCK when unset.
----@field paths string[] Absolute, on the remote host.
----@field session_tabs SessionTab[]
----@field key string
+-- Block constructors ---------------------------------------------------------
 
---- Picks a host, then one of opts.paths, and lends this Mac's SSH agent to the new session.
----@param opts NewRemoteWorkspaceOpts
-function M.new_remote_workspace(opts)
-  local action_name = "new_remote_workspace"
+--- This builder function returns a shell block with the specified app executed
+---@param app string
+---@return RexBlock
+function M.shell_block(app)
+  return {
+    id = app,
+    flavor = "com.superlogical.terminal.shell",
+    description = ("Open the app %s in the working directory."):format(app),
+    options = function(ctx)
+      return { command = { app }, cwd = H.get_cwd(ctx) }
+    end,
+  }
+end
+
+--- This builder function returns a file browser block open at the specified path (defaults to the
+--- working directory).
+---@param path? string
+---@return RexBlock
+function M.file_browser_block(path)
+  return {
+    id = "files",
+    flavor = "com.superlogical.fs.browser",
+    description = ("Open the file browser at path %s."):format(path or "the working directory"),
+    options = function(ctx)
+      return { working_dir = path or H.get_cwd(ctx) }
+    end,
+  }
+end
+
+-- Remote sessions ------------------------------------------------------------
+
+--- Pick a host, create a bare session on it, and lend this Mac's SSH agent to the new session.
+---@param opts NewRemoteSessionOpts
+function M.new_remote_session(opts)
+  local action_name = "new_remote_session"
 
   rex.action({
     name = action_name,
-    title = "New Remote Workspace…",
-    description = "Create a workspace at a directory you pick on a remote host and forward the Mac's SSH agent.",
+    title = "New Remote Rex Session",
+    description = "Create a remote Rex session with SSH forwarding enabled",
     run = function()
       local agent_socket = opts.agent_socket or os.getenv("SSH_AUTH_SOCK")
       if not agent_socket then
-        error("No SSH agent socket to forward; set agent_socket or the server's SSH_AUTH_SOCK", 0)
+        error("No SSH agent socket to forward", 0)
       end
 
       local host = rex.ui.pick({
-        title = "New remote workspace on",
+        title = "Server",
         items = rex.servers(),
       })
       if not host then
         return
       end
 
-      local path = rex.ui.pick({
-        title = "New remote workspace at",
-        items = opts.paths,
-      })
-      if not path then
-        return
-      end
-
-      local remote = rex.server(host)
-
-      local created = assert(remote.call("session.create", {
-        idempotency_key = (action_name .. ":" .. host .. ":" .. path):sub(1, 128),
-        initial_windows = H.build_shell_windows(opts.session_tabs, path),
+      local created = assert(rex.server(host).call("session.create", {
+        initial_windows = {
+          { layout = rex.layout.block({ flavor = "com.superlogical.terminal.shell" }) },
+        },
       }))
 
       -- The server process's PATH is not the login shell's, so `rex`
@@ -150,7 +194,7 @@ function M.new_remote_workspace(opts)
   H.bind_if_available(opts.key, action_name)
 end
 
--- Helpers
+-- Utilities ------------------------------------------------------------------
 
 --- The invoking terminal's foreground process's cwd (nvim, say) — the shell's is often stale.
 ---@param ctx RexCtx
@@ -162,116 +206,7 @@ H.get_cwd = function(ctx)
   return assert(cwd, "Couldn't determine the focused terminal's working directory")
 end
 
----@class TuiCfg
----@field kind string
----@field description string Palette text; "%s" is replaced with the app name.
----@field open fun(ctx: RexCtx, layout: table)
-
----@type TuiCfg
-H.FLOATING_CFG = {
-  kind = "floating",
-  description = "Toggle %s at the working directory in a floating pane.",
-  open = function(_, layout)
-    return rex.session.new_layer({
-      bounds = { x = 0.1, y = 0.1, w = 0.8, h = 0.8 },
-      layout = layout,
-      focus = true,
-    })
-  end,
-}
-
----@type TuiCfg
-H.RSPLIT_CFG = {
-  kind = "rsplit",
-  description = "Toggle %s at the working directory to the right of this pane.",
-  open = function(ctx, layout)
-    return rex.session.new_split({
-      anchor_id = ctx.block_id,
-      direction = "horizontal",
-      side = "after",
-      layout = layout,
-      focus = true,
-    })
-  end,
-}
-
---- The label is the toggle state: absent means open, present means close.
----@param cfg TuiCfg
----@param app string
----@param key string
-H.bind_tui_app = function(cfg, app, key)
-  local label = cfg.kind .. "_" .. app
-  local action_name = "toggle_" .. label
-
-  rex.action({
-    name = action_name,
-    title = app,
-    description = cfg.description:format(app),
-
-    ---@param ctx RexCtx
-    run = function(ctx)
-      local block = rex.block(label)
-      if block ~= nil then
-        return assert(block:close({}))
-      end
-
-      local cwd = H.get_cwd(ctx)
-
-      local layout = rex.layout.block({
-        flavor = "com.superlogical.terminal.shell",
-        label = label,
-        options = {
-          command = { app },
-          cwd = cwd,
-        },
-      })
-
-      return assert(cfg.open(ctx, layout))
-    end,
-  })
-
-  H.bind_if_available(key, action_name)
-end
-
---- Expand a leading ~ against HOME rather than hope the server does it.
----@param path string
----@return string path
-H.expand_home = function(path)
-  if path:sub(1, 1) == "~" then
-    return assert(os.getenv("HOME"), "HOME is not set") .. path:sub(2)
-  end
-  return path
-end
-
---- cmd is typed as initial_input, never the pane's program: quitting the program leaves a live shell in the tab.
----@param session_tabs SessionTab[]
----@param cwd? string
-H.build_shell_windows = function(session_tabs, cwd)
-  local initial_windows = {}
-
-  for _, tab in ipairs(session_tabs) do
-    local options = {}
-    if cwd then
-      options.cwd = cwd
-    end
-    if tab.cmd then
-      options.initial_input = tab.cmd .. "\r"
-    end
-
-    initial_windows[#initial_windows + 1] = {
-      window_label = tab.name,
-      layout = rex.layout.block({
-        flavor = "com.superlogical.terminal.shell",
-        label = tab.name,
-        options = options,
-      }),
-    }
-  end
-
-  return initial_windows
-end
-
---- Fail the reload rather than shadow an existing binding on the same key.
+--- Bind a key to an action, failing loudly with an error if the key is already bound.
 ---@param keybinding string
 ---@param action_name string
 H.bind_if_available = function(keybinding, action_name)
