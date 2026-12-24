@@ -211,7 +211,6 @@ H.bind_tui_app = function(cfg, app, key)
         options = {
           command = { app },
           cwd = cwd,
-          interactive = true,
         },
       })
 
