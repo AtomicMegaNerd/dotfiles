@@ -110,7 +110,7 @@ function M.new_remote_workspace(opts)
 
       -- The server process's PATH is not the login shell's, so `rex`
       -- (no slash, looked up in PATH) needs the login PATH handed over.
-      assert(rex.exec.start({
+      local proc = assert(rex.exec.start({
         "rex",
         "-S",
         host,
@@ -123,9 +123,20 @@ function M.new_remote_workspace(opts)
       }, {
         detach = true,
         stdout = false,
-        stderr = false,
         env = { PATH = rex.exec.login_path() },
       }))
+
+      -- A healthy forward runs indefinitely; exiting within 5s means it failed.
+      local early = proc:wait(5)
+      if early then
+        error(
+          ("ssh-agent forward to %s failed: %s"):format(
+            host,
+            early.stderr ~= "" and early.stderr or ("exit code " .. early.code)
+          ),
+          0
+        )
+      end
 
       return { host = host, session_id = created.session_id }
     end,
