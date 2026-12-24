@@ -4,11 +4,13 @@ This documents the implementation of DNS on my network for the `megaparsec.ca` d
 
 ## Internal DNS
 
-[Blocky](https://0xerr0r.github.io/blocky/) runs on `blahaj` (`192.168.1.232`) as the internal DNS server.
+[Blocky](https://0xerr0r.github.io/blocky/) runs on each server — `blahaj` (`192.168.1.232`) and `blavingad` (`192.168.1.35`) — as the internal DNS server.
 
 ### Configuration
 
-DNS records and blocklists are configured declaratively in [blocky.nix](../../nix/hosts/blahaj/blocky.nix). Nix generates the Blocky YAML configuration and mounts it read-only in the container.
+DNS records and blocklists are configured declaratively in [blocky.nix](../../nix/blocky.nix). Nix generates the Blocky YAML configuration and mounts it read-only in the container.
+
+The module sets `networking.nameservers` on each host to the Blocky addresses, so every host resolves through Blocky. Blocky forwards everything else upstream to Quad9.
 
 ### Internal DNS records
 
@@ -20,7 +22,6 @@ DNS records and blocklists are configured declaratively in [blocky.nix](../../ni
 | `gateway` / `gateway.megaparsec.ca`     | `192.168.1.1`   | `2604:3d09:676:2d40::1`                  | UCG router       |
 | `budget` / `budget.megaparsec.ca`       | `192.168.1.232` | `2604:3d09:676:2d40:6e4b:90ff:fe4f:bed4` | Actual Budget    |
 | `freshrss` / `freshrss.megaparsec.ca`   | `192.168.1.232` | `2604:3d09:676:2d40:6e4b:90ff:fe4f:bed4` | FreshRSS service |
-| `git` / `git.megaparsec.ca`             | `192.168.1.232` | `2604:3d09:676:2d40:6e4b:90ff:fe4f:bed4` | Git service      |
 | `monitor` / `monitor.megaparsec.ca`     | `192.168.1.232` | `2604:3d09:676:2d40:6e4b:90ff:fe4f:bed4` | Beszel Hub       |
 
 ### Testing DNS

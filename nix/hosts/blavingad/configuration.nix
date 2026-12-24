@@ -5,6 +5,8 @@
 }:
 let
   rcd_pub_key = builtins.readFile ../../../static/certs/rcd_pub_key;
+
+  wan = "eno1";
 in
 {
   imports = [
@@ -27,14 +29,24 @@ in
 
   networking = {
     hostName = "blavingad";
-    # Hardcoded DNS because DHCP from our gateway points at the hosts running
-    # Blocky. Following it would make Blocky query itself.
-    nameservers = [
-      "9.9.9.9"
-      "149.112.112.112"
-      "2620:fe::fe"
-      "2620:fe::9"
-    ];
+    useDHCP = false;
+  };
+
+  # Address comes from DHCP, but DNS comes only from config (Blocky) — never
+  # from the lease, since the gateway's DHCP DNS points at the hosts running
+  # Blocky.
+  systemd.network = {
+    enable = true;
+    networks."10-wan" = {
+      matchConfig.Name = wan;
+      networkConfig = {
+        DHCP = "ipv4";
+        IPv6AcceptRA = true;
+      };
+      dhcpV4Config.UseDNS = false;
+      ipv6AcceptRAConfig.UseDNS = false;
+      linkConfig.RequiredForOnline = "routable";
+    };
   };
 
   time.timeZone = "America/Edmonton";
@@ -56,6 +68,10 @@ in
 
   # Root is locked; access is rcd + sudo only.
   users.users.root.hashedPassword = "!";
+
+  security.pki.certificateFiles = [
+    ../../../static/certs/rcd-rootCA-pub.pem
+  ];
 
   programs = {
     fish.enable = true;

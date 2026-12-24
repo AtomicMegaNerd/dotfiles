@@ -49,14 +49,6 @@ in
       allowedUDPPorts = [ aardvarkPort ];
       allowedTCPPorts = [ aardvarkPort ];
     };
-    # We want to hardcode DNS servers because DHCP from our gateway uses THIS machine running
-    # Blocky for DNS. This is the one machine on the network that does not.
-    nameservers = [
-      "9.9.9.9"
-      "149.112.112.112"
-      "2620:fe::fe"
-      "2620:fe::9"
-    ];
   };
 
   systemd.network = {

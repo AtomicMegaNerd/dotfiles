@@ -120,13 +120,13 @@ sudo podman inspect caddy
 
 ### Podman DNS
 
-Podman's Aardvark DNS service resolves container names and aliases. It forwards other DNS queries to configured upstream resolvers. In this setup, the host uses Quad9; Aardvark does not route external DNS queries through Blocky.
+Podman's Aardvark DNS service resolves container names and aliases. It forwards other DNS queries to the host's resolvers.
 
 Blocky publishes port 53, so Aardvark listens on port 5353 instead (`aardvarkPort` in [configuration.nix](../../nix/hosts/blahaj/configuration.nix), set with `network.dns_bind_port`). The NixOS podman module opens TCP and UDP 53 on all `podman`-prefixed interfaces; the host firewall additionally opens the Aardvark port, TCP and UDP, on `podman0`.
 
 ```text
 DNS query for "freshrss" ──> Aardvark ──> FreshRSS container address
-DNS query for "example.com" ──> Aardvark ──> upstream resolver (Quad9)
+DNS query for "example.com" ──> Aardvark ──> Blocky ──> upstream resolver (Quad9)
 ```
 
 Podman 6 isolates separate Podman networks by default; containers on the same network remain connected. An app that wants to talk to containers on different networks must be added to each network.
