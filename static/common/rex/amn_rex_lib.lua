@@ -5,6 +5,14 @@ local M = {}
 -- first and the file reads top-down as its public face.
 local H = {}
 
+--- The context an action's run receives. A field Rex doesn't know is absent.
+---@class RexCtx
+---@field session_id? string ID of the session the action runs in.
+---@field block_id? string ID of the pane the action ran from.
+---@field client_id? string ID of the client that triggered it.
+---@field origin? string What triggered it: "key", "palette", an event name, ...
+---@field server? string Label of the server that owns the action's session.
+
 ---@class ToggleTuiAppOpts
 ---@field app string
 ---@field key string
@@ -144,11 +152,8 @@ end
 
 -- Helpers
 
---- The invoking terminal's cwd, preferring the foreground process (nvim, say) over the shell.
----@param ctx table
----@return string cwd
 --- The invoking terminal's foreground process's cwd (nvim, say) — the shell's is often stale.
----@param ctx table
+---@param ctx RexCtx
 ---@return string cwd
 H.get_cwd = function(ctx)
   local process =
@@ -160,7 +165,7 @@ end
 ---@class TuiCfg
 ---@field kind string
 ---@field description string Palette text; "%s" is replaced with the app name.
----@field open fun(ctx: table, layout: table)
+---@field open fun(ctx: RexCtx, layout: table)
 
 ---@type TuiCfg
 H.FLOATING_CFG = {
@@ -203,7 +208,7 @@ H.bind_tui_app = function(cfg, app, key)
     title = app,
     description = cfg.description:format(app),
 
-    ---@param ctx table
+    ---@param ctx RexCtx
     run = function(ctx)
       local block = rex.block(label)
       if block ~= nil then

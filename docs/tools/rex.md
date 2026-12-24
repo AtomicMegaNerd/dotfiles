@@ -21,7 +21,7 @@ rex skill setup
 
 Each method takes a single opts table.
 
-### `amn.open_floating_tui_app({ app, key })`
+### `amn.toggle_floating_tui_app({ app, key })`
 
 Opens `app` at the working directory in a floating pane.
 
@@ -30,7 +30,7 @@ Opens `app` at the working directory in a floating pane.
 | `app`  | string | Program to run.                      |
 | `key`  | string | Keybinding that triggers the action. |
 
-### `amn.open_right_split_tui_app({ app, key })`
+### `amn.toggle_right_split_tui_app({ app, key })`
 
 Opens `app` at the working directory in a pane to the right of the invoking one.
 
@@ -39,24 +39,25 @@ Opens `app` at the working directory in a pane to the right of the invoking one.
 | `app`  | string | Program to run.                      |
 | `key`  | string | Keybinding that triggers the action. |
 
-### `amn.new_rex_workspace({ tab_names, key })`
+### `amn.new_rex_workspace({ session_tabs, key })`
 
-Creates a session at the working directory, labeled with the cwd, with one shell tab per name.
+Creates a session at the specified directory, labeled with the cwd, with one shell tab per name.
 
-| Option      | Type     | Description                          |
-| ----------- | -------- | ------------------------------------ |
-| `tab_names` | string[] | Names for the shell tabs.            |
-| `key`       | string   | Keybinding that triggers the action. |
+| Option         | Type           | Description                          |
+| -------------- | -------------- | ------------------------------------ |
+| `session_tabs` | `SessionTab[]` | Names for the shell tabs.            |
+| `key`          | string         | Keybinding that triggers the action. |
 
-### `amn.new_remote_workspace({ agent_socket?, tab_names, key })`
+### `amn.new_remote_workspace({ agent_socket?, paths, session_tabs, key })`
 
-Asks for a remote host, creates a session with specified tabs and ssh agent forwarding.
+Asks for a remote host, the path to open at, then creates a session with specified tabs and ssh agent forwarding.
 
-| Option         | Type     | Description                                                       |
-| -------------- | -------- | ----------------------------------------------------------------- |
-| `agent_socket` | string   | Unix socket of the agent to forward. Defaults to `SSH_AUTH_SOCK`. |
-| `tab_names`    | string[] | Names for the shell tabs.                                         |
-| `key`          | string   | Keybinding that triggers the action.                              |
+| Option         | Type           | Description                                                       |
+| -------------- | -------------- | ----------------------------------------------------------------- |
+| `agent_socket` | string         | Unix socket of the agent to forward. Defaults to `SSH_AUTH_SOCK`. |
+| `paths`        | string[]       | Paths on the remote host to offer.                                |
+| `session_tabs` | `SessionTab[]` | Names for the shell tabs.                                         |
+| `key`          | string         | Keybinding that triggers the action.                              |
 
 ## iOS App
 
