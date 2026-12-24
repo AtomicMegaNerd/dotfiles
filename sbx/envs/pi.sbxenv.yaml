@@ -25,6 +25,9 @@ kits:
   - source: ../kits/rcd-rex
     args:
       target_dir: /home/agent/.pi/agent
+  - source: docker.io/sbx/git-identity:latest
+    args:
+      version: "1.0.0"
 
 sandboxOptions:
   skills: readonly
