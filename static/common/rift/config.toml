@@ -104,4 +104,3 @@ mod = "Alt + Shift"
 
 # Other Window Modifiers
 "mod + Space" = "toggle_window_floating"
-"Alt + F" = "toggle_fullscreen"
