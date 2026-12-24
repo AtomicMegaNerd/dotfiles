@@ -21,7 +21,7 @@ local H = {}
 ---@field id string Each block needs its own unique ID regardless of kind
 ---@field description string A user friendly description
 ---@field flavor string The layout flavor to create.
----@field options fun(ctx: RexCtx): table<string, any> The builder function that will return the
+---@field options fun(ctx: RexCtx): table<string, any>? The builder function that will return the
 --- options for this type
 
 --- What kind of split is this, floating, rsplit, etc?
@@ -63,6 +63,14 @@ M.splits = {
       })
     end,
   },
+
+  --- This instance represents a new tab (window) in the current session.
+  tab = {
+    name = "tab",
+    open = function(_, layout)
+      return rex.session.new_window({ layout = layout })
+    end,
+  },
 }
 
 --- Bind a key to open a Rex block using the specified kind of split. Opening
@@ -86,10 +94,15 @@ function M.bind_key_to_open_block(split, block, key)
         return assert(existing_block:close({}))
       end
 
+      local opts = block.options(ctx)
+      if opts == nil then
+        return
+      end
+
       local layout = rex.layout.block({
         flavor = block.flavor,
         label = label,
-        options = block.options(ctx),
+        options = opts,
       })
       return assert(split.open(ctx, layout))
     end,
