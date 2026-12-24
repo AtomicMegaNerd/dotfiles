@@ -21,7 +21,7 @@
       "src": "https://github.com/ibhagwan/fzf-lua"
     },
     "grug-far.nvim": {
-      "rev": "a3491e3ddae72013a10dd8bd6bdc8c026222da41",
+      "rev": "2ae674a4e8decb5f5eee099d573fa551e8761f6b",
       "src": "https://github.com/MagicDuck/grug-far.nvim"
     },
     "mini.nvim": {
