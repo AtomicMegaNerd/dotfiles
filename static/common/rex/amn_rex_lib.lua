@@ -108,8 +108,10 @@ function M.new_remote_workspace(opts)
         initial_windows = H.build_shell_windows(opts.session_tabs, path),
       }))
 
+      -- The server process's PATH is not the login shell's, so `rex`
+      -- (no slash, looked up in PATH) needs the login PATH handed over.
       assert(rex.exec.start({
-        H.REX_BIN,
+        "rex",
         "-S",
         host,
         "forward",
@@ -118,7 +120,12 @@ function M.new_remote_workspace(opts)
         agent_socket,
         "--session",
         created.session_id,
-      }, { detach = true, stdout = false, stderr = false }))
+      }, {
+        detach = true,
+        stdout = false,
+        stderr = false,
+        env = { PATH = rex.exec.login_path() },
+      }))
 
       return { host = host, session_id = created.session_id }
     end,
@@ -263,11 +270,5 @@ H.bind_if_available = function(keybinding, action_name)
 
   rex.bind(keybinding, action_name)
 end
-
--- The server process has neither the bundled CLI on PATH nor REX_BIN_DIR,
--- so actions that need the CLI run it by this absolute path.
-H.REX_BIN = (os.getenv("HOME") or "")
-  .. "/Library/Application Support/com.superlogical.rex/RexServer"
-  .. "/Versions/Current/Rex Server.app/Contents/MacOS/rex"
 
 return M
