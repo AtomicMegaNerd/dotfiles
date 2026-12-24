@@ -18,10 +18,11 @@ Besides NixOS itself, we use the following in this flake:
 
 ### Systems Managed By This Flake
 
-| Host     | OS    | Platform       | OS Version | HM Mode           | Notes              |
-| -------- | ----- | -------------- | ---------- | ----------------- | ------------------ |
-| blahaj   | NixOS | x86_64-linux   | unstable   | NixOS module      | ThinkCentre Server |
-| Schooner | macOS | aarch64-darwin | unstable   | nix-darwin module | MacBook Air        |
+| Host      | OS    | Platform       | Nix Channel    | Notes              |
+| --------- | ----- | -------------- | -------------- | ------------------ |
+| blahaj    | NixOS | x86_64-linux   | nixos-unstable | ThinkCentre Server |
+| blavingad | NixOS | x86_64-linux   | nixos-unstable | ThinkCentre Server |
+| Schooner  | macOS | aarch64-darwin | nixos-unstable | MacBook Air        |
 
 ---
 
@@ -154,8 +155,7 @@ Below are some ideas I want to explore for my homelab.
 - [x] Standardize on `nixos-unstable` as the single package source for all systems.
 - [x] Make ssh forwarding work on `Schooner`.
 - [ ] Extract some common variables out like the container registry to use.
-- [ ] Setup second server once it arrives
-- [ ] Migrate [starfeed](https://github.com/AtomicMegaNerd/starfeed) to my [Forgejo](./docs/services/forgejo.md) instance with CI/CD while using GitHub as a mirror.
+- [x] Setup second server once it arrives
 
 ### Longer Term
 
@@ -168,6 +168,7 @@ Below are some ideas I want to explore for my homelab.
 - [ ] Look at migrating to the [dendritic pattern](./docs/reference/flake-refactor.md).
 - [ ] Look at setting up postgresql
 - [ ] Look at migrating to kubernetes (k3s?) or just using Pods in podman
+- [ ] Migrate [starfeed](https://github.com/AtomicMegaNerd/starfeed) to my [Forgejo](./docs/services/forgejo.md) instance with CI/CD while using GitHub as a mirror.
 
 ## More Information
 

@@ -57,7 +57,7 @@
       ...
     }:
     let
-      # - x86_64-linux for blahaj
+      # - x86_64-linux for blahaj and blavingad
       # - aarch64-darwin for Schooner
       # - aarch64-linux for Docker Sandbox running on Schooner
       systems = [
@@ -124,7 +124,6 @@
       );
 
       nixosConfigurations = {
-        # m910q i5 8500T Home Server
         blavingad = nixpkgs.lib.nixosSystem {
           system = "x86_64-linux";
           modules = [
@@ -140,7 +139,6 @@
           ];
         };
 
-        # m910q i5 6500T Home Server
         blahaj = nixpkgs.lib.nixosSystem {
           system = "x86_64-linux";
           modules = [
