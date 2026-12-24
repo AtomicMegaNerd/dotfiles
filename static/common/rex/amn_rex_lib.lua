@@ -1,8 +1,9 @@
 -- AtomicMegaNerd's Rex Library.
 
--- Module definition ==========================================================
+-- Module and Class definition ================================================
 local M = {}
 local H = {}
+M.Sandbox = {}
 
 -- Types ----------------------------------------------------------------------
 
@@ -33,6 +34,13 @@ local H = {}
 ---@class NewRemoteSessionOpts
 ---@field agent_socket? string Agent socket to forward; SSH_AUTH_SOCK when unset.
 ---@field key string
+
+--- A sandbox as `sbx list --json` reports it.
+---@class AgentSandbox
+---@field name string
+---@field agent string
+---@field status string
+---@field effective_working_dir string
 
 -- Splits and toggles ---------------------------------------------------------
 
@@ -145,6 +153,48 @@ function M.file_browser_block(path)
     description = ("Open the file browser at path %s."):format(path or "the working directory"),
     options = function(ctx)
       return { working_dir = path or H.get_cwd(ctx) }
+    end,
+  }
+end
+
+--- Parse the JSON text printed by `sbx list --json` into AgentSandbox objects.
+---@param text string
+---@return AgentSandbox[]
+function M.Sandbox.parse(text)
+  return assert(rex.json.decode(text))
+end
+
+--- This builder function returns a block that attaches to a sandboxed coding
+--- agent (sbx) in a new tab.
+---@return RexBlock
+function M.sbx_agent_block()
+  return {
+    id = "sbx-agent",
+    flavor = "com.superlogical.terminal.shell",
+    description = "Attach to a sandboxed coding agent (sbx) in a new tab",
+    options = function(ctx)
+      local cwd = H.get_cwd(ctx)
+
+      local listed = assert(rex.exec({ "sbx", "list", "--json" }))
+      local sandboxes = M.Sandbox.parse(listed.stdout)
+
+      local items = {}
+      for _, box in ipairs(sandboxes) do
+        if box.effective_working_dir == cwd then
+          items[#items + 1] = { id = box.name, title = box.name, subtitle = box.agent }
+        end
+      end
+
+      if #items == 0 then
+        error(("no sandbox for %s — run sbxagent create <agent> first"):format(cwd), 0)
+      end
+
+      local name = rex.ui.pick({ title = "Sandbox", items = items })
+      if not name then
+        return nil
+      end
+
+      return { command = { "sbx", "run", "--name", name }, cwd = cwd }
     end,
   }
 end
