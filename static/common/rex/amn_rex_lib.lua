@@ -130,10 +130,7 @@ function M.new_remote_workspace(opts)
       local early = proc:wait(5)
       if early then
         error(
-          ("ssh-agent forward to %s failed: %s"):format(
-            host,
-            early.stderr ~= "" and early.stderr or ("exit code " .. early.code)
-          ),
+          ("ssh-agent forward to %s failed (exit %d): %s"):format(host, early.code, early.stderr),
           0
         )
       end
