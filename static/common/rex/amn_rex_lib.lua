@@ -169,13 +169,13 @@ end
 ---@return RexBlock
 function M.sbx_agent_block()
   return {
-    id = "sbx-agent",
+    id = "sbx_agent",
     flavor = "com.superlogical.terminal.shell",
     description = "Attach to a sandboxed coding agent (sbx) in a new tab",
     options = function(ctx)
       local cwd = H.get_cwd(ctx)
 
-      local listed = assert(rex.exec({ "sbx", "list", "--json" }))
+      local listed = assert(rex.exec({ "fish", "-c", "sbx list --json" }))
       local sandboxes = M.Sandbox.parse(listed.stdout)
 
       local items = {}
