@@ -54,6 +54,9 @@ M.Sandbox = {}
 
 -- Splits and toggles ---------------------------------------------------------
 
+--- The flavor of a shell terminal block, used by every block builder here.
+local SHELL_FLAVOR = "com.superlogical.terminal.shell"
+
 ---@type table<string, RexSplitKind>
 M.splits = {
   --- This instance represents a floating pane over the active window.
@@ -141,7 +144,7 @@ end
 ---@return RexBlock
 function M.shell_block(app, args)
   return {
-    flavor = "com.superlogical.terminal.shell",
+    flavor = SHELL_FLAVOR,
     description = ("Open the app %s in the working directory."):format(app),
     options = function(ctx)
       -- command is an argv array; `unpack` spreads the args list into it,
@@ -170,36 +173,40 @@ function M.Sandbox.parse(text, decode)
   return assert(decode(text))
 end
 
---- An env (sbxenv.yaml) that makes a sandbox for its agent on this machine.
----@class SbxEnv
----@field agent string Which agent this env runs; shown in the picker and used in the sandbox's name.
----@field env_file string Path to the env's sbxenv.yaml.
+--- The sbx agents the flake provides: each has sbx/envs/<agent>.sbxenv.yaml.
+local OPENCODE = "opencode"
+local PI = "pi"
+local AGENTS = { OPENCODE, PI }
 
----@alias SbxEnvs SbxEnv[]
+--- Raise unless every agent's env file exists in `env_home`.
+---@param env_home string
+local function assert_required_sbx_env_files_present(env_home)
+  for _, agent in ipairs(AGENTS) do
+    local path = env_home .. agent .. ".sbxenv.yaml"
+    local file = io.open(path)
+    if file == nil then
+      error("no sbx env file for agent " .. agent .. ": " .. path)
+    end
+    file:close()
+  end
+end
 
 --- Ask which agent to run, create its sandbox named after the directory, and
 --- return the sandbox's name. Returns nil when the user cancels. Raises with
---- sbx's stderr when the create command fails.
----@param envs SbxEnvs
+--- sbx's output when the create command fails.
+---@param env_home string
 ---@param cwd string
 ---@param rex_api RexApi
 ---@return string?
-function M.create_sandbox(envs, cwd, rex_api)
+function M.create_sandbox(env_home, cwd, rex_api)
   local items = {}
-  for _, env in ipairs(envs) do
-    items[#items + 1] = { id = env.agent, title = env.agent }
+  for _, agent in ipairs(AGENTS) do
+    items[#items + 1] = { id = agent, title = agent }
   end
 
   local picked = rex_api.ui.pick({ title = "Agent", items = items })
   if picked == nil then
     return nil
-  end
-
-  local env
-  for _, e in ipairs(envs) do
-    if e.agent == picked then
-      env = e
-    end
   end
 
   local sandbox = cwd:match("[^/]+$") .. "-" .. picked
@@ -211,7 +218,7 @@ function M.create_sandbox(envs, cwd, rex_api)
     sandbox,
     "--env-arg",
     "workspace=" .. cwd,
-    env.env_file,
+    env_home .. picked .. ".sbxenv.yaml",
   }))
   assert(result.ok, result.output)
 
@@ -221,13 +228,15 @@ end
 --- This builder function returns a block that attaches to a sandboxed coding
 --- agent (sbx) in a new tab. When no sandbox exists for the working directory,
 --- it offers to create one. `rex_api` defaults to the `rex` global; tests pass a mock.
----@param envs SbxEnvs
+---@param env_home string Directory holding each agent's <agent>.sbxenv.yaml.
 ---@param rex_api? RexApi
 ---@return RexBlock
-function M.sbx_agent_block(envs, rex_api)
+function M.sbx_agent_block(env_home, rex_api)
+  assert_required_sbx_env_files_present(env_home)
+
   rex_api = rex_api or rex
   return {
-    flavor = "com.superlogical.terminal.shell",
+    flavor = SHELL_FLAVOR,
     description = "Attach to a sandboxed coding agent (sbx) in a new tab",
     options = function(ctx)
       local cwd = M.get_cwd(ctx, rex_api)
@@ -245,7 +254,7 @@ function M.sbx_agent_block(envs, rex_api)
 
       local name
       if #items == 0 then
-        name = M.create_sandbox(envs, cwd, rex_api)
+        name = M.create_sandbox(env_home, cwd, rex_api)
       else
         name = rex_api.ui.pick({ title = "Sandbox", items = items })
       end
@@ -282,7 +291,7 @@ function M.new_remote_session(opts)
       local created = rex.server(host).call("session.create", {
         initial_windows = {
           {
-            layout = rex.layout.block({ flavor = "com.superlogical.terminal.shell" }),
+            layout = rex.layout.block({ flavor = SHELL_FLAVOR }),
           },
         },
       })
