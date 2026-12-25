@@ -277,6 +277,8 @@ function M.new_remote_session(opts)
         )
       end
 
+      rex.client.queue("session.select", { session_id = created.session_id })
+
       return { host = host, session_id = created.session_id }
     end,
   })
