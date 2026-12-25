@@ -56,6 +56,12 @@
 --- The flavor of a shell terminal block, used by every block builder here.
 local SHELL_FLAVOR = "com.superlogical.terminal.shell"
 
+--- The server process has the bundled CLI neither on PATH nor in REX_BIN_DIR,
+--- so actions that need the CLI run it by this absolute path.
+local REX_BIN = os.getenv("HOME")
+  .. "/Library/Application Support/com.superlogical.rex/RexServer"
+  .. "/Versions/Current/Rex Server.app/Contents/MacOS/rex"
+
 -- Internal helpers, exported as M.H at the bottom so the test suite can reach
 -- them. Declared up front so the public API below can reference it; the helper
 -- functions themselves are defined at the bottom.
@@ -249,7 +255,7 @@ function M.new_remote_session(opts)
       }))
 
       local proc = assert(rex.exec.start({
-        "rex",
+        REX_BIN,
         "-S",
         host,
         "forward",
@@ -261,7 +267,6 @@ function M.new_remote_session(opts)
       }, {
         detach = true,
         stdout = false,
-        env = { PATH = rex.exec.login_path() },
       }))
 
       local early = proc:wait(5)
