@@ -1,4 +1,4 @@
--- Run from this directory: rex do sbx_test.lua
+-- Run from this directory: rex do amn_rex_lib_test.lua
 
 -- Module and setup ===========================================================
 
@@ -28,22 +28,13 @@ local OTHER_CWD = "/other/project"
 
 -- Mocks ----------------------------------------------------------------------
 
---- Mock rex for create_sandbox: the picker answers `agent`, and exec.session
---- records the create command's argv and returns `exec_result`.
----@param agent string?
----@param exec_result table?
-local function mock_rex_for_create_sandbox(agent, exec_result)
+--- Mock rex for get_cwd: block.call returns `call_result`.
+---@param call_result table?
+local function mock_rex_for_get_cwd(call_result)
   local mock_rex = {}
-  mock_rex.ui = {
-    pick = function(opts)
-      mock_rex.offered = opts.items
-      return agent
-    end,
-  }
-  mock_rex.exec = {
-    session = function(argv)
-      mock_rex.create_argv = argv
-      return exec_result
+  mock_rex.block = {
+    call = function()
+      return call_result
     end,
   }
   return mock_rex
@@ -85,13 +76,22 @@ local function mock_rex_for_sbx_agent_block(picked_sandbox, listed, decoded)
   return mock_rex
 end
 
---- Mock rex for get_cwd: block.call returns `call_result`.
----@param call_result table?
-local function mock_rex_for_get_cwd(call_result)
+--- Mock rex for create_sandbox: the picker answers `agent`, and exec.session
+--- records the create command's argv and returns `exec_result`.
+---@param agent string?
+---@param exec_result table?
+local function mock_rex_for_create_sandbox(agent, exec_result)
   local mock_rex = {}
-  mock_rex.block = {
-    call = function()
-      return call_result
+  mock_rex.ui = {
+    pick = function(opts)
+      mock_rex.offered = opts.items
+      return agent
+    end,
+  }
+  mock_rex.exec = {
+    session = function(argv)
+      mock_rex.create_argv = argv
+      return exec_result
     end,
   }
   return mock_rex
@@ -99,62 +99,26 @@ end
 
 -- Tests ----------------------------------------------------------------------
 
-TestCreateSandbox = lu.parameterizedTests({
-  creates_sandbox_for_picked_agent = {
+TestShellBlock = lu.parameterizedTests({
+  runs_app_with_no_args = { {
+    app = "btop",
+    command = { "btop" },
+  } },
+  runs_app_with_args = {
     {
-      agent = AGENT,
-      exec_result = { code = 0, ok = true },
-    },
-  },
-  create_command_never_ran = {
-    {
-      agent = AGENT,
-      expect_error = true,
-    },
-  },
-  create_command_failed = {
-    {
-      agent = AGENT,
-      exec_result = { code = 1, ok = false },
-      expect_error = true,
+      app = "nvim",
+      args = { "--headless" },
+      command = { "nvim", "--headless" },
     },
   },
 }, function(_, case)
-  local mock_rex = mock_rex_for_create_sandbox(case.agent, case.exec_result)
-  local ok, sandbox = pcall(amn.create_sandbox, ENV_HOME, CWD, mock_rex)
+  local mock_rex = mock_rex_for_get_cwd({ foreground = { cwd = CWD } })
+  local opts = amn.shell_block(case.app, case.args, mock_rex).options({ block_id = "b" })
 
-  if case.expect_error then
-    lu.assertFalse(ok)
-    return
-  end
-
-  lu.assertEquals(sandbox, SANDBOX)
-  lu.assertEquals(mock_rex.offered, {
-    { id = AGENT, title = AGENT },
-    { id = OTHER_AGENT, title = OTHER_AGENT },
-  })
-  lu.assertEquals(mock_rex.create_argv, {
-    "sbx",
-    "env",
-    "create",
-    "--name",
-    SANDBOX,
-    "--env-arg",
-    "workspace=" .. CWD,
-    ENV_HOME .. AGENT .. ".sbxenv.yaml",
-  })
+  assert(opts)
+  lu.assertEquals(opts.command, case.command)
+  lu.assertEquals(opts.cwd, CWD)
 end)
-
-TestCreateSandboxCancel = {}
-
-function TestCreateSandboxCancel:test_cancelled_agent_pick_creates_nothing()
-  local mock_rex = mock_rex_for_create_sandbox(nil)
-
-  local sandbox = amn.create_sandbox(ENV_HOME, CWD, mock_rex)
-
-  lu.assertIsNil(sandbox)
-  lu.assertIsNil(mock_rex.create_argv)
-end
 
 TestSbxAgentBlock = lu.parameterizedTests({
   attaches_to_picked_sandbox = {
@@ -251,7 +215,7 @@ TestGetCwd = lu.parameterizedTests({
   } },
 }, function(_, case)
   local mock_rex = mock_rex_for_get_cwd(case.call_result)
-  local ok, cwd = pcall(amn.get_cwd, { block_id = "b" }, mock_rex)
+  local ok, cwd = pcall(amn.H.get_cwd, { block_id = "b" }, mock_rex)
 
   if case.expect_error then
     lu.assertFalse(ok)
@@ -261,25 +225,61 @@ TestGetCwd = lu.parameterizedTests({
   lu.assertEquals(cwd, CWD)
 end)
 
-TestShellBlock = lu.parameterizedTests({
-  runs_app_with_no_args = { {
-    app = "btop",
-    command = { "btop" },
-  } },
-  runs_app_with_args = {
+TestCreateSandbox = lu.parameterizedTests({
+  creates_sandbox_for_picked_agent = {
     {
-      app = "nvim",
-      args = { "--headless" },
-      command = { "nvim", "--headless" },
+      agent = AGENT,
+      exec_result = { code = 0, ok = true },
+    },
+  },
+  create_command_never_ran = {
+    {
+      agent = AGENT,
+      expect_error = true,
+    },
+  },
+  create_command_failed = {
+    {
+      agent = AGENT,
+      exec_result = { code = 1, ok = false },
+      expect_error = true,
     },
   },
 }, function(_, case)
-  local mock_rex = mock_rex_for_get_cwd({ foreground = { cwd = CWD } })
-  local opts = amn.shell_block(case.app, case.args, mock_rex).options({ block_id = "b" })
+  local mock_rex = mock_rex_for_create_sandbox(case.agent, case.exec_result)
+  local ok, sandbox = pcall(amn.H.create_sandbox, ENV_HOME, CWD, mock_rex)
 
-  assert(opts)
-  lu.assertEquals(opts.command, case.command)
-  lu.assertEquals(opts.cwd, CWD)
+  if case.expect_error then
+    lu.assertFalse(ok)
+    return
+  end
+
+  lu.assertEquals(sandbox, SANDBOX)
+  lu.assertEquals(mock_rex.offered, {
+    { id = AGENT, title = AGENT },
+    { id = OTHER_AGENT, title = OTHER_AGENT },
+  })
+  lu.assertEquals(mock_rex.create_argv, {
+    "sbx",
+    "env",
+    "create",
+    "--name",
+    SANDBOX,
+    "--env-arg",
+    "workspace=" .. CWD,
+    ENV_HOME .. AGENT .. ".sbxenv.yaml",
+  })
 end)
+
+TestCreateSandboxCancel = {}
+
+function TestCreateSandboxCancel:test_cancelled_agent_pick_creates_nothing()
+  local mock_rex = mock_rex_for_create_sandbox(nil)
+
+  local sandbox = amn.H.create_sandbox(ENV_HOME, CWD, mock_rex)
+
+  lu.assertIsNil(sandbox)
+  lu.assertIsNil(mock_rex.create_argv)
+end
 
 os.exit(lu.LuaUnit.run())

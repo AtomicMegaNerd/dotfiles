@@ -123,7 +123,7 @@ The Beszel Hub runs on blahaj. We have agents on blahaj and on its vm's. Caddy s
 ### LuaUnit Setup
 
 - LuaUnit vendored single-file at `static/common/rex/vendor/luaunit.lua`
-- Tests beside the library (`static/common/rex/sbx_test.lua`); `rex do` puts the script's own directory on `package.path`, so `require("amn_rex_lib")` and `require("vendor.luaunit")` resolve without path plumbing.
+- Tests beside the library (`static/common/rex/amn_rex_lib_test.lua`); `rex do` puts the script's own directory on `package.path`, so `require("amn_rex_lib")` and `require("vendor.luaunit")` resolve without path plumbing.
 - Runner: `os.exit(lu.LuaUnit.run())` — verified to set the exit code under `rex do`.
 
 ### Rex runtime quirks vs stock Lua 5.1

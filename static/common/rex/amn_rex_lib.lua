@@ -1,9 +1,5 @@
 -- AtomicMegaNerd's Rex Library.
 
--- Module and Class definition ================================================
-local M = {}
-M.Sandbox = {}
-
 -- Types ----------------------------------------------------------------------
 
 --- The context an action's run receives. A field Rex doesn't know is absent.
@@ -42,8 +38,11 @@ M.Sandbox = {}
 --- The subset of the `rex` global that functions in this library use. Passed in
 --- so tests can supply a mock.
 ---@class RexApi
+---@field action fun(opts: { name: string, title: string, description: string, run: fun(ctx: RexCtx) })
+---@field bind fun(key: string, action_name: string)
 ---@field json { decode: fun(text: string): table }
 ---@field block { call: fun(flavor: string, name: string, args: table): table }
+---@field layout { block: fun(opts: { flavor: string, options: table }): table }
 ---@field exec RexExec
 ---@field ui { pick: fun(opts: { title: string, items: table }): string? }
 
@@ -52,10 +51,27 @@ M.Sandbox = {}
 ---@class RexExec
 ---@field session fun(argv: string[]): { code: integer, output: string, ok: boolean }
 
--- Splits and toggles ---------------------------------------------------------
+-- Variables ------------------------------------------------------------------
 
 --- The flavor of a shell terminal block, used by every block builder here.
 local SHELL_FLAVOR = "com.superlogical.terminal.shell"
+
+--- The sbx agents the flake provides: each has sbx/envs/<agent>.sbxenv.yaml.
+local OPENCODE = "opencode"
+local PI = "pi"
+local AGENTS = { OPENCODE, PI }
+
+-- Internal helpers, exported as M.H at the bottom so the test suite can reach
+-- them. Declared up front so the public API below can reference it; the helper
+-- functions themselves are defined at the bottom.
+local H = {}
+H.Sandbox = {}
+
+-- Public API =================================================================
+
+local M = {}
+
+-- Splits and toggles ---------------------------------------------------------
 
 ---@type table<string, RexSplitKind>
 M.splits = {
@@ -96,22 +112,29 @@ M.splits = {
 
 --- Bind a key to open a Rex block using the specified kind of split. Pressing
 --- the key again closes the block it opened.
+--- `rex_api` defaults to the `rex` global; tests pass a mock.
 ---@param split RexSplitKind
 ---@param block RexBlock
 ---@param key string
-function M.bind_key_to_open_block(split, block, key)
-  local action_name = "toggle_" .. key:gsub("[^%w]", "_")
+---@param rex_api? RexApi
+function M.bind_key_to_open_block(split, block, key, rex_api)
+  assert(type(key) == "string" and #key > 0, "key must be a non-empty string")
+  rex_api = rex_api or rex
+  -- Rex action names are unique, lowercase [a-z0-9_]+ strings, so the key's
+  -- separators become underscores.
+  local action_name = "bind_block_to_" .. key:lower():gsub("%W", "_")
 
-  rex.action({
+  rex_api.action({
     name = action_name,
     title = block.description,
     description = block.description,
 
     ---@param ctx RexCtx
     run = function(ctx)
-      local pane = block.id and rex.block(block.id)
+      local pane = block.id and rex_api.block(block.id)
       if pane then
-        return pane:close()
+        pane:close()
+        return
       end
 
       local opts = block.options(ctx)
@@ -119,7 +142,7 @@ function M.bind_key_to_open_block(split, block, key)
         return
       end
 
-      local layout = rex.layout.block({
+      local layout = rex_api.layout.block({
         flavor = block.flavor,
         options = opts,
       })
@@ -129,11 +152,10 @@ function M.bind_key_to_open_block(split, block, key)
       end
 
       block.id = created.block_ids[1]
-      return created
     end,
   })
 
-  rex.bind(key, action_name)
+  rex_api.bind(key, action_name)
 end
 
 -- Block constructors ---------------------------------------------------------
@@ -150,7 +172,7 @@ function M.shell_block(app, args, rex_api)
     description = ("Open the app %s in the working directory."):format(app),
     options = function(ctx)
       -- command is an argv array; `unpack` spreads the args list into it,
-      return { command = { app, unpack(args or {}) }, cwd = M.get_cwd(ctx, rex_api) }
+      return { command = { app, unpack(args or {}) }, cwd = H.get_cwd(ctx, rex_api) }
     end,
   }
 end
@@ -162,69 +184,9 @@ function M.file_browser_block()
     flavor = "com.superlogical.fs.browser",
     description = "Open the file browser in the working directory.",
     options = function(ctx)
-      return { working_dir = M.get_cwd(ctx, rex) }
+      return { working_dir = H.get_cwd(ctx, rex) }
     end,
   }
-end
-
---- Parse the JSON text printed by `sbx list --json` into AgentSandbox objects.
----@param text string
----@param decode fun(text: string): table
----@return AgentSandbox[]
-function M.Sandbox.parse(text, decode)
-  return assert(decode(text))
-end
-
---- The sbx agents the flake provides: each has sbx/envs/<agent>.sbxenv.yaml.
-local OPENCODE = "opencode"
-local PI = "pi"
-local AGENTS = { OPENCODE, PI }
-
---- Raise unless every agent's env file exists in `env_home`.
----@param env_home string
-local function assert_required_sbx_env_files_present(env_home)
-  for _, agent in ipairs(AGENTS) do
-    local path = env_home .. agent .. ".sbxenv.yaml"
-    local file = io.open(path)
-    if file == nil then
-      error("no sbx env file for agent " .. agent .. ": " .. path)
-    end
-    file:close()
-  end
-end
-
---- Ask which agent to run, create its sandbox named after the directory, and
---- return the sandbox's name. Returns nil when the user cancels. Raises with
---- sbx's output when the create command fails.
----@param env_home string
----@param cwd string
----@param rex_api RexApi
----@return string?
-function M.create_sandbox(env_home, cwd, rex_api)
-  local items = {}
-  for _, agent in ipairs(AGENTS) do
-    items[#items + 1] = { id = agent, title = agent }
-  end
-
-  local picked = rex_api.ui.pick({ title = "Agent", items = items })
-  if picked == nil then
-    return nil
-  end
-
-  local sandbox = cwd:match("[^/]+$") .. "-" .. picked
-  local result = assert(rex_api.exec.session({
-    "sbx",
-    "env",
-    "create",
-    "--name",
-    sandbox,
-    "--env-arg",
-    "workspace=" .. cwd,
-    env_home .. picked .. ".sbxenv.yaml",
-  }))
-  assert(result.ok, result.output)
-
-  return sandbox
 end
 
 --- This builder function returns a block that attaches to a sandboxed coding
@@ -234,18 +196,18 @@ end
 ---@param rex_api? RexApi
 ---@return RexBlock
 function M.sbx_agent_block(env_home, rex_api)
-  assert_required_sbx_env_files_present(env_home)
+  H.assert_required_sbx_env_files_present(env_home)
 
   rex_api = rex_api or rex
   return {
     flavor = SHELL_FLAVOR,
     description = "Attach to a sandboxed coding agent (sbx) in a new tab",
     options = function(ctx)
-      local cwd = M.get_cwd(ctx, rex_api)
+      local cwd = H.get_cwd(ctx, rex_api)
 
       local listed = assert(rex_api.exec.session({ "sbx", "list", "--json" }))
       assert(listed.ok, listed.output)
-      local sandboxes = M.Sandbox.parse(listed.output, rex_api.json.decode)
+      local sandboxes = H.Sandbox.parse(listed.output, rex_api.json.decode)
 
       local items = {}
       for _, box in ipairs(sandboxes) do
@@ -256,7 +218,7 @@ function M.sbx_agent_block(env_home, rex_api)
 
       local name
       if #items == 0 then
-        name = M.create_sandbox(env_home, cwd, rex_api)
+        name = H.create_sandbox(env_home, cwd, rex_api)
       else
         name = rex_api.ui.pick({ title = "Sandbox", items = items })
       end
@@ -310,17 +272,78 @@ function M.new_remote_session(opts)
   rex.bind(opts.key, action_name)
 end
 
--- Utilities ------------------------------------------------------------------
+-- Internal helpers -----------------------------------------------------------
+
+--- Parse the JSON text printed by `sbx list --json` into AgentSandbox objects.
+---@param text string
+---@param decode fun(text: string): table
+---@return AgentSandbox[]
+function H.Sandbox.parse(text, decode)
+  return assert(decode(text))
+end
+
+--- Raise unless every agent's env file exists in `env_home`.
+---@param env_home string
+function H.assert_required_sbx_env_files_present(env_home)
+  for _, agent in ipairs(AGENTS) do
+    local path = env_home .. agent .. ".sbxenv.yaml"
+    local file = io.open(path)
+    if file == nil then
+      error("no sbx env file for agent " .. agent .. ": " .. path)
+    end
+    file:close()
+  end
+end
+
+--- Ask which agent to run, create its sandbox named after the directory, and
+--- return the sandbox's name. Returns nil when the user cancels. Raises with
+--- sbx's output when the create command fails.
+---@param env_home string
+---@param cwd string
+---@param rex_api RexApi
+---@return string?
+function H.create_sandbox(env_home, cwd, rex_api)
+  local items = {}
+  for _, agent in ipairs(AGENTS) do
+    items[#items + 1] = { id = agent, title = agent }
+  end
+
+  local picked = rex_api.ui.pick({ title = "Agent", items = items })
+  if picked == nil then
+    return nil
+  end
+
+  local sandbox = cwd:match("[^/]+$") .. "-" .. picked
+  local result = assert(rex_api.exec.session({
+    "sbx",
+    "env",
+    "create",
+    "--name",
+    sandbox,
+    "--env-arg",
+    "workspace=" .. cwd,
+    env_home .. picked .. ".sbxenv.yaml",
+  }))
+  assert(result.ok, result.output)
+
+  return sandbox
+end
 
 --- The invoking terminal's foreground process's cwd (nvim, say) — the shell's is often stale.
 ---@param ctx RexCtx
 ---@param rex_api RexApi
 ---@return string cwd
-function M.get_cwd(ctx, rex_api)
+function H.get_cwd(ctx, rex_api)
   local process =
     assert(rex_api.block.call("com.superlogical.terminal", "process", { block_id = ctx.block_id }))
   local foreground = assert(process.foreground, "no foreground process")
   return foreground.cwd
 end
+
+-- Export ---------------------------------------------------------------------
+
+--- Internal helpers, exposed only so the test suite can reach them. Not part of
+--- the public API and may change without notice.
+M.H = H
 
 return M
