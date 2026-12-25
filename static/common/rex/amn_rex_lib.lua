@@ -141,14 +141,16 @@ end
 --- This builder function returns a shell block with the specified app executed
 ---@param app string
 ---@param args? string[] Extra command-line arguments, e.g. { "--headless" }.
+---@param rex_api? RexApi
 ---@return RexBlock
-function M.shell_block(app, args)
+function M.shell_block(app, args, rex_api)
+  rex_api = rex_api or rex
   return {
     flavor = SHELL_FLAVOR,
     description = ("Open the app %s in the working directory."):format(app),
     options = function(ctx)
       -- command is an argv array; `unpack` spreads the args list into it,
-      return { command = { app, unpack(args or {}) }, cwd = M.get_cwd(ctx, rex) }
+      return { command = { app, unpack(args or {}) }, cwd = M.get_cwd(ctx, rex_api) }
     end,
   }
 end

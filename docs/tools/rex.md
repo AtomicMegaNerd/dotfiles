@@ -17,6 +17,15 @@ rex config reload
 rex skill setup
 ```
 
+## Tests
+
+The library's tests live beside it at [`sbx_test.lua`](../../static/common/rex/sbx_test.lua), vendored [LuaUnit](../../static/common/rex/vendor/luaunit.lua) and all. Run from that directory (`rex do` resolves paths relative to it):
+
+```sh
+cd static/common/rex
+rex do sbx_test.lua
+```
+
 ## AtomicMegaNerd Rex Lua Library - `amn_rex_lib`
 
 Each method takes a single opts table.

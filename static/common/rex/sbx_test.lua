@@ -1,3 +1,5 @@
+-- Run from this directory: rex do sbx_test.lua
+
 -- Module and setup ===========================================================
 
 local lu = require("vendor.luaunit")
@@ -33,7 +35,8 @@ local OTHER_CWD = "/other/project"
 local function mock_rex_for_create_sandbox(agent, exec_result)
   local mock_rex = {}
   mock_rex.ui = {
-    pick = function()
+    pick = function(opts)
+      mock_rex.offered = opts.items
       return agent
     end,
   }
@@ -126,6 +129,10 @@ TestCreateSandbox = lu.parameterizedTests({
   end
 
   lu.assertEquals(sandbox, SANDBOX)
+  lu.assertEquals(mock_rex.offered, {
+    { id = AGENT, title = AGENT },
+    { id = OTHER_AGENT, title = OTHER_AGENT },
+  })
   lu.assertEquals(mock_rex.create_argv, {
     "sbx",
     "env",
@@ -252,6 +259,27 @@ TestGetCwd = lu.parameterizedTests({
   end
 
   lu.assertEquals(cwd, CWD)
+end)
+
+TestShellBlock = lu.parameterizedTests({
+  runs_app_with_no_args = { {
+    app = "btop",
+    command = { "btop" },
+  } },
+  runs_app_with_args = {
+    {
+      app = "nvim",
+      args = { "--headless" },
+      command = { "nvim", "--headless" },
+    },
+  },
+}, function(_, case)
+  local mock_rex = mock_rex_for_get_cwd({ foreground = { cwd = CWD } })
+  local opts = amn.shell_block(case.app, case.args, mock_rex).options({ block_id = "b" })
+
+  assert(opts)
+  lu.assertEquals(opts.command, case.command)
+  lu.assertEquals(opts.cwd, CWD)
 end)
 
 os.exit(lu.LuaUnit.run())
