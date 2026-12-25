@@ -70,7 +70,10 @@ M.splits = {
   --- This instance represents a new tab (window) in the current session.
   tab = {
     open = function(_, layout)
-      return rex.session.new_window({ layout = layout })
+      return rex.session.new_window({
+        layout = layout,
+        focus = true,
+      })
     end,
   },
 }
