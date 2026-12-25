@@ -18,7 +18,6 @@ amn.bind_key_to_open_block(amn.splits.floating, amn.shell_block("btop"), "alt+b"
 -- sbx
 amn.bind_key_to_open_block(amn.splits.floating, amn.shell_block("sbx"), "alt+s")
 amn.bind_key_to_open_block(amn.splits.right, amn.shell_block("sbx"), "shift+alt+s")
-
 amn.bind_key_to_open_block(amn.splits.tab, amn.sbx_agent_block(sbx_envs_home), "alt+a")
 
 -- file browser
