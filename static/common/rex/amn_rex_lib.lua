@@ -23,6 +23,7 @@ M.Sandbox = {}
 ---@field flavor string The layout flavor to create.
 ---@field options fun(ctx: RexCtx): table<string, any>? The builder function that will return the
 --- options for this type
+---@field id? string Rex's id for the last block created from this recipe; nil until then.
 
 --- What kind of split is this, floating, rsplit, etc?
 ---@class RexSplitKind
@@ -78,7 +79,8 @@ M.splits = {
   },
 }
 
---- Bind a key to open a Rex block using the specified kind of split.
+--- Bind a key to open a Rex block using the specified kind of split. Pressing
+--- the key again closes the block it opened.
 ---@param split RexSplitKind
 ---@param block RexBlock
 ---@param key string
@@ -92,6 +94,11 @@ function M.bind_key_to_open_block(split, block, key)
 
     ---@param ctx RexCtx
     run = function(ctx)
+      local pane = block.id and rex.block(block.id)
+      if pane then
+        return pane:close()
+      end
+
       local opts = block.options(ctx)
       if opts == nil then
         return
@@ -101,7 +108,13 @@ function M.bind_key_to_open_block(split, block, key)
         flavor = block.flavor,
         options = opts,
       })
-      return split.open(ctx, layout)
+      local created = split.open(ctx, layout)
+      if created == nil then
+        return
+      end
+
+      block.id = created.block_ids[1]
+      return created
     end,
   })
 
