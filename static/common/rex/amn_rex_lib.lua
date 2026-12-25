@@ -138,7 +138,7 @@ end
 ---@param text string
 ---@return AgentSandbox[]
 function M.Sandbox.parse(text)
-  return rex.json.decode(text)
+  return assert(rex.json.decode(text))
 end
 
 --- This builder function returns a block that attaches to a sandboxed coding
@@ -151,8 +151,8 @@ function M.sbx_agent_block()
     options = function(ctx)
       local cwd = H.get_cwd(ctx)
 
-      local listed = rex.exec({ "fish", "-c", "sbx list --json" })
-      local sandboxes = M.Sandbox.parse(listed.stdout)
+      local listed = assert(rex.exec.session({ "sbx", "list", "--json" }))
+      local sandboxes = M.Sandbox.parse(listed.output)
 
       local items = {}
       for _, box in ipairs(sandboxes) do
