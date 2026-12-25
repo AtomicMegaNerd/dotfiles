@@ -2,8 +2,8 @@
 
 -- Module and setup ===========================================================
 
-local lu = require("vendor.luaunit")
 local amn = require("amn_rex_lib")
+local lu = require("vendor.luaunit")
 
 -- luaunit calls os.date(os.getenv("LUAUNIT_DATEFMT")), but Rex's os.date rejects nil.
 -- Pretend the env var is set so luaunit's line works unmodified.

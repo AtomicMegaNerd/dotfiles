@@ -45,18 +45,22 @@ In this repo, `static/common/rex/amn_rex_lib.lua` follows the H-table convention
 
 ## Tooling
 
-The following tools should be available in the nix devShell once activated. Use them. If any are missing let the human know:
-
-- stylua
-- lua-language-server
-
-lua-ls is the primary correctness tool; run it headlessly from the directory that owns the `.luarc.jsonc`:
+Run tools through the repo's pinned devShell; profile binaries may differ:
 
 ```bash
-stylua --check .                                        # verify formatting against stylua.toml
-stylua .                                                # format in place
-lua-language-server --check=. --checklevel=Error        # headless diagnostics
+nix develop -c stylua --check <dir>    # stylua finds stylua.toml only from the cwd; the repo symlinks it into each Lua work dir
+nix develop -c stylua <dir>            # format in place
+nix develop -c lua-language-server --check=<dir> --checklevel=Error  # from the dir owning .luarc.jsonc
 ```
+
+## Testing
+
+- Use parameterized (table) tests — one test body run over a table of cases, e.g. LuaUnit's
+  `lu.parameterizedTests`.
+- Pass in services to functions as arguments (dependency injection to make them easy to mock).
+- Replace globals that cannot be injected with mocks.
+- Keep tests as simple as possible. Do not overengineer.
+- Never write functions that are included by the libraries we are using.
 
 ## Reference Docs
 

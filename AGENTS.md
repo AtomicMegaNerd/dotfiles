@@ -113,13 +113,6 @@ The Beszel Hub runs on blahaj. We have agents on blahaj and on its vm's. Caddy s
 
 > [!IMPORTANT] In this project we use the easy to understand term **Mock** to represent a fake version of an object or a function that returns fake test data. Other terms like **Spy** or **Stub** are sometimes used, but not in this project.
 
-### Principles
-
-- Pass in services to functions as arguments (dependency injection to make them easy to mock).
-- Replace globals that cannot be injected with mocks.
-- Keep tests as simple as possible. Do not overengineer.
-- Never write functions that are included by the libraries we are using.
-
 ### LuaUnit Setup
 
 - LuaUnit vendored single-file at `static/common/rex/vendor/luaunit.lua`
