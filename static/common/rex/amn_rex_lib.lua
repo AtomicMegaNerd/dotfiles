@@ -240,21 +240,39 @@ function M.new_remote_session(opts)
         return
       end
 
-      local created = rex.server(host).call("session.create", {
+      local created = assert(rex.server(host).call("session.create", {
         initial_windows = {
           {
             layout = rex.layout.block({ flavor = SHELL_FLAVOR }),
           },
         },
-      })
+      }))
 
-      local forward = ("exec rex -S %s forward ssh-agent --agent '%s' --session %s"):format(
+      local proc = assert(rex.exec.start({
+        "rex",
+        "-S",
         host,
+        "forward",
+        "ssh-agent",
+        "--agent",
         opts.agent_socket,
-        created.session_id
-      )
+        "--session",
+        created.session_id,
+      }, {
+        detach = true,
+        stdout = false,
+        env = { PATH = rex.exec.login_path() },
+      }))
 
-      rex.exec.start({ "fish", "-c", forward }, { detach = true })
+      local early = proc:wait(5)
+      if early then
+        error(
+          ("ssh-agent forward to %s failed (exit %d): %s"):format(host, early.code, early.stderr),
+          0
+        )
+      end
+
+      return { host = host, session_id = created.session_id }
     end,
   })
   rex.bind(opts.key, action_name)
