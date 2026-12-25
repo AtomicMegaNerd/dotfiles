@@ -81,14 +81,18 @@ lifecycle:
       timeout: 3m
 ```
 
-### Authenticating to Superlogical MCP
+### Registering to Superlogical MCP
 
 ```sh
-sbx mcp auth status superlogical
-sbx mcp auth superlogical
+sbx mcp add superlogical \
+  --url https://www.superlogical.com/rex/community-mcp \
+  --disable-http2
 ```
 
 It will take you to a browser. Once authenticated the OAuth credential will be stored globally in sbx.
+
+> [!NOTE]
+> `--disable-http2` avoids intermittent `connection closed: client is closing` tool call failures with this server. See [MCP server streams stall](https://docs.docker.com/sandboxes-cli/troubleshooting/#mcp-server-streams-stall).
 
 ### Authenticating to Context7 MCP
 

@@ -30,8 +30,6 @@ secrets:
 
 mcp:
   servers:
-    - name: superlogical
-      url: https://www.superlogical.com/rex/community-mcp
     - name: context7
       url: https://mcp.context7.com/mcp
 
@@ -40,5 +38,7 @@ lifecycle:
     - name: Connect host MCP registrations
       command: |
         set -eu
-        sbx mcp load github --sandbox "$SBX_SANDBOX_NAME"
+        for server in github superlogical; do
+          sbx mcp load "$server" --sandbox "$SBX_SANDBOX_NAME"
+        done
       timeout: 3m
