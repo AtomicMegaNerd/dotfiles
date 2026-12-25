@@ -11,8 +11,6 @@ workspace: ${{ env.args.workspace }}
 kits:
   - ../kits/rcd-opencode-cfg
   - source: docker.io/sbx/git-identity:latest
-    args:
-      version: "1.0.0"
   - source: ../kits/rcd-agent-context
     args:
       target_dir: /home/agent/.config/opencode
