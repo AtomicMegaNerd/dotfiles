@@ -56,11 +56,6 @@
 --- The flavor of a shell terminal block, used by every block builder here.
 local SHELL_FLAVOR = "com.superlogical.terminal.shell"
 
---- The sbx agents the flake provides: each has sbx/envs/<agent>.sbxenv.yaml.
-local OPENCODE = "opencode"
-local PI = "pi"
-local AGENTS = { OPENCODE, PI }
-
 -- Internal helpers, exported as M.H at the bottom so the test suite can reach
 -- them. Declared up front so the public API below can reference it; the helper
 -- functions themselves are defined at the bottom.
@@ -190,14 +185,11 @@ function M.file_browser_block()
 end
 
 --- This builder function returns a block that attaches to a sandboxed coding
---- agent (sbx) in a new tab. When no sandbox exists for the working directory,
---- it offers to create one. `rex_api` defaults to the `rex` global; tests pass a mock.
----@param env_home string Directory holding each agent's <agent>.sbxenv.yaml.
+--- agent (sbx) in a new tab, picking among the sandboxes whose working
+--- directory matches. `rex_api` defaults to the `rex` global; tests pass a mock.
 ---@param rex_api? RexApi
 ---@return RexBlock
-function M.sbx_agent_block(env_home, rex_api)
-  H.assert_required_sbx_env_files_present(env_home)
-
+function M.sbx_agent_block(rex_api)
   rex_api = rex_api or rex
   return {
     flavor = SHELL_FLAVOR,
@@ -215,13 +207,9 @@ function M.sbx_agent_block(env_home, rex_api)
           items[#items + 1] = { id = box.name, title = box.name, subtitle = box.agent }
         end
       end
+      assert(#items > 0, "no sandbox for working directory " .. cwd)
 
-      local name
-      if #items == 0 then
-        name = H.create_sandbox(env_home, cwd, rex_api)
-      else
-        name = rex_api.ui.pick({ title = "Sandbox", items = items })
-      end
+      local name = rex_api.ui.pick({ title = "Sandbox", items = items })
       if name == nil then
         return nil
       end
@@ -280,53 +268,6 @@ end
 ---@return AgentSandbox[]
 function H.Sandbox.parse(text, decode)
   return assert(decode(text))
-end
-
---- Raise unless every agent's env file exists in `env_home`.
----@param env_home string
-function H.assert_required_sbx_env_files_present(env_home)
-  for _, agent in ipairs(AGENTS) do
-    local path = env_home .. agent .. ".sbxenv.yaml"
-    local file = io.open(path)
-    if file == nil then
-      error("no sbx env file for agent " .. agent .. ": " .. path)
-    end
-    file:close()
-  end
-end
-
---- Ask which agent to run, create its sandbox named after the directory, and
---- return the sandbox's name. Returns nil when the user cancels. Raises with
---- sbx's output when the create command fails.
----@param env_home string
----@param cwd string
----@param rex_api RexApi
----@return string?
-function H.create_sandbox(env_home, cwd, rex_api)
-  local items = {}
-  for _, agent in ipairs(AGENTS) do
-    items[#items + 1] = { id = agent, title = agent }
-  end
-
-  local picked = rex_api.ui.pick({ title = "Agent", items = items })
-  if picked == nil then
-    return nil
-  end
-
-  local sandbox = cwd:match("[^/]+$") .. "-" .. picked
-  local result = assert(rex_api.exec.session({
-    "sbx",
-    "env",
-    "create",
-    "--name",
-    sandbox,
-    "--env-arg",
-    "workspace=" .. cwd,
-    env_home .. picked .. ".sbxenv.yaml",
-  }))
-  assert(result.ok, result.output)
-
-  return sandbox
 end
 
 --- The invoking terminal's foreground process's cwd (nvim, say) — the shell's is often stale.
