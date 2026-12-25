@@ -109,6 +109,29 @@ The Beszel Hub runs on blahaj. We have agents on blahaj and on its vm's. Caddy s
 - [Beszel](./docs/services/beszel.md) - Hub, Agent, and alert setup
 - [Services](./docs/services/services.md) - Caddy routes
 
+## Lua Testing Notes
+
+> [!IMPORTANT] In this project we use the easy to understand term **Mock** to represent a fake version of an object or a function that returns fake test data. Other terms like **Spy** or **Stub** are sometimes used, but not in this project.
+
+### Principles
+
+- Pass in services to functions as arguments (dependency injection to make them easy to mock).
+- Replace globals that cannot be injected with mocks.
+- Keep tests as simple as possible. Do not overengineer.
+- Never write functions that are included by the libraries we are using.
+
+### LuaUnit Setup
+
+- LuaUnit vendored single-file at `static/common/rex/vendor/luaunit.lua`
+- Tests beside the library (`static/common/rex/sbx_test.lua`); `rex do` puts the script's own directory on `package.path`, so `require("amn_rex_lib")` and `require("vendor.luaunit")` resolve without path plumbing.
+- Runner: `os.exit(lu.LuaUnit.run())` — verified to set the exit code under `rex do`.
+
+### Rex runtime quirks vs stock Lua 5.1
+
+- `os.date` rejects `nil`
+- `rex.exec` argv never expands `~`;
+- `rex do` scripts get no default `session_id`.
+
 ## More Information
 
 - [README.md](./README.md)

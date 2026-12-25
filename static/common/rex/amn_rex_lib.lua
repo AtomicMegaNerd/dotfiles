@@ -157,10 +157,57 @@ function M.Sandbox.parse(text)
   return assert(rex.json.decode(text))
 end
 
+--- An env (sbxenv.yaml) that makes a sandbox for its agent on this machine.
+---@class SbxEnv
+---@field agent string Which agent this env runs; shown in the picker and used in the sandbox's name.
+---@field env_file string Path to the env's sbxenv.yaml.
+
+---@alias SbxEnvs SbxEnv[]
+
+--- Ask which agent to run, create its sandbox named after the directory, and
+--- return the sandbox's name. Returns nil when the user cancels.
+---@param envs SbxEnvs
+---@param cwd string
+---@return string?
+H.create_sandbox = function(envs, cwd)
+  local items = {}
+  for _, env in ipairs(envs) do
+    items[#items + 1] = { id = env.agent, title = env.agent }
+  end
+
+  local picked = rex.ui.pick({ title = "Agent", items = items })
+  if picked == nil then
+    return nil
+  end
+
+  local env
+  for _, e in ipairs(envs) do
+    if e.agent == picked then
+      env = e
+    end
+  end
+
+  local sandbox = cwd:match("[^/]+$") .. "-" .. picked
+  rex.exec({
+    "sbx",
+    "env",
+    "create",
+    "--name",
+    sandbox,
+    "--env-arg",
+    "workspace=" .. cwd,
+    env.env_file,
+  })
+
+  return sandbox
+end
+
 --- This builder function returns a block that attaches to a sandboxed coding
---- agent (sbx) in a new tab.
+--- agent (sbx) in a new tab. When no sandbox exists for the working directory,
+--- it offers to create one.
+---@param envs SbxEnvs
 ---@return RexBlock
-function M.sbx_agent_block()
+function M.sbx_agent_block(envs)
   return {
     flavor = "com.superlogical.terminal.shell",
     description = "Attach to a sandboxed coding agent (sbx) in a new tab",
@@ -177,12 +224,13 @@ function M.sbx_agent_block()
         end
       end
 
+      local name
       if #items == 0 then
-        error(("no sandbox for %s — run sbxagent create <agent> first"):format(cwd), 0)
+        name = H.create_sandbox(envs, cwd)
+      else
+        name = rex.ui.pick({ title = "Sandbox", items = items })
       end
-
-      local name = rex.ui.pick({ title = "Sandbox", items = items })
-      if not name then
+      if name == nil then
         return nil
       end
 

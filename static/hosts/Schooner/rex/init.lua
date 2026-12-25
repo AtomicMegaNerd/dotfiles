@@ -17,7 +17,20 @@ amn.bind_key_to_open_block(amn.splits.floating, amn.shell_block("btop"), "alt+b"
 -- sbx
 amn.bind_key_to_open_block(amn.splits.floating, amn.shell_block("sbx"), "alt+s")
 amn.bind_key_to_open_block(amn.splits.right, amn.shell_block("sbx"), "shift+alt+s")
-amn.bind_key_to_open_block(amn.splits.tab, amn.sbx_agent_block(), "alt+a")
+amn.bind_key_to_open_block(
+  amn.splits.tab,
+  amn.sbx_agent_block({
+    {
+      agent = "opencode",
+      env_file = "/Users/rcd/Code/Configs/dotfiles/sbx/envs/opencode.sbxenv.yaml",
+    },
+    {
+      agent = "pi",
+      env_file = "/Users/rcd/Code/Configs/dotfiles/sbx/envs/pi.sbxenv.yaml",
+    },
+  }),
+  "alt+a"
+)
 
 -- file browser
 amn.bind_key_to_open_block(amn.splits.floating, amn.file_browser_block(), "alt+f")
