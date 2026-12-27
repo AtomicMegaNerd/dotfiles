@@ -27,11 +27,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798292346,
-        "narHash": "sha256-Kb9lIvwgjcKQUSsxuNONs5oj1zbUpv/RRwato5fWzmQ=",
+        "lastModified": 1798302968,
+        "narHash": "sha256-jUxMUQjLVcKN42dlJ9asKGbQRe0zuuQEWRxLEMNJtic=",
         "owner": "catppuccin",
         "repo": "nix",
-        "rev": "330538eb751889670380a9583ee22b1d04fdbaa3",
+        "rev": "866d2ed4c1f72c0ace53edfbfbc970971c635c70",
         "type": "github"
       },
       "original": {
