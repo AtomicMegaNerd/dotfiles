@@ -25,7 +25,7 @@
       "src": "https://github.com/MagicDuck/grug-far.nvim"
     },
     "mini.nvim": {
-      "rev": "59207c81fe0f7a64a37f93c7431ede78fe04ebae",
+      "rev": "d5b9f1220858198d38b4d34c985aef086ac3e3c8",
       "src": "https://github.com/nvim-mini/mini.nvim"
     },
     "no-neck-pain.nvim": {

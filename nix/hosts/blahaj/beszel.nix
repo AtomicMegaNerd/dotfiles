@@ -2,7 +2,7 @@
   age.secrets.beszel-agent.file = ../../../secrets/blahaj-beszel-agent.age;
 
   virtualisation.oci-containers.containers.beszel-hub = {
-    image = "henrygd/beszel:0.21.2";
+    image = "henrygd/beszel:0.22.0";
     ports = [
       "127.0.0.1:8090:8090/tcp"
     ];
