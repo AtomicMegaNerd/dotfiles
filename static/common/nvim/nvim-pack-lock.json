@@ -17,7 +17,7 @@
       "src": "https://github.com/stevearc/conform.nvim"
     },
     "fzf-lua": {
-      "rev": "eabc3960f3b6748f4d799ab7d5774538b5150f4c",
+      "rev": "14d424a8b8a1deae8fa85f2c19c75a01a09b9cb8",
       "src": "https://github.com/ibhagwan/fzf-lua"
     },
     "grug-far.nvim": {
@@ -25,7 +25,7 @@
       "src": "https://github.com/MagicDuck/grug-far.nvim"
     },
     "mini.nvim": {
-      "rev": "f04658187acbcb5f43adda6660ae0cb34b3a02fa",
+      "rev": "59207c81fe0f7a64a37f93c7431ede78fe04ebae",
       "src": "https://github.com/nvim-mini/mini.nvim"
     },
     "no-neck-pain.nvim": {
