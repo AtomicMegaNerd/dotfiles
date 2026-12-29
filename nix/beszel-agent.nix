@@ -4,7 +4,7 @@
 }:
 {
   virtualisation.oci-containers.containers.beszel-agent = {
-    image = "henrygd/beszel-agent:0.21.2";
+    image = "henrygd/beszel-agent:0.22.0";
     volumes = [
       "/var/lib/beszel/agent:/var/lib/beszel-agent"
       "/run/podman/podman.sock:/run/podman/podman.sock:ro"
