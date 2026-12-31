@@ -66,6 +66,9 @@ app_rules = [
   { app_id = "com.1password.1password", floating = true },
   { app_id = "com.getcoldturkey.blocker", floating = true },
 
+  # Float small windows from any app (matches initial size at spawn)
+  { size = { w = "<600", h = "<900" }, floating = true },
+
   # Float dialogs from any app; app-specific rules above are more specific and win
   { ax_subrole = "AXDialog", floating = true },
 ]
