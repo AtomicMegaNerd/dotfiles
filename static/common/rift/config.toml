@@ -4,6 +4,7 @@
 
 [settings]
 focus_follows_mouse = false
+mouse_follows_focus = false
 animate = true
 default_disable = false
 
@@ -46,6 +47,7 @@ vertical = 5.0
 enabled = false
 
 [virtual_workspaces]
+mode = "per_display"
 default_workspace_count = 1
 workspace_names = ["Main"]
 prevent_wrapping = false
