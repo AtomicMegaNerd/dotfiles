@@ -1,7 +1,7 @@
 {
   "plugins": {
     "blink.cmp": {
-      "rev": "450825b13c2a0053ce045c7401593e55343aa8db",
+      "rev": "8f2c81103f2ca612fb8c7a81e493677e38fb1756",
       "src": "https://github.com/saghen/blink.cmp"
     },
     "blink.lib": {
@@ -41,7 +41,7 @@
       "src": "https://github.com/neovim/nvim-lspconfig"
     },
     "nvim-treesitter": {
-      "rev": "cd617932b93b88306d0e54dfd74b1b79e94ab17a",
+      "rev": "5cc7f4c105f890c010edd75d70537d2062517b7e",
       "src": "https://github.com/nvim-treesitter/nvim-treesitter"
     },
     "oil.nvim": {
