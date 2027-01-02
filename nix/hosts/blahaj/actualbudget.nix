@@ -1,5 +1,5 @@
 let
-  actualBudgetVersion = "26.12.0";
+  actualBudgetVersion = "27.1.0";
   actualBudgetUid = 890;
   actualBudgetGid = 890;
 in
